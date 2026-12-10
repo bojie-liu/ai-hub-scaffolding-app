@@ -1,16 +1,1322 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Basic HTML Project</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>How Generative AI Works — An Interactive Explainer for EdTech Students</title>
+<style>
+  :root{
+    --bg:#0a0f1f;
+    --bg2:#0f1730;
+    --panel:#141d38;
+    --panel2:#1b2749;
+    --line:#2a3766;
+    --text:#e9eeff;
+    --muted:#94a3cc;
+    --cyan:#3ee6ff;
+    --violet:#a97bff;
+    --pink:#ff5fae;
+    --green:#4be3a3;
+    --amber:#ffc24b;
+    --red:#ff6b6b;
+    --design-w:1000px;
+    --design-h:620px;
+    --radius:18px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang HK", "Noto Sans HK", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    background: radial-gradient(1200px 700px at 15% -10%, #1a2350 0%, transparent 55%),
+                radial-gradient(1100px 700px at 95% 110%, #2a1440 0%, transparent 55%),
+                var(--bg);
+    color:var(--text);
+    font-family:var(--font);
+    -webkit-font-smoothing:antialiased;
+    display:flex; flex-direction:column; height:100vh; overflow:hidden;
+  }
+  button{font-family:inherit;}
+  ::selection{background:var(--violet);color:#08101f;}
+
+  /* ---------- Header ---------- */
+  header.top{
+    display:flex; align-items:center; gap:16px;
+    padding:14px 22px; border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(20,29,56,.85), rgba(20,29,56,.45));
+    backdrop-filter: blur(8px);
+    z-index:30;
+  }
+  .brand{display:flex; align-items:center; gap:12px; min-width:0;}
+  .logo{
+    width:40px;height:40px;border-radius:12px;flex:none;
+    background:conic-gradient(from 200deg, var(--cyan), var(--violet), var(--pink), var(--cyan));
+    display:grid;place-items:center;font-weight:800;color:#08101f;font-size:18px;
+    box-shadow:0 6px 22px rgba(169,123,255,.35);
+  }
+  .brand h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowrap;}
+  .brand p{margin:1px 0 0;font-size:12px;color:var(--muted);white-space:nowrap;}
+  .hk-badge{
+    margin-left:auto; display:flex; align-items:center; gap:8px;
+    font-size:11.5px; color:var(--muted); border:1px solid var(--line);
+    padding:6px 11px; border-radius:999px; background:rgba(42,55,102,.35);
+    white-space:nowrap;
+  }
+  .hk-badge b{color:var(--cyan);font-weight:600;}
+
+  /* ---------- Chapter rail ---------- */
+  nav#chapters{
+    display:flex; gap:8px; padding:12px 18px; overflow-x:auto; scrollbar-width:thin;
+    border-bottom:1px solid var(--line);
+    background:rgba(10,15,31,.4);
+    z-index:20;
+  }
+  nav#chapters::-webkit-scrollbar{height:8px;}
+  nav#chapters::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px;}
+  .chip{
+    flex:none; display:flex; align-items:center; gap:8px;
+    border:1px solid var(--line); background:rgba(27,39,73,.5); color:var(--muted);
+    padding:8px 13px; border-radius:999px; font-size:12.5px; cursor:pointer;
+    transition:all .22s ease; white-space:nowrap;
+  }
+  .chip:hover{color:var(--text); border-color:#41538f;}
+  .chip .num{
+    display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
+    background:var(--line); color:var(--text); font-size:11px; font-weight:700; flex:none;
+  }
+  .chip.done{color:var(--text);}
+  .chip.done .num{background:#2f7d63;color:#d3ffee;}
+  .chip.active{
+    color:#08101f; font-weight:700;
+    background:linear-gradient(120deg,var(--cyan),var(--violet)); border-color:transparent;
+    box-shadow:0 6px 20px rgba(62,230,255,.28);
+  }
+  .chip.active .num{background:rgba(8,16,31,.85);color:var(--cyan);}
+
+  /* ---------- Main / stage ---------- */
+  main{flex:1; display:flex; flex-direction:column; min-height:0; padding:14px 18px 0;}
+  #stageWrap{
+    position:relative; flex:1; min-height:0; overflow:hidden;
+    border-radius:var(--radius); border:1px solid var(--line);
+    background:
+      radial-gradient(900px 500px at 20% 0%, rgba(62,230,255,.06), transparent 60%),
+      radial-gradient(900px 600px at 85% 100%, rgba(169,123,255,.08), transparent 60%),
+      linear-gradient(180deg, rgba(20,29,56,.72), rgba(11,17,36,.9));
+    box-shadow: inset 0 0 80px rgba(0,0,0,.35);
+  }
+  #stage{
+    position:absolute; left:50%; top:50%;
+    width:var(--design-w); height:var(--design-h);
+    transform-origin:center center;
+  }
+  .scene{position:absolute; inset:0;}
+
+  .scene-title{position:absolute; left:44px; top:26px; right:44px;}
+  .scene-title h2{margin:0; font-size:27px; letter-spacing:.2px; font-weight:750;}
+  .scene-title h2 span{
+    background:linear-gradient(120deg,var(--cyan),var(--violet));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .scene-title p{margin:6px 0 0; color:var(--muted); font-size:14px;}
+
+  .kicker{
+    display:inline-block; font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--cyan); margin-bottom:8px; font-weight:700;
+  }
+
+  /* generic card */
+  .card{
+    position:absolute; border-radius:16px; border:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(27,39,73,.9), rgba(20,29,56,.78));
+    box-shadow:0 12px 34px rgba(0,0,0,.35);
+  }
+  .card h3{margin:0;font-size:16px;}
+  .card .tag{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;}
+
+  /* token chips */
+  .tok{
+    display:inline-grid; place-items:center; border-radius:9px; font-family:var(--mono);
+    font-weight:600; color:#08101f; padding:0 10px; height:38px; font-size:16px;
+    box-shadow:0 4px 12px rgba(0,0,0,.3);
+  }
+  .tok.small{height:30px;font-size:13px;border-radius:7px;padding:0 8px;}
+
+  /* buttons */
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+    border:1px solid var(--line); background:rgba(27,39,73,.7); color:var(--text);
+    padding:9px 14px; border-radius:11px; font-size:13px; font-weight:600;
+    transition:all .18s ease;
+  }
+  .btn:hover{border-color:#41538f; background:rgba(42,55,102,.8);}
+  .btn.primary{background:linear-gradient(120deg,var(--cyan),var(--violet));color:#08101f;border-color:transparent;}
+  .btn.primary:hover{filter:brightness(1.08);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+
+  /* ---------- Caption ---------- */
+  #caption{
+    padding:12px 20px; font-size:14px; color:#c7d2f5; line-height:1.5;
+    min-height:52px; display:flex; align-items:center; gap:12px;
+  }
+  #caption .dot{
+    width:8px;height:8px;border-radius:50%;flex:none;
+    background:var(--cyan); box-shadow:0 0 12px var(--cyan);
+    animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* ---------- Controls ---------- */
+  footer.controls{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    padding:12px 20px 16px; border-top:1px solid var(--line);
+    background:linear-gradient(0deg, rgba(20,29,56,.85), rgba(20,29,56,.4));
+  }
+  .ctrl-group{display:flex; align-items:center; gap:8px;}
+  .icon-btn{
+    width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer;
+    border:1px solid var(--line); background:rgba(27,39,73,.7); color:var(--text);
+    transition:all .18s ease;
+  }
+  .icon-btn:hover{border-color:#41538f;background:rgba(42,55,102,.8);}
+  .icon-btn.play{width:46px;height:46px;background:linear-gradient(120deg,var(--cyan),var(--violet));color:#08101f;border-color:transparent;}
+  .icon-btn svg{width:20px;height:20px;fill:currentColor;}
+  .progress-wrap{flex:1; min-width:160px; display:flex; align-items:center; gap:12px;}
+  #progress{
+    flex:1; height:8px; border-radius:99px; background:var(--line); position:relative; cursor:pointer; overflow:hidden;
+  }
+  #progress > i{
+    position:absolute; left:0; top:0; bottom:0; width:0%;
+    background:linear-gradient(90deg,var(--cyan),var(--violet)); border-radius:99px;
+  }
+  .time{font-family:var(--mono); font-size:12px; color:var(--muted); white-space:nowrap; min-width:78px; text-align:right;}
+  .speed{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted);}
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; height:6px; border-radius:99px;
+    background:var(--line); outline:none; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:16px;height:16px;border-radius:50%;
+    background:var(--cyan); box-shadow:0 0 10px var(--cyan); cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:var(--cyan);}
+  .toggle{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); cursor:pointer; user-select:none;}
+  .toggle .sw{width:38px;height:22px;border-radius:99px;background:var(--line);position:relative;transition:.2s;}
+  .toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#7d8cc0;transition:.2s;}
+  .toggle.on .sw{background:linear-gradient(90deg,var(--cyan),var(--violet));}
+  .toggle.on .sw::after{left:19px;background:#08101f;}
+  .toggle.on{color:var(--text);}
+
+  /* ---------- Playground bits ---------- */
+  .pg-input{
+    width:100%; background:rgba(10,15,31,.7); border:1px solid var(--line); color:var(--text);
+    border-radius:12px; padding:12px 14px; font-size:15px; font-family:var(--font); outline:none;
+  }
+  .pg-input:focus{border-color:var(--cyan);}
+  .out-tok{
+    display:inline-block; font-family:var(--mono); font-size:15px; padding:2px 4px; margin:1px;
+    border-radius:5px; opacity:0; transform:translateY(6px);
+    transition:opacity .28s ease, transform .28s ease;
+  }
+  .out-tok.show{opacity:1; transform:none;}
+  .hint{font-size:12px;color:var(--muted);}
+  .mono{font-family:var(--mono);}
+  .small-note{font-size:11.5px;color:var(--muted);line-height:1.45;}
+
+  @media (max-width:720px){
+    .brand p{display:none;}
+    .hk-badge{display:none;}
+    footer.controls{gap:10px;}
+  }
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>Hello World!</h1>
-    <p>Welcome to your new project.</p>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">AI</div>
+    <div>
+      <h1>How Generative AI Works</h1>
+      <p>An interactive explainer for university education‑technology students</p>
+    </div>
   </div>
-  <script src="script.js"></script>
+  <div class="hk-badge">🎓 Aligned with <b>HK AI‑ &amp; Information‑Literacy</b> curriculum goals</div>
+</header>
+
+<nav id="chapters" aria-label="Chapters"></nav>
+
+<main>
+  <div id="stageWrap">
+    <div id="stage" role="region" aria-live="polite" aria-label="Animation stage"></div>
+  </div>
+  <div id="caption"><span class="dot"></span><span id="captionText">Press play to begin.</span></div>
+</main>
+
+<footer class="controls">
+  <div class="ctrl-group">
+    <button class="icon-btn" id="btnPrev" title="Previous chapter (←)" aria-label="Previous chapter">
+      <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM20 6v12l-9-6z"/></svg>
+    </button>
+    <button class="icon-btn play" id="btnPlay" title="Play / Pause (Space)" aria-label="Play or pause">
+      <svg id="icoPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <button class="icon-btn" id="btnNext" title="Next chapter (→)" aria-label="Next chapter">
+      <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM4 6v12l9-6z"/></svg>
+    </button>
+    <button class="icon-btn" id="btnRestart" title="Restart (R)" aria-label="Restart">
+      <svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+    </button>
+  </div>
+
+  <div class="progress-wrap">
+    <span class="time" id="timeText">0:00 / 0:00</span>
+    <div id="progress" title="Seek"><i></i></div>
+  </div>
+
+  <div class="speed">
+    <span>Speed</span>
+    <input type="range" id="speed" min="0.5" max="2" step="0.1" value="1" style="width:104px" aria-label="Playback speed">
+    <span id="speedText" class="mono" style="min-width:34px;text-align:right">1.0×</span>
+  </div>
+
+  <div class="toggle on" id="narrationToggle" title="Toggle voice narration">
+    <span class="sw"></span> Voice
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* =====================================================================
+   Generative AI — interactive explainer
+   Single-file, dependency-free. Vanilla JS + SVG/CSS animation.
+   Narration uses the browser's built-in Web Speech API (no API key).
+   ===================================================================== */
+
+/* ---------------- tiny helpers ---------------- */
+const W = 1000, H = 620;
+const stage = document.getElementById('stage');
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp  = (a,b,t)=>a+(b-a)*t;
+const seg   = (p,a,b)=>clamp((p-a)/(b-a),0,1);          // normalised progress inside [a,b]
+const easeOut = t=>1-Math.pow(1-t,3);
+const easeInOut = t=> t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+
+function el(tag, attrs, parent){
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  if(attrs) for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+function div(cls, parent, html){
+  const d = document.createElement('div');
+  if(cls) d.className = cls;
+  if(html!=null) d.innerHTML = html;
+  (parent||stage).appendChild(d);
+  return d;
+}
+function svg(attrs, parent){
+  const s = el('svg', Object.assign({xmlns:'http://www.w3.org/2000/svg'}, attrs||{}), parent);
+  return s;
+}
+function node(tag, style, parent, text){
+  const d = document.createElement(tag);
+  if(style) Object.assign(d.style, style);
+  if(text!=null) d.textContent = text;
+  (parent||stage).appendChild(d);
+  return d;
+}
+function setReveal(n, p, dy){ n.style.opacity = p; n.style.transform = `translateY(${(1-p)*(dy==null?22:dy)}px)`; }
+const nf = n => (Math.round(n*1000)/1000);
+
+/* deterministic pseudo-random from a string (stable "token ids") */
+function hashNum(str){
+  let h = 2166136261;
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return Math.abs(h) % 49000 + 1000;
+}
+
+/* ---------------- responsive design-canvas scaling ---------------- */
+function fitStage(){
+  const wrap = document.getElementById('stageWrap');
+  const s = Math.min(wrap.clientWidth / W, wrap.clientHeight / H) * 0.985;
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+window.addEventListener('resize', fitStage);
+
+/* =====================================================================
+   NARRATION (Web Speech API) — with graceful fallback
+   ===================================================================== */
+const voice = {
+  on: true,
+  supported: ('speechSynthesis' in window),
+  voice: null,
+  pick(){
+    if(!this.supported) return;
+    const vs = speechSynthesis.getVoices();
+    // prefer a clear English voice
+    this.voice = vs.find(v=>/en[-_]GB/i.test(v.lang) && /female|Google UK English Female|Serena|Kate/i.test(v.name))
+             || vs.find(v=>/en[-_]US/i.test(v.lang) && /Google|Samantha|Natural/i.test(v.name))
+             || vs.find(v=>/^en/i.test(v.lang)) || null;
+  }
+};
+if(voice.supported){
+  voice.pick();
+  speechSynthesis.onvoiceschanged = ()=>voice.pick();
+}
+function speak(text){
+  if(!voice.supported || !voice.on) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    if(voice.voice) u.voice = voice.voice;
+    u.rate = 0.98; u.pitch = 1; u.volume = 1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stopSpeech(){ if(voice.supported) try{ speechSynthesis.cancel(); }catch(e){} }
+
+/* =====================================================================
+   MINI LANGUAGE MODEL — a real (tiny) bigram model over a small corpus.
+   Used by the "Playground" scene and the sampling scene. This is an
+   honest, working statistical model — a distant ancestor of GPT.
+   ===================================================================== */
+const CORPUS = `
+generative artificial intelligence learns patterns from large collections of text and other data .
+the model predicts the next token given the tokens that came before it .
+education technology uses artificial intelligence to support teaching and learning .
+a teacher can use a generative model to draft a lesson plan and quiz questions .
+students can ask a tutor to explain a difficult concept in a simpler way .
+the model does not know facts the way a person knows facts .
+instead it estimates which token is most likely to come next .
+when the estimate is fluent but wrong we call it a hallucination .
+a responsible student checks sources before trusting a generated answer .
+attention lets the model connect each token to the tokens that matter .
+an embedding places a token in a space where similar meanings are close .
+fine tuning adapts a base model to follow instructions and stay helpful .
+human feedback shapes the model to be safe respectful and honest .
+temperature controls how random the generated text becomes .
+a low temperature gives safe and predictable text .
+a high temperature gives creative and surprising text .
+teachers should design tasks that reward critical thinking not copying .
+accessibility tools can read text aloud and translate content .
+personalised practice helps each learner move at a comfortable pace .
+we must protect privacy when we share student data with a model .
+bias in the training data can appear in the generated output .
+using generative tools ethically means being transparent and fair .
+in hong kong schools learn to use ai critically ethically and creatively .
+the future of education depends on humans and machines working together .
+`.trim().toLowerCase().replace(/\s+/g,' ');
+
+function buildBigram(text){
+  const tokens = text.split(' ').filter(Boolean);
+  const uni = new Map(), bi = new Map();
+  for(let i=0;i<tokens.length;i++){
+    const w = tokens[i];
+    uni.set(w, (uni.get(w)||0)+1);
+    if(i>0){
+      const prev = tokens[i-1];
+      if(!bi.has(prev)) bi.set(prev, new Map());
+      bi.get(prev).set(w, (bi.get(prev).get(w)||0)+1);
+    }
+  }
+  return {tokens, uni, bi, total: tokens.length};
+}
+const MODEL = buildBigram(CORPUS);
+
+/* Return a probability distribution [{t,p}] for the token following `word`. */
+function nextDist(word){
+  const w = (word||'').toLowerCase().replace(/[^a-z']/g,'');
+  const row = MODEL.bi.get(w);
+  const VOCAB = 12;
+  const ALPHA = 0.35;                     // blend with unigram → avoids zeros, keeps it readable
+  const cands = new Map();
+  if(row){
+    for(const [t,c] of row){ cands.set(t, (c / [...row.values()].reduce((a,b)=>a+b,0)) * (1-ALPHA)); }
+  }
+  // unigram smoothing
+  const uniTotal = MODEL.total;
+  const topUni = [...MODEL.uni.entries()].sort((a,b)=>b[1]-a[1]).slice(0, 60);
+  const topSum = topUni.reduce((a,b)=>a+b[1],0);
+  for(const [t,c] of topUni){
+    cands.set(t, (cands.get(t)||0) + (c/topSum)*ALPHA);
+  }
+  let arr = [...cands.entries()].map(([t,p])=>({t,p})).sort((a,b)=>b.p-a.p).slice(0,VOCAB);
+  const s = arr.reduce((a,b)=>a+b.p,0) || 1;
+  return arr.map(d=>({t:d.t, p:d.p/s}));
+}
+
+/* Reshape a distribution with temperature and top-k, then renormalise. */
+function temper(dist, T, topk){
+  T = clamp(T, 0.1, 4);
+  let arr = dist.map(d=>({t:d.t, v:Math.pow(d.p, 1/T)}));
+  arr.sort((a,b)=>b.v-a.v);
+  if(topk>0) arr = arr.slice(0, topk);
+  const s = arr.reduce((a,b)=>a+b.v,0) || 1;
+  return arr.map(d=>({t:d.t, p:d.v/s}));
+}
+function sampleFrom(dist){
+  let r = Math.random(), acc = 0;
+  for(const d of dist){ acc += d.p; if(r <= acc) return d; }
+  return dist[dist.length-1];
+}
+
+/* =====================================================================
+   SCENES
+   Each scene: { id, title, kicker, duration, narration, mount(), update(p,ms), unmount() }
+   ===================================================================== */
+const scenes = [];
+function addScene(s){ scenes.push(s); return s; }
+
+/* ---------------------------------------------------------------------
+   SCENE 1 — Discriminative vs Generative
+   --------------------------------------------------------------------- */
+addScene({
+  id:'intro', title:'What is Generative AI?', kicker:'Chapter 1', duration:13000,
+  narration:"Generative AI is different from the AI that only classifies data. A classifier reads an input and returns a label, like spam or not spam. A generative model learns patterns from enormous amounts of data and then produces new content: text, images, code or audio.",
+  mount(){
+    const sc = div('scene');
+    const head = div('scene-title', sc,
+      '<span class="kicker">Chapter 1 · Orientation</span>'+
+      '<h2>Discriminative vs <span>Generative</span> AI</h2>'+
+      '<p>Recognising what exists &nbsp;→&nbsp; creating something that never existed</p>');
+
+    // Left: classifier
+    const L = div('card', sc); Object.assign(L.style,{left:'60px',top:'165px',width:'400px',height:'300px',padding:'20px'});
+    const LT = node('div',{fontSize:'11px',letterSpacing:'1.6px',textTransform:'uppercase',fontWeight:'700',color:'var(--cyan)'},L,'Discriminative');
+    const LH = node('h3',{fontSize:'19px',marginTop:'4px'},L,'“Which class is this?”');
+    const Lsvg = svg({viewBox:'0 0 360 150',width:'100%',style:'margin-top:8px'},L);
+    el('rect',{x:8,y:34,width:120,height:82,rx:12,fill:'rgba(62,230,255,.12)',stroke:'#3ee6ff','stroke-width':2},Lsvg);
+    el('text',{x:68,y:82,fill:'#bfefff','font-size':13,'text-anchor':'middle','font-family':'var(--mono)'},Lsvg).textContent='input';
+    const arr1 = el('path',{d:'M138 75 H188',stroke:'#94a3cc','stroke-width':3,'stroke-dasharray':'6 6'},Lsvg);
+    el('path',{d:'M182 69 l10 6 -10 6',fill:'#94a3cc'},Lsvg);
+    el('rect',{x:196,y:52,width:150,height:46,rx:12,fill:'rgba(75,227,163,.14)',stroke:'#4be3a3','stroke-width':2},Lsvg);
+    el('text',{x:271,y:80,fill:'#c6ffe8','font-size':14,'text-anchor':'middle'},Lsvg).textContent='label: “cat”';
+    el('text',{x:271,y:120,fill:'#4be3a3','font-size':13,'text-anchor':'middle','font-family':'var(--mono)'},Lsvg).textContent='97% confident';
+
+    // Right: generator
+    const R = div('card', sc); Object.assign(R.style,{left:'540px',top:'165px',width:'400px',height:'300px',padding:'20px'});
+    node('div',{fontSize:'11px',letterSpacing:'1.6px',textTransform:'uppercase',fontWeight:'700',color:'var(--violet)'},R,'Generative');
+    node('h3',{fontSize:'19px',marginTop:'4px'},R,'“What comes next?”');
+    const Rsvg = svg({viewBox:'0 0 360 150',width:'100%',style:'margin-top:8px'},R);
+    el('rect',{x:8,y:20,width:250,height:38,rx:10,fill:'rgba(169,123,255,.12)',stroke:'#a97bff','stroke-width':2},Rsvg);
+    el('text',{x:22,y:44,fill:'#dcd0ff','font-size':13,'font-family':'var(--mono)'},Rsvg).textContent='prompt: “a lesson on…”';
+    const genWords = ['photosynthesis','for','Year 9'];
+    const genG = el('g',{},Rsvg);
+    const genTexts = genWords.map((w,i)=>{
+      const t = el('text',{x:22+i*108,y:112,fill:'#08101f','font-size':13,'font-family':'var(--mono)'},genG);
+      const rw = el('rect',{x:16+i*108,y:92,width:12,height:28,rx:6,fill:'#ff5fae'},genG);
+      return {t,rw,w};
+    });
+    genTexts.forEach(g=>{ try{ const b = g.t.getBBox(); g.rw.setAttribute('width', b.width+16); }catch(e){ g.rw.setAttribute('width', 90); } });
+
+    const foot = div('', sc, ''); Object.assign(foot.style,{position:'absolute',left:'60px',right:'60px',top:'492px',textAlign:'center',fontSize:'13.5px',color:'var(--muted)'});
+    foot.innerHTML = 'Both learn from data. The classifier <b style="color:#c7d2f5">selects</b>; the generator <b style="color:#c7d2f5">creates</b>.';
+
+    const vs = div('', sc, 'VS');
+    Object.assign(vs.style,{position:'absolute',left:'478px',top:'295px',width:'44px',height:'44px',borderRadius:'50%',
+      display:'grid',placeItems:'center',fontWeight:'800',fontSize:'14px',color:'#08101f',
+      background:'linear-gradient(120deg,var(--cyan),var(--violet))',transform:'translateY(-50%)'});
+
+    this._refs = {head,L,R,foot,vs,genTexts,arr1};
+  },
+  update(p){
+    const r = this._refs;
+    setReveal(r.head, easeOut(seg(p,0,.12)));
+    setReveal(r.L, easeOut(seg(p,.06,.28)));
+    setReveal(r.R, easeOut(seg(p,.16,.38)));
+    r.L.style.transform += ` translateX(${(1-easeOut(seg(p,.06,.28)))*-14}px)`;
+    r.R.style.transform += ` translateX(${(1-easeOut(seg(p,.16,.38)))*14}px)`;
+    setReveal(r.vs, easeOut(seg(p,.42,.55)),0);
+    setReveal(r.foot, easeOut(seg(p,.5,.65)));
+    // animate classifier arrow dashing
+    r.arr1.setAttribute('stroke-dashoffset', String(-(p*40)%12));
+    // generator words "create" one by one
+    r.genTexts.forEach((g,i)=>{
+      const t = easeOut(seg(p,.5+i*.09, .62+i*.09));
+      g.t.style.opacity = t; g.rw.style.opacity = t;
+      g.t.setAttribute('x', 22+i*108 - (1-t)*10);
+    });
+  }
+});
+
+/* ---------------------------------------------------------------------
+   SCENE 2 — The training pipeline
+   --------------------------------------------------------------------- */
+addScene({
+  id:'pipeline', title:'The Training Pipeline', kicker:'Chapter 2', duration:15000,
+  narration:"Modern chatbots are built through a pipeline. Engineers gather massive datasets, pretrain a base model to predict the next word, fine-tune it on instructions, then use human feedback to shape helpful and safe behaviour. By the time you chat with it, it has passed through every stage.",
+  mount(){
+    const sc = div('scene');
+    this._refs = {};
+    this._refs.head = div('scene-title', sc,
+      '<span class="kicker">Chapter 2 · Building a model</span>'+
+      '<h2>From raw text to a <span>helpful assistant</span></h2>'+
+      '<p>Click any stage to read what happens there</p>');
+
+    const stages = [
+      { icon:'📚', t:'Collect data', c:'#3ee6ff', d:'Billions of pages of text, books, code and conversation are gathered. Quality and diversity here shape everything the model can do.' },
+      { icon:'🧩', t:'Pretrain', c:'#a97bff', d:'The base model repeatedly plays one game: predict the next token. This self-supervised step builds general language ability.' },
+      { icon:'🎯', t:'Instruction tuning', c:'#ff5fae', d:'Demonstrations of good answers teach the model to follow instructions instead of merely continuing text.' },
+      { icon:'👍', t:'Human feedback', c:'#4be3a3', d:'People rank responses; the model learns to prefer helpful, honest and harmless answers (RLHF).' },
+      { icon:'🚀', t:'Deploy & serve', c:'#ffc24b', d:'The aligned model is served behind a chat interface where your prompt meets billions of learned parameters.' },
+    ];
+    const y = 300, gap = 180, x0 = 96;
+    const flow = svg({viewBox:`0 0 ${W} ${H}`,width:W,height:H,style:'position:absolute;inset:0'}, sc);
+    const line = el('line',{x1:x0,y1:y,x2:x0+gap*(stages.length-1),y2:y,stroke:'#2a3766','stroke-width':4},flow);
+    const dot = el('circle',{cx:x0,cy:y,r:9,fill:'#3ee6ff'},flow);
+    el('circle',{cx:x0,cy:y,r:16,fill:'none',stroke:'#3ee6ff','stroke-width':2,opacity:.4},flow);
+
+    const cards = stages.map((s,i)=>{
+      const cx = x0 + i*gap;
+      const g = el('g',{transform:`translate(${cx},${y})`,style:'cursor:pointer'},flow);
+      const ring = el('circle',{r:46,fill:'rgba(20,29,56,.9)',stroke:'#2a3766','stroke-width':3},g);
+      const glow = el('circle',{r:46,fill:'none',stroke:s.c,'stroke-width':3,opacity:0},g);
+      el('text',{y:8,'text-anchor':'middle','font-size':30},g).textContent = s.icon;
+      const label = el('text',{y:78,'text-anchor':'middle',fill:'#c7d2f5','font-size':14.5,'font-weight':600},g);
+      label.textContent = s.t;
+      const num = el('text',{y:-58,'text-anchor':'middle',fill:'#94a3cc','font-size':12,'font-family':'var(--mono)'},g);
+      num.textContent = '0'+(i+1);
+      g.addEventListener('click',()=>this._select(i));
+      return {g,ring,glow,label,cx};
+    });
+
+    // detail box
+    const box = div('card', sc);
+    Object.assign(box.style,{left:'96px',right:'96px',top:'400px',height:'140px',padding:'20px 24px'});
+    this._refs.box = box;
+    this._refs.detailTitle = node('div',{fontSize:'16px',fontWeight:'700',marginBottom:'6px'},box,'');
+    this._refs.detailBody  = node('div',{fontSize:'13.5px',color:'var(--muted)',lineHeight:'1.55'},box,'');
+
+    this._cards = cards;
+    this._stages = stages;
+    this._selected = -1;
+    this._select(0);
+  },
+  _select(i){
+    this._selected = clamp(i, 0, this._stages.length-1);
+    const st = this._stages[this._selected];
+    this._refs.detailTitle.innerHTML = st.icon+'&nbsp;&nbsp;'+st.t;
+    this._refs.detailBody.textContent = st.d;
+  },
+  update(p, ms){
+    const r = this._refs;
+    setReveal(r.head, easeOut(seg(p,0,.1)));
+
+    // progress dot travels across the pipeline, lighting each stage
+    const travel = easeInOut(seg(p,.12,.9));
+    const x0 = 96, gap = 180;
+    const x = lerp(x0, x0+gap*(this._cards.length-1), travel);
+    const flow = this._cards[0].g.parentNode;
+    const dot = flow.querySelector('circle'); // first circle
+    dot.setAttribute('cx', x);
+    const halo = flow.querySelectorAll('circle')[1];
+    halo.setAttribute('cx', x);
+
+    const n = this._cards.length;
+    const active = clamp(Math.floor(travel*(n-1)+0.5), 0, n-1);
+    if(active !== this._lastActive){ this._lastActive = active; this._select(active); }
+    this._cards.forEach((c,i)=>{
+      const lit = clamp(travel*(n-1) - i + 0.6, 0, 1);
+      c.glow.setAttribute('opacity', lit);
+      c.ring.setAttribute('stroke', lit>.5 ? 'var(--cyan)' : '#2a3766');
+      const s = easeOut(seg(p, .1+i*0.14, .24+i*0.14));
+      c.g.setAttribute('transform', `translate(${c.cx},300) scale(${lerp(.7,1,s)})`);
+      c.label.setAttribute('fill', i===active ? '#e9eeff' : '#94a3cc');
+      c.glow.setAttribute('stroke-width', i===active?4:3);
+      c.glow.setAttribute('opacity', i===active?1:lit*0.6);
+    });
+    setReveal(r.box, easeOut(seg(p,.35,.6)));
+  }
+});
+
+/* ---------------------------------------------------------------------
+   SCENE 3 — Tokenization
+   --------------------------------------------------------------------- */
+addScene({
+  id:'tokens', title:'Text becomes Tokens', kicker:'Chapter 3', duration:14000,
+  narration:"The model never sees words the way we do. Text is first broken into tokens — small chunks of characters. Each token is converted into an ID number. The model predicts these tokens, one at a time, not whole sentences.",
+  mount(){
+    const sc = div('scene');
+    this._refs = {};
+    this._refs.head = div('scene-title', sc,
+      '<span class="kicker">Chapter 3 · Representation</span>'+
+      '<h2>Text becomes <span>tokens</span></h2>'+
+      '<p>…then each token becomes a number the model can compute with</p>');
+
+    const sentence = "Generative AI helps teachers design lessons.";
+    const raw = sentence.match(/\s+|[^\s]+/g); // keep spaces for realism
+    const tokens = sentence.split(/(?=[.,!?])|\s+/).filter(t=>t.length);
+    const palette = ['#3ee6ff','#a97bff','#ff5fae','#4be3a3','#ffc24b','#7ea6ff','#ff9f6b','#6be3d1'];
+
+    const topRow = div('', sc);
+    Object.assign(topRow.style,{position:'absolute',left:'60px',top:'150px',right:'60px',fontSize:'22px',
+      fontFamily:'var(--mono)',color:'#c7d2f5',textAlign:'center',letterSpacing:'1px'});
+    topRow.textContent = sentence;
+
+    const chipY = 300;
+    const chips = tokens.map((t,i)=>{
+      const w = Math.max(38, t.length*13+22);
+      const c = div('tok', sc, t);
+      Object.assign(c.style,{position:'absolute',top:chipY+'px',left:'60px',height:'42px',fontSize:'17px',
+        background:palette[i%palette.length],width:w+'px'});
+      const idv = node('div',{position:'absolute',top:(chipY+54)+'px',left:'60px',fontSize:'11.5px',
+        fontFamily:'var(--mono)',color:'var(--muted)',opacity:0},sc, '#'+hashNum(t.toLowerCase()));
+      idv.style.width = w+'px'; idv.style.textAlign='center';
+      return {c,idv,w,t};
+    });
+
+    // target positions: distribute across the width
+    const totalW = chips.reduce((a,c)=>a+c.w,0);
+    const spacing = 8;
+    const startX = (W - (totalW + spacing*(chips.length-1)))/2;
+    let cur = startX; const dest = chips.map(ch=>{ const x=cur; cur += ch.w+spacing; return x; });
+
+    const note = div('', sc);
+    Object.assign(note.style,{position:'absolute',left:'60px',right:'60px',top:'455px',textAlign:'center',
+      fontSize:'13.5px',color:'var(--muted)'});
+    note.innerHTML = 'Each token has a <b style="color:#c7d2f5">token ID</b>. “design” and “lessons” are common tokens; rare words get split into smaller pieces.';
+
+    this._refs.head2 = this._refs.head;
+    this._chips = chips; this._dest = dest; this._topRow = topRow;
+    this._refs.note = note;
+  },
+  update(p){
+    const r = this._refs;
+    setReveal(r.head, easeOut(seg(p,0,.1)));
+    this._topRow.style.opacity = easeOut(seg(p,.04,.16));
+    this._chips.forEach((ch,i)=>{
+      const s = easeOut(seg(p, .18+i*0.055, .42+i*0.055));
+      ch.c.style.left = lerp(60, this._dest[i], s) + 'px';
+      ch.c.style.top  = lerp(190, 300, s) + 'px';
+      ch.c.style.opacity = clamp(seg(p,.14+i*0.05,.22+i*0.05),0,1);
+      ch.idv.style.left = lerp(60, this._dest[i], s) + 'px';
+      ch.idv.style.opacity = s;
+    });
+    setReveal(r.note, easeOut(seg(p,.72,.9)));
+  }
+});
+
+/* ---------------------------------------------------------------------
+   SCENE 4 — Embeddings (meaning as geometry)
+   --------------------------------------------------------------------- */
+const EMB = [
+  // royal / analogy cluster
+  {w:'man',x:250,y:365,c:'#3ee6ff'},{w:'king',x:250,y:255,c:'#3ee6ff'},
+  {w:'woman',x:405,y:365,c:'#3ee6ff'},{w:'queen',x:405,y:255,c:'#3ee6ff'},
+  {w:'monarch',x:320,y:215,c:'#3ee6ff'},
+  // animals
+  {w:'cat',x:635,y:280,c:'#4be3a3'},{w:'dog',x:705,y:300,c:'#4be3a3'},
+  {w:'kitten',x:615,y:345,c:'#4be3a3'},{w:'puppy',x:690,y:360,c:'#4be3a3'},
+  // education
+  {w:'student',x:470,y:145,c:'#ffc24b'},{w:'teacher',x:540,y:160,c:'#ffc24b'},
+  {w:'lesson',x:505,y:200,c:'#ffc24b'},{w:'classroom',x:575,y:185,c:'#ffc24b'},
+  // food
+  {w:'apple',x:760,y:470,c:'#ff5fae'},{w:'bread',x:835,y:490,c:'#ff5fae'},
+  {w:'rice',x:770,y:530,c:'#ff5fae'},{w:'tea',x:845,y:545,c:'#ff5fae'},
+];
+addScene({
+  id:'embeddings', title:'Embeddings: Meaning as Geometry', kicker:'Chapter 4', duration:15000,
+  narration:"Each token is mapped to an embedding: a long list of numbers that places it in a high-dimensional space. Tokens used in similar contexts end up close together. This is how the model represents meaning as geometry.",
+  mount(){
+    const sc = div('scene');
+    this._refs = {};
+    this._refs.head = div('scene-title', sc,
+      '<span class="kicker">Chapter 4 · Meaning as geometry</span>'+
+      '<h2>Embeddings place <span>similar meanings</span> close together</h2>'+
+      '<p>A 2‑D projection of a space that really has hundreds of dimensions</p>');
+
+    const plot = svg({viewBox:`0 0 ${W} ${H}`,width:W,height:H,style:'position:absolute;inset:0'}, sc);
+    // axes
+    el('rect',{x:150,y:120,width:760,height:450,rx:16,fill:'rgba(10,15,31,.35)',stroke:'#2a3766','stroke-width':1.5},plot);
+    el('text',{x:170,y:145,fill:'#5f6f9e','font-size':12,'font-family':'var(--mono)'},plot).textContent='dimension 2 →';
+    el('text',{x:170,y:560,fill:'#5f6f9e','font-size':12,'font-family':'var(--mono)'},plot).textContent='↑ dimension 1';
+
+    const nodes = EMB.map((e,i)=>{
+      const startX = Math.random()<.5? 150+Math.random()*760 : Math.random()*W;
+      const startY = Math.random()*H;
+      const g = el('g',{style:'cursor:pointer'},plot);
+      const dot = el('circle',{r:7,fill:e.c,stroke:'#08101f','stroke-width':2},g);
+      const txt = el('text',{fill:'#dfe7ff','font-size':14,'font-family':'var(--mono)'},g);
+      txt.textContent = e.w;
+      g.addEventListener('mouseenter',()=>{ dot.setAttribute('r',11); txt.setAttribute('fill','#fff'); });
+      g.addEventListener('mouseleave',()=>{ dot.setAttribute('r',7); txt.setAttribute('fill','#dfe7ff'); });
+      return {g,dot,txt,e,sx:startX,sy:startY};
+    });
+
+    // analogy arrows (hidden until toggle / progress)
+    const analogy = el('g',{opacity:0},plot);
+    const mkArrow = (x1,y1,x2,y2,col)=>{
+      el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':2.5,'stroke-dasharray':'7 5'},analogy);
+      // arrowhead
+      const ang = Math.atan2(y2-y1,x2-x1);
+      el('path',{d:`M${x2} ${y2} l${-11*Math.cos(ang-0.4)} ${-11*Math.sin(ang-0.4)} l${-11*Math.cos(ang+0.4)} ${-11*Math.sin(ang+0.4)} z`,
+        fill:col,transform:`rotate(180 ${x2} ${y2})`},analogy);
+    };
+    mkArrow(250,365,250,255,'#3ee6ff');   // man → king
+    mkArrow(405,365,405,255,'#3ee6ff');   // woman → queen
+    el('text',{x:150,y:205,fill:'#8fb5ff','font-size':12,'font-family':'var(--mono)'},analogy).textContent='+ “royal”';
+
+    const note = div('', sc);
+    Object.assign(note.style,{position:'absolute',left:'60px',right:'60px',bottom:'26px',textAlign:'center',fontSize:'13.5px',color:'var(--muted)'});
+    note.innerHTML = '<b style="color:#c7d2f5">“king − man + woman ≈ queen.”</b> The same “royal” direction separates both pairs — meaning has become arithmetic.';
+
+    this._nodes = nodes; this._analogy = analogy;
+    this._refs.note = note;
+  },
+  update(p){
+    const r = this._refs;
+    setReveal(r.head, easeOut(seg(p,0,.1)));
+    this._nodes.forEach((n,i)=>{
+      const s = easeOut(seg(p, .12+i*0.03, .5+i*0.03));
+      n.g.setAttribute('transform',`translate(${lerp(n.sx,n.e.x,s)},${lerp(n.sy,n.e.y,s)})`);
+      n.dot.setAttribute('opacity', s);
+      // label to the right of dot, positioned in local coords
+      n.txt.setAttribute('x', 12); n.txt.setAttribute('y', 5);
+      n.txt.setAttribute('opacity', s);
+    });
+    const a = easeOut(seg(p,.66,.85));
+    this._analogy.setAttribute('opacity', a);
+    setReveal(r.note, easeOut(seg(p,.72,.9)));
+  }
+});
+
+/* ---------------------------------------------------------------------
+   SCENE 5 — Attention
+   --------------------------------------------------------------------- */
+const ATTN_TOKENS = ["The","student","revised","the","essay","because","they","wanted","a","better","grade","."];
+const ATTN = {
+  "they":  {"student":0.50,"wanted":0.14,"revised":0.10,"essay":0.09,"because":0.08,"grade":0.05},
+  "essay": {"revised":0.36,"the":0.18,"grade":0.16,"student":0.13,"better":0.09,"they":0.08},
+  "revised":{"student":0.34,"essay":0.30,"wanted":0.14,"because":0.10,"the":0.07,"grade":0.05},
+};
+addScene({
+  id:'attention', title:'Attention: Connecting Context', kicker:'Chapter 5', duration:15000,
+  narration:"The transformer's attention mechanism lets every token look at every other token and decide which ones matter. In this sentence, the word 'they' attends strongly to 'student', resolving who is being discussed. Attention is how context is captured.",
+  mount(){
+    const sc = div('scene');
+    this._refs = {};
+    this._refs.head = div('scene-title', sc,
+      '<span class="kicker">Chapter 5 · The transformer</span>'+
+      '<h2>Attention decides <span>what matters</span></h2>'+
+      '<p>Click any word to see which context it attends to</p>');
+
+    const plot = svg({viewBox:`0 0 ${W} ${H}`,width:W,height:H,style:'position:absolute;inset:0'},sc);
+    this._plot = plot;
+    const baseY = 470;
+    const n = ATTN_TOKENS.length;
+    const xs = ATTN_TOKENS.map((_,i)=> 62 + i*(876/(n-1)));
+    this._xs = xs; this._baseY = baseY;
+
+    const arcs = el('g',{},plot); this._arcs = arcs;
+
+    const wordEls = ATTN_TOKENS.map((t,i)=>{
+      const g = el('g',{style:'cursor:pointer'},plot);
+      const rect = el('rect',{x:xs[i]-t.length*5.2-8, y:baseY-17, width:t.length*10.4+16, height:34, rx:9,
+        fill:'rgba(27,39,73,.9)', stroke:'#2a3766','stroke-width':1.5},g);
+      const txt = el('text',{x:xs[i], y:baseY+5,'text-anchor':'middle',fill:'#dfe7ff','font-size':15,'font-family':'var(--mono)'},g);
+      txt.textContent = t;
+      g.addEventListener('click',()=>{ this._focus = i; this._manual = true; this._draw(i); });
+      g.addEventListener('mouseenter',()=>rect.setAttribute('stroke','#41538f'));
+      g.addEventListener('mouseleave',()=>{ if(this._focus!==i) rect.setAttribute('stroke','#2a3766'); });
+      return {g,rect,txt,i};
+    });
+    this._wordEls = wordEls;
+
+    const caption = div('', sc);
+    Object.assign(caption.style,{position:'absolute',left:'60px',right:'60px',top:'530px',textAlign:'center',fontSize:'14px',color:'#c7d2f5'});
+    this._caption = caption;
+
+    this._focus = 6; this._manual=false; this._cycle=0;
+  },
+  _draw(fi){
+    const arcs = this._arcs; arcs.innerHTML='';
+    const from = ATTN_TOKENS[fi].toLowerCase();
+    const row = ATTN[from];
+    const x0 = this._xs[fi], y0 = this._baseY;
+    // underline focus
+    this._wordEls.forEach(w=>{
+      w.rect.setAttribute('stroke', w.i===fi? '#3ee6ff':'#2a3766');
+      w.rect.setAttribute('stroke-width', w.i===fi? 2.5:1.5);
+      w.txt.setAttribute('fill', w.i===fi? '#3ee6ff':'#dfe7ff');
+    });
+    if(!row){ this._caption.innerHTML = `“${ATTN_TOKENS[fi]}” attends broadly across the sentence.`; return; }
+    let strongest=null, sw=0;
+    Object.entries(row).forEach(([w,weight])=>{
+      const j = ATTN_TOKENS.findIndex((t,k)=>k!==fi && t.toLowerCase()===w);
+      if(j<0) return;
+      if(weight>sw){sw=weight;strongest=ATTN_TOKENS[j];}
+      const x1 = this._xs[j], y1 = this._baseY;
+      const cx = (x0+x1)/2, cy = 150; // control point above
+      const col = weight>0.3 ? '#3ee6ff' : weight>0.12 ? '#a97bff' : '#4a5a90';
+      el('path',{d:`M${x0} ${y0} Q ${cx} ${cy} ${x1} ${y1}`, fill:'none', stroke:col,
+        'stroke-width': lerp(1.5,9,weight), opacity: clamp(0.3+weight*1.6,0.25,1), 'stroke-linecap':'round'},arcs);
+    });
+    this._caption.innerHTML = `“${ATTN_TOKENS[fi]}” attends most strongly to <b style="color:#3ee6ff">“${strongest}”</b> — that link carries the context.`;
+  },
+  update(p, ms){
+    const r = this._refs;
+    setReveal(r.head, easeOut(seg(p,0,.1)));
+    this._wordEls.forEach((w,i)=>{ setReveal(w.g, easeOut(seg(p,.06+i*0.03,.2+i*0.03)),10); });
+    // auto-cycle focus if the user hasn't clicked
+    if(!this._manual){
+      const order = [6,4,2];
+      const idx = Math.floor((p*order.length)) % order.length;
+      if(order[idx]!==this._focus || !this._drawn){ this._focus=order[idx]; this._draw(this._focus); this._drawn=true; }
+    }
+  },
+  unmount(){ this._drawn=false; }
+});
+
+/* ---------------------------------------------------------------------
+   SCENE 6 — Next-token probabilities & sampling
+   --------------------------------------------------------------------- */
+addScene({
+  id:'sampling', title:'Predicting the Next Token', kicker:'Chapter 6', duration:16000,
+  narration:"To generate text the model outputs a probability for every possible next token. Notice it is a spread of options, not one answer. Temperature sharpens or flattens this distribution, and top-k limits the choice to the most likely candidates.",
+  mount(){
+    const sc = div('scene');
+    this._refs = {};
+    this._refs.head = div('scene-title', sc,
+      '<span class="kicker">Chapter 6 · The prediction engine</span>'+
+      '<h2>Predict the next token — <span>then roll the dice</span></h2>'+
+      '<p>Use the sliders to feel how sampling works</p>');
+
+    const prompt = div('', sc);
+    Object.assign(prompt.style,{position:'absolute',left:'60px',top:'150px',right:'60px',fontFamily:'var(--mono)',
+      fontSize:'24px',color:'#e9eeff'});
+    prompt.innerHTML = 'The sky at sunset turns  <span id="chosen" style="color:#4be3a3"></span>';
+    this._chosenEl = prompt.querySelector('#chosen');
+
+    this._dist = [
+      {t:'orange',p:0.24},{t:'red',p:0.21},{t:'pink',p:0.14},{t:'purple',p:0.12},
+      {t:'golden',p:0.10},{t:'grey',p:0.06},{t:'blue',p:0.05},{t:'dark',p:0.03},
+      {t:'violet',p:0.02},{t:'green',p:0.02},{t:'silver',p:0.01},
+    ];
+    const colFor = t=>({orange:'#ffc24b',red:'#ff6b6b',pink:'#ff5fae',purple:'#a97bff',golden:'#ffd76b',
+      grey:'#8b97bd',blue:'#3ee6ff',dark:'#5a6485',violet:'#8f7bff',green:'#4be3a3',silver:'#aab6d8'}[t]||'#3ee6ff');
+
+    const barsG = div('', sc);
+    Object.assign(barsG.style,{position:'absolute',left:'60px',top:'220px',right:'60px',height:'250px'});
+    const bars = this._dist.map((d,i)=>{
+      const row = node('div',{position:'absolute',left:0,right:0,top:(i*22)+'px',display:'flex',alignItems:'center',gap:'10px',height:'20px'},barsG);
+      const lab = node('span',{width:'78px',textAlign:'right',fontFamily:'var(--mono)',fontSize:'12.5px',color:'#c7d2f5',flex:'none'},row,d.t);
+      const track = node('div',{flex:'1',height:'12px',borderRadius:'99px',background:'rgba(42,55,102,.6)',overflow:'hidden'},row);
+      const fill = node('i',{display:'block',height:'100%',width:'0%',borderRadius:'99px',background:colFor(d.t),transition:'width .25s ease'},track);
+      const pct = node('span',{width:'52px',fontFamily:'var(--mono)',fontSize:'12.5px',color:'#94a3cc',flex:'none'},row,'0%');
+      return {lab,fill,pct,d,row};
+    });
+    this._bars = bars;
+
+    // controls
+    const ctrl = div('', sc);
+    Object.assign(ctrl.style,{position:'absolute',left:'60px',right:'60px',bottom:'30px',display:'flex',alignItems:'center',gap:'22px',flexWrap:'wrap'});
+    const T = this._makeSlider(ctrl,'Temperature','0.1','2','0.8','0.05');
+    const K = this._makeSlider(ctrl,'Top‑k','1','11','5','1');
+    this._T = T; this._K = K;
+    const genBtn = node('button',{marginLeft:'auto'},ctrl,'🎲 Sample & append'); genBtn.className='btn primary';
+    this._genBtn = genBtn;
+    const resetBtn = node('button',{},ctrl,'Reset'); resetBtn.className='btn';
+    this._resetBtn = resetBtn;
+
+    const caption = div('', sc);
+    Object.assign(caption.style,{position:'absolute',left:'60px',right:'60px',bottom:'4px',fontSize:'12px',color:'var(--muted)',textAlign:'center'});
+    caption.innerHTML='Low temperature ⇒ predictable • High temperature ⇒ creative • Top‑k ⇒ never pick from the long tail';
+    this._caption = caption;
+
+    this._chosen = null; this._tick=0;
+    const refresh = ()=>{ this._refresh(); };
+    T.input.addEventListener('input', ()=>{ T.val.textContent = (+T.input.value).toFixed(2); refresh(); });
+    K.input.addEventListener('input', ()=>{ K.val.textContent = K.input.value; refresh(); });
+    genBtn.addEventListener('click', ()=>{ this._sample(); });
+    resetBtn.addEventListener('click', ()=>{ this._chosen=null; this._chosenEl.textContent=''; refresh(); });
+    this._refresh();
+  },
+  _makeSlider(parent,label,min,max,val,step){
+    const wrap = node('div',{display:'flex',alignItems:'center',gap:'10px',fontSize:'12.5px',color:'#94a3cc'},parent);
+    node('span',{},wrap,label);
+    const input = node('input',{width:'140px'}); input.type='range'; input.min=min; input.max=max; input.value=val; input.step=step; wrap.appendChild(input);
+    const v = node('span',{fontFamily:'var(--mono)',color:'#e9eeff',minWidth:'38px'},wrap,(+val).toFixed(step==='1'?0:2));
+    return {input,val:v};
+  },
+  _current(){ return temper(this._dist, +this._T.input.value, +this._K.input.value); },
+  _refresh(){
+    const cur = this._current();
+    const map = new Map(cur.map(d=>[d.t,d.p]));
+    this._bars.forEach(b=>{
+      const p = map.get(b.d.t)||0;
+      b.fill.style.width = (p*100).toFixed(1)+'%';
+      b.pct.textContent = (p*100).toFixed(0)+'%';
+      b.row.style.opacity = p>0.001?1:0.35;
+    });
+  },
+  _sample(){
+    const cur = this._current();
+    const pick = sampleFrom(cur);
+    this._chosenEl.textContent = ' '+pick.t;
+    this._caption.innerHTML = `Sampled <b style="color:#4be3a3">“${pick.t}”</b> (it was ${(pick.p*100).toFixed(0)}% likely this round). Run it again — the outcome can change.`;
+  },
+  update(p){
+    const r = this._refs;
+    setReveal(r.head, easeOut(seg(p,0,.1)));
+    this._bars.forEach((b,i)=>{ setReveal(b.row, easeOut(seg(p,.08+i*0.04,.22+i*0.04)),12); });
+  }
+});
+
+/* ---------------------------------------------------------------------
+   SCENE 7 — Interactive Playground (tiny bigram model, one token at a time)
+   --------------------------------------------------------------------- */
+addScene({
+  id:'playground', title:'Playground: Generate Text', kicker:'Chapter 7', duration:30000, holdManual:true,
+  narration:"Now try it yourself. Type a prompt and watch a tiny language model predict one token at a time. This is a bigram model with a small corpus. Real systems do the same thing, but with trillions of parameters.",
+  mount(){
+    const sc = div('scene');
+    this._refs = {};
+    this._refs.head = div('scene-title', sc,
+      '<span class="kicker">Chapter 7 · Try it yourself</span>'+
+      '<h2>Generate text <span>one token at a time</span></h2>'+
+      '<p>This panel runs a real — but tiny — statistical language model in your browser</p>');
+
+    const wrap = div('card', sc);
+    Object.assign(wrap.style,{left:'60px',right:'60px',top:'150px',height:'400px',padding:'20px 24px',display:'flex',flexDirection:'column',gap:'12px'});
+
+    const row = node('div',{display:'flex',gap:'10px',alignItems:'center'},wrap);
+    const input = node('input',{flex:'1'},row); input.className='pg-input'; input.value='the teacher can use a generative model to';
+    input.placeholder='Type a prompt, e.g. "a responsible student"';
+    const genBtn = node('button',{},row,'▶ Generate'); genBtn.className='btn primary';
+
+    const ctrlRow = node('div',{display:'flex',gap:'20px',alignItems:'center',fontSize:'12.5px',color:'#94a3cc',flexWrap:'wrap'},wrap);
+    const T = this._makeSlider2(ctrlRow,'Temperature','0.1','2','0.7','0.05');
+    const K = this._makeSlider2(ctrlRow,'Top‑k','1','10','4','1');
+    const speed = this._makeSlider2(ctrlRow,'Reveal speed','40','400','150','10');
+
+    const outBox = node('div',{flex:'1',background:'rgba(10,15,31,.55)',border:'1px solid #2a3766',borderRadius:'12px',
+      padding:'16px',fontSize:'16px',lineHeight:'1.6',overflow:'auto'},wrap);
+    const note = node('div',{fontSize:'11.5px',color:'#94a3cc'},wrap);
+    note.innerHTML='<b style="color:#ffc24b">How this works:</b> the prompt’s last word looks up a probability table built from a small corpus, then a token is sampled using your temperature and top‑k. GPT‑class models do exactly this — with billions of parameters trained on far more text.';
+
+    // live distribution panel
+    const distPanel = div('card', sc);
+    Object.assign(distPanel.style,{left:'60px',right:'60px',top:'562px',height:'0px',display:'none'});
+
+    this._sc = sc; this._input = input; this._genBtn = genBtn; this._outBox = outBox;
+    this._T = T; this._K = K; this._speed = speed; this._note = note;
+    this._timer = null; this._buttonUsed = genBtn;
+
+    const start = ()=>this._generate();
+    genBtn.addEventListener('click', start);
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter') start(); });
+  },
+  _makeSlider2(parent,label,min,max,val,step){
+    const wrap = node('div',{display:'flex',alignItems:'center',gap:'8px'},parent);
+    node('span',{},wrap,label);
+    const input = node('input',{width:'110px'}); input.type='range'; input.min=min; input.max=max; input.value=val; input.step=step; wrap.appendChild(input);
+    const v = node('span',{fontFamily:'var(--mono)',color:'#e9eeff',minWidth:'34px'},wrap,(+val).toFixed(step==='1'?0:2));
+    input.addEventListener('input',()=>{ v.textContent = (+input.value).toFixed(step==='1'?0:2); });
+    return {input,val:v};
+  },
+  _generate(){
+    clearInterval(this._timer);
+    const box = this._outBox; box.innerHTML='';
+    const prompt = (this._input.value||'').trim();
+    // render prompt tokens
+    prompt.split(/\s+/).forEach((w,i)=>{
+      if(i) box.appendChild(document.createTextNode(' '));
+      const s = node('span',{color:'#94a3cc'},box,w);
+    });
+    box.appendChild(document.createTextNode(' '));
+
+    const Tcur = this._T, Kcur = this._K, spd = ()=>+this._speed.input.value;
+    const words = prompt.split(/\s+/).filter(Boolean);
+    let last = words.length? words[words.length-1] : '';
+    let count = 0; const MAX = 26;
+    const colors = ['#3ee6ff','#a97bff','#ff5fae','#4be3a3','#ffc24b','#7ea6ff'];
+
+    const step = ()=>{
+      if(count>=MAX){ clearInterval(this._timer); return; }
+      const dist = nextDist(last);
+      let shaped = temper(dist, +Tcur.input.value, +Kcur.input.value);
+      // don't emit a period right after a period (a known quirk of tiny n-gram models)
+      if(last==='.' && shaped.length>1){
+        shaped = shaped.filter(d=>d.t!=='.');
+        const s = shaped.reduce((a,b)=>a+b.p,0)||1;
+        shaped = shaped.map(d=>({t:d.t,p:d.p/s}));
+      }
+      const pick = sampleFrom(shaped);
+      const sp = node('span',{color:colors[count%colors.length]},box,pick.t);
+      sp.className='out-tok'; sp.title = `p = ${(pick.p*100).toFixed(0)}%  ·  ${shaped.length} candidates`;
+      requestAnimationFrame(()=>sp.classList.add('show'));
+      box.appendChild(document.createTextNode(' '));
+      box.scrollTop = box.scrollHeight;
+      last = pick.t; count++;
+      // stop at a sentence end, but only once a reasonable sentence exists
+      if(pick.t==='.' && count>=6){ clearInterval(this._timer); }
+    };
+    this._timer = setInterval(step, spd());
+    // re-read speed live: restart interval when slider changes
+    this._speed.input.oninput = ()=>{ if(this._timer){ clearInterval(this._timer); this._timer=setInterval(step, spd()); } };
+  },
+  update(p){
+    // This scene is user-driven and stays paused; keep its title fully visible.
+    setReveal(this._refs.head, 1);
+  },
+  unmount(){ clearInterval(this._timer); this._timer=null; }
+});
+
+/* ---------------------------------------------------------------------
+   SCENE 8 — Hallucination
+   --------------------------------------------------------------------- */
+addScene({
+  id:'hallucination', title:'Why Models Hallucinate', kicker:'Chapter 8', duration:15000,
+  narration:"Because the model predicts what is plausible, not what is true, it can produce confident but invented facts — a hallucination. Fluent output is not the same as verified output, which is why checking sources matters.",
+  mount(){
+    const sc = div('scene');
+    this._refs = {};
+    this._refs.head = div('scene-title', sc,
+      '<span class="kicker">Chapter 8 · Limits &amp; trust</span>'+
+      '<h2>Fluent is not the same as <span>true</span></h2>'+
+      '<p>A confident sentence can still be entirely invented</p>');
+
+    const box = div('card', sc);
+    Object.assign(box.style,{left:'60px',right:'60px',top:'150px',height:'300px',padding:'24px 28px',fontSize:'17px',lineHeight:'1.8'});
+    box.innerHTML =
+      'As established in the <span id="fake" style="border-bottom:2px solid #ff6b6b;color:#ffd0d0;padding:1px 2px">2021 Oxford Study on Classroom AI</span>, '+
+      'generative tutors improved student outcomes by <span style="color:#ffc24b">63%</span> across 40 countries. '+
+      'The study is widely cited in teacher‑training programmes.';
+
+    const flag = div('', sc);
+    Object.assign(flag.style,{position:'absolute',left:'60px',right:'60px',top:'470px',padding:'18px 22px',borderRadius:'14px',
+      border:'1px solid #2a3766',background:'rgba(20,29,56,.7)',display:'flex',gap:'14px',alignItems:'flex-start',opacity:0});
+    flag.innerHTML = '🚩 <div><b style="color:#ff6b6b">Hallucination.</b> The “2021 Oxford Study” does not exist, and the 63% figure was invented. '+
+      'The model produced it because it is a <b style="color:#c7d2f5">plausible token sequence</b> — not because it is grounded in a real source.</div>';
+    this._flag = flag; this._fake = box.querySelector('#fake');
+
+    const toggle = node('button',{},sc,'🔍 Run fact‑check'); toggle.className='btn';
+    Object.assign(toggle.style,{position:'absolute',left:'60px',top:'105px'});
+    this._toggle = toggle;
+    let checked=false;
+    toggle.addEventListener('click',()=>{ checked=!checked; this._checked=checked;
+      toggle.textContent = checked? '✓ Checked' : '🔍 Run fact‑check';
+      this._flag.style.opacity = checked? 1:0; });
+
+    // subtle "confidence" meter animating up
+    const meter = svg({viewBox:'0 0 300 40',width:'300',style:'position:absolute;right:60px;top:105px'},sc);
+    el('text',{x:0,y:14,fill:'#94a3cc','font-size':12},meter).textContent='model confidence →';
+    const mTrack = el('rect',{x:0,y:22,width:300,height:10,rx:5,fill:'#2a3766'},meter);
+    this._mFill = el('rect',{x:0,y:22,width:0,height:10,rx:5,fill:'#4be3a3'},meter);
+
+    this._checked=false;
+  },
+  update(p){
+    const r = this._refs;
+    setReveal(r.head, easeOut(seg(p,0,.1)));
+    this._mFill.setAttribute('width', (easeOut(seg(p,.1,.55))*296).toFixed(1));
+    this._mFill.setAttribute('fill', this._checked? '#4be3a3':'#ffc24b');
+    if(!this._checked){
+      const pulse = 0.5+0.5*Math.sin(p*40);
+      this._fake.style.background = `rgba(255,107,107,${0.10+0.14*pulse})`;
+    }
+  }
+});
+
+/* ---------------------------------------------------------------------
+   SCENE 9 — In the classroom (edtech implications + HK curriculum)
+   --------------------------------------------------------------------- */
+addScene({
+  id:'classroom', title:'Generative AI in Education', kicker:'Chapter 9', duration:18000,
+  narration:"For education technology, generative AI offers personalised tutoring, content creation, accessibility tools and faster feedback. It also brings risks: academic integrity, bias, privacy and over-reliance. Hong Kong's curriculum asks students to use AI critically, ethically and creatively.",
+  mount(){
+    const sc = div('scene');
+    this._refs = {};
+    this._refs.head = div('scene-title', sc,
+      '<span class="kicker">Chapter 9 · Your professional domain</span>'+
+      '<h2>Opportunities — <span>and responsibilities</span></h2>'+
+      '<p>What ed‑tech professionals must weigh</p>');
+
+    const ups = [
+      {i:'🎯',t:'Personalised tutoring',d:'Adaptive explanation and practice at each learner’s pace.'},
+      {i:'✍️',t:'Content creation',d:'Draft lesson plans, quizzes and varied worked examples.'},
+      {i:'♿',t:'Accessibility',d:'Simplify, translate and read aloud for diverse needs.'},
+      {i:'⚡',t:'Faster feedback',d:'Instant formative comments free teachers for deeper work.'},
+    ];
+    const downs = [
+      {i:'⚖️',t:'Academic integrity',d:'Design tasks that reward thinking, not output.'},
+      {i:'🎭',t:'Bias & fairness',d:'Training data can encode stereotypes.'},
+      {i:'🔒',t:'Privacy',d:'Student data sent to a model needs protection.'},
+      {i:'🧠',t:'Over‑reliance',d:'Skills erode if learners outsource all reasoning.'},
+    ];
+    const makeGrid = (items, left, accent)=>{
+      const cards = items.map((it,i)=>{
+        const y = 170 + i*96;
+        const c = div('card', sc);
+        Object.assign(c.style,{left:left+'px',top:y+'px',width:'390px',height:'82px',padding:'14px 18px',
+          display:'flex',gap:'14px',alignItems:'center',borderColor:'#2a3766'});
+        node('div',{fontSize:'26px',flex:'none'},c,it.i);
+        const tx = node('div',{},c);
+        node('div',{fontWeight:'700',fontSize:'15px',color:accent},tx,it.t);
+        node('div',{fontSize:'12.5px',color:'#94a3cc',marginTop:'3px',lineHeight:'1.4'},tx,it.d);
+        return c;
+      });
+      return cards;
+    };
+    const upCards = makeGrid(ups, 60, '#4be3a3');
+    const downCards = makeGrid(downs, 550, '#ff9f6b');
+    node('div',{position:'absolute',left:'60px',top:'150px',fontSize:'12px',letterSpacing:'1.5px',color:'#4be3a3',fontWeight:'700'},sc,'OPPORTUNITIES ↑');
+    node('div',{position:'absolute',left:'550px',top:'150px',fontSize:'12px',letterSpacing:'1.5px',color:'#ff9f6b',fontWeight:'700'},sc,'RISKS ↑');
+
+    const hk = div('', sc);
+    Object.assign(hk.style,{position:'absolute',left:'60px',right:'60px',bottom:'22px',textAlign:'center',fontSize:'13px',color:'#c7d2f5'});
+    hk.innerHTML = '🇭🇰 Hong Kong’s <b>Information Literacy Framework</b> and AI‑literacy guidance ask learners to use generative tools <b style="color:#3ee6ff">critically</b>, '+
+      '<b style="color:#a97bff">ethically</b> and <b style="color:#4be3a3">creatively</b> — precisely the balance this chapter describes.';
+
+    this._upCards = upCards; this._downCards = downCards; this._hk = hk;
+  },
+  update(p){
+    const r = this._refs;
+    setReveal(r.head, easeOut(seg(p,0,.1)));
+    this._upCards.forEach((c,i)=>{ setReveal(c, easeOut(seg(p,.08+i*0.07,.24+i*0.07)),24); });
+    this._downCards.forEach((c,i)=>{ setReveal(c, easeOut(seg(p,.28+i*0.07,.44+i*0.07)),24); });
+    setReveal(this._hk, easeOut(seg(p,.7,.9)));
+  }
+});
+
+/* =====================================================================
+   PLAYER
+   ===================================================================== */
+const player = {
+  index:0, playing:false, elapsed:0, last:0, speed:1,
+  totalMs(){ return scenes.reduce((a,s)=>a+s.duration,0); },
+  cumBefore(i){ let t=0; for(let k=0;k<i;k++) t+=scenes[k].duration; return t; }
+};
+
+function mountScene(i){
+  stopSpeech();
+  if(scenes[player.index] && scenes[player.index].unmount) scenes[player.index].unmount();
+  stage.innerHTML='';
+  player.index = clamp(i,0,scenes.length-1);
+  player.elapsed = 0;
+  const s = scenes[player.index];
+  s.mount();
+  document.getElementById('captionText').textContent = s.narration;
+  // pre-run update at 0 so layout settles
+  try{ if(s.update) s.update(0,0); }catch(err){ console.warn('scene update(0) failed:', err); }
+  renderChapters();
+  if(s.holdManual){ player.playing = false; updatePlayIcon(); }
+  if(!s.holdManual && player.playing===false && player._wasPlaying!==false){ /* stay as-is */ }
+  if(voice.on && !s.holdManual) speak(s.narration);
+  else if(voice.on && s.holdManual) speak(s.narration);
+}
+
+function goto(i){
+  mountScene(i);
+}
+
+function nextScene(){ if(player.index < scenes.length-1) goto(player.index+1); else { player.playing=false; updatePlayIcon(); } }
+function prevScene(){ if(player.elapsed > 1200){ player.elapsed=0; if(scenes[player.index].unmount) scenes[player.index].unmount(); stage.innerHTML=''; scenes[player.index].mount(); document.getElementById('captionText').textContent=scenes[player.index].narration; }
+  else goto(player.index-1); }
+
+function play(){
+  const s = scenes[player.index];
+  player.playing = true; player._wasPlaying = true; updatePlayIcon();
+  if(voice.on) speak(s.narration);
+}
+function pause(){ player.playing=false; player._wasPlaying=false; updatePlayIcon(); stopSpeech(); }
+function togglePlay(){ player.playing? pause() : play(); }
+
+function updatePlayIcon(){
+  const ico = document.getElementById('icoPlay');
+  ico.innerHTML = player.playing
+    ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
+    : '<path d="M8 5v14l11-7z"/>';
+  document.getElementById('btnPlay').setAttribute('aria-label', player.playing?'Pause':'Play');
+}
+
+/* chapter rail */
+function renderChapters(){
+  const nav = document.getElementById('chapters');
+  nav.innerHTML='';
+  scenes.forEach((s,i)=>{
+    const b = document.createElement('button');
+    b.className = 'chip' + (i===player.index?' active':(i<player.index?' done':''));
+    b.innerHTML = `<span class="num">${i<player.index?'✓':(i+1)}</span>${s.title}`;
+    b.setAttribute('aria-current', i===player.index?'step':'false');
+    b.addEventListener('click',()=>{ goto(i); if(!scenes[i].holdManual && !player.playing) play(); });
+    nav.appendChild(b);
+  });
+  const active = nav.querySelector('.chip.active');
+  if(active) active.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+}
+
+/* progress */
+function fmt(ms){ ms=Math.max(0,ms); const s=Math.floor(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function updateProgress(){
+  const total = player.totalMs();
+  const done = player.cumBefore(player.index) + Math.min(player.elapsed, scenes[player.index].duration);
+  document.querySelector('#progress > i').style.width = (done/total*100)+'%';
+  document.getElementById('timeText').textContent = fmt(done)+' / '+fmt(total);
+}
+
+/* main loop */
+function loop(ts){
+  const dt = player.last ? (ts - player.last) : 0;
+  player.last = ts;
+  const s = scenes[player.index];
+  if(player.playing && !s.holdManual){
+    player.elapsed += dt * player.speed;
+    if(player.elapsed >= s.duration){
+      if(player.index < scenes.length-1){ goto(player.index+1); }
+      else { player.elapsed = s.duration; player.playing=false; updatePlayIcon(); }
+    }
+  } else if(player.playing && s.holdManual){
+    player.elapsed = Math.min(player.elapsed + dt*player.speed, s.duration);
+  }
+  const cur = scenes[player.index];
+  const p = clamp(player.elapsed / cur.duration, 0, 1);
+  try{ if(cur.update) cur.update(p, player.elapsed); }catch(err){ console.warn('scene update failed:', err); }
+  updateProgress();
+  requestAnimationFrame(loop);
+}
+
+/* =====================================================================
+   CONTROLS / EVENTS
+   ===================================================================== */
+document.getElementById('btnPlay').addEventListener('click', togglePlay);
+document.getElementById('btnNext').addEventListener('click', ()=>{ nextScene(); if(!player.playing && !scenes[player.index].holdManual) play(); });
+document.getElementById('btnPrev').addEventListener('click', ()=>{ prevScene(); });
+document.getElementById('btnRestart').addEventListener('click', ()=>{ pause(); goto(0); });
+document.getElementById('speed').addEventListener('input', e=>{
+  player.speed = +e.target.value;
+  document.getElementById('speedText').textContent = player.speed.toFixed(1)+'×';
+});
+document.getElementById('narrationToggle').addEventListener('click', e=>{
+  voice.on = !voice.on;
+  e.currentTarget.classList.toggle('on', voice.on);
+  if(!voice.on) stopSpeech();
+});
+document.getElementById('progress').addEventListener('click', e=>{
+  const rect = e.currentTarget.getBoundingClientRect();
+  const frac = clamp((e.clientX-rect.left)/rect.width,0,1);
+  const target = frac * player.totalMs();
+  let acc=0, idx=0;
+  for(let i=0;i<scenes.length;i++){ if(target < acc + scenes[i].duration){ idx=i; break; } acc += scenes[i].duration; idx=i; }
+  goto(idx); player.elapsed = clamp(target - player.cumBefore(idx), 0, scenes[idx].duration);
+});
+window.addEventListener('keydown', e=>{
+  if(e.target.matches('input,textarea')) return;
+  if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
+  else if(e.key==='ArrowRight'){ nextScene(); if(!player.playing && !scenes[player.index].holdManual) play(); }
+  else if(e.key==='ArrowLeft'){ prevScene(); }
+  else if(e.key==='r'||e.key==='R'){ pause(); goto(0); }
+});
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+fitStage();
+renderChapters();
+// Show the first scene mounted but paused (browsers block auto-speech until a gesture)
+mountScene(0);
+document.getElementById('captionText').textContent = scenes[0].narration + '  —  press ▶ Play to start the guided tour.';
+updatePlayIcon();
+requestAnimationFrame(t=>{ player.last=t; requestAnimationFrame(loop); });
+</script>
 </body>
 </html>
