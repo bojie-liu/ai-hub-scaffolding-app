@@ -1,16 +1,1612 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Basic HTML Project</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Literacy for Future K-12 Teachers in Hong Kong</title>
+<meta name="description" content="A 150-minute TPACK-aligned lesson for first-year pre-service teachers in Hong Kong: analyse generative AI, evaluate its output for accuracy, bias and cultural fit, and design an AI-integrated K-12 mini-lesson with documented human judgment.">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  --bg:#f6f7fb;
+  --bg-elev:#ffffff;
+  --bg-soft:#eef1f8;
+  --bg-sunken:#e7ebf5;
+  --text:#161a2b;
+  --text-soft:#4a5168;
+  --text-mute:#6d7590;
+  --border:#dfe3ef;
+  --border-strong:#c6cde0;
+
+  --brand:#4338ca;
+  --brand-2:#6366f1;
+  --brand-soft:#eceafe;
+  --brand-ink:#2c2494;
+
+  --teal:#0d9488;
+  --teal-soft:#dcfaf6;
+  --amber:#b45309;
+  --amber-soft:#fef3c7;
+  --amber-border:#fcd34d;
+  --rose:#be123c;
+  --rose-soft:#ffe4e9;
+  --green:#15803d;
+  --green-soft:#dcfce7;
+  --violet:#7c3aed;
+  --violet-soft:#f1e9ff;
+
+  --radius:16px;
+  --radius-sm:10px;
+  --radius-xs:8px;
+  --shadow-sm:0 1px 2px rgba(20,25,50,.06),0 1px 3px rgba(20,25,50,.05);
+  --shadow:0 4px 16px rgba(20,25,50,.08),0 1px 3px rgba(20,25,50,.05);
+  --shadow-lg:0 18px 40px -12px rgba(30,25,90,.28);
+  --ring:0 0 0 3px rgba(99,102,241,.35);
+  --maxw:1180px;
+  --ff:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ff-mono:"SFMono-Regular",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+}
+html[data-theme="dark"]{
+  --bg:#0c0f1c;
+  --bg-elev:#151a2e;
+  --bg-soft:#1c2238;
+  --bg-sunken:#101527;
+  --text:#eef1fb;
+  --text-soft:#b9c0d8;
+  --text-mute:#8a92ad;
+  --border:#272e47;
+  --border-strong:#39415f;
+
+  --brand:#8b8cf9;
+  --brand-2:#a5a6ff;
+  --brand-soft:#1e2145;
+  --brand-ink:#c9caff;
+
+  --teal:#2dd4bf;
+  --teal-soft:#0d2e2b;
+  --amber:#fbbf24;
+  --amber-soft:#332405;
+  --amber-border:#7c5a10;
+  --rose:#fb7185;
+  --rose-soft:#3a1220;
+  --green:#4ade80;
+  --green-soft:#0f2e1a;
+  --violet:#c4b5fd;
+  --violet-soft:#241a3d;
+
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow:0 6px 20px rgba(0,0,0,.45);
+  --shadow-lg:0 20px 44px -14px rgba(0,0,0,.7);
+  --ring:0 0 0 3px rgba(139,140,249,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:132px;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--ff);
+  line-height:1.62;font-size:16px;letter-spacing:.005em;
+  -webkit-font-smoothing:antialiased;
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+img{max-width:100%}
+a{color:var(--brand);text-decoration-thickness:1.5px;text-underline-offset:3px}
+a:hover{color:var(--brand-ink)}
+:focus-visible{outline:3px solid var(--brand-2);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--brand);color:#fff;padding:12px 18px;z-index:200;border-radius:0 0 10px 0}
+.skip:focus{left:0}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em;font-weight:750;letter-spacing:-.015em}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem)}
+h2{font-size:clamp(1.35rem,2.3vw,1.85rem)}
+h3{font-size:clamp(1.08rem,1.6vw,1.28rem)}
+h4{font-size:1rem}
+p{margin:0 0 .9em}
+ul,ol{margin:0 0 .9em;padding-left:1.35em}
+li{margin:.3em 0}
+strong{font-weight:700}
+code,kbd{font-family:var(--ff-mono);font-size:.88em;background:var(--bg-soft);padding:.12em .42em;border-radius:6px;border:1px solid var(--border)}
+hr{border:0;border-top:1px solid var(--border);margin:1.6rem 0}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+main{padding-bottom:80px}
+
+/* Top bar */
+.topbar{
+  position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg-elev) 88%,transparent);
+  backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--border);
+}
+.topbar-inner{max-width:var(--maxw);margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brandmark{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:.98rem}
+.brandmark .dot{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--violet));display:grid;place-items:center;color:#fff;font-size:15px;box-shadow:var(--shadow-sm);flex:0 0 auto}
+.topbar-spacer{flex:1 1 auto}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Progress pill in topbar */
+.progress-pill{display:flex;align-items:center;gap:10px;background:var(--bg-soft);border:1px solid var(--border);border-radius:999px;padding:5px 6px 5px 14px;font-size:.82rem;font-weight:650;color:var(--text-soft);white-space:nowrap}
+.progress-track{width:120px;height:8px;border-radius:999px;background:var(--bg-sunken);overflow:hidden;border:1px solid var(--border)}
+.progress-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--teal));transition:width .45s cubic-bezier(.2,.8,.2,1)}
+
+/* Buttons */
+.btn{
+  font:inherit;font-weight:650;font-size:.86rem;border-radius:10px;border:1px solid var(--border-strong);
+  background:var(--bg-elev);color:var(--text);padding:8px 13px;cursor:pointer;display:inline-flex;
+  align-items:center;gap:7px;transition:transform .12s ease,box-shadow .15s ease,background .15s ease,border-color .15s;
+  box-shadow:var(--shadow-sm);text-decoration:none;line-height:1.2
+}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow);border-color:var(--brand-2)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border-color:transparent}
+.btn-primary:hover{color:#fff;filter:brightness(1.07)}
+.btn-ghost{background:transparent;box-shadow:none;border-color:var(--border)}
+.btn-sm{padding:5px 10px;font-size:.79rem;border-radius:8px}
+.btn-icon{padding:8px;width:38px;justify-content:center}
+.btn[aria-pressed="true"]{background:var(--brand-soft);border-color:var(--brand-2);color:var(--brand-ink)}
+
+/* Nav */
+.tocnav{position:sticky;top:57px;z-index:55;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.tocnav-inner{max-width:var(--maxw);margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.tocnav a{
+  flex:0 0 auto;padding:11px 12px;font-size:.82rem;font-weight:640;color:var(--text-mute);text-decoration:none;
+  border-bottom:3px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s
+}
+.tocnav a:hover{color:var(--text)}
+.tocnav a.active{color:var(--brand);border-bottom-color:var(--brand)}
+
+/* Sections */
+section.block{padding:44px 0 8px;scroll-margin-top:130px}
+.sec-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.sec-num{
+  flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-weight:800;
+  background:var(--brand-soft);color:var(--brand-ink);border:1px solid var(--border);font-size:1.02rem
+}
+.sec-head .t{flex:1 1 260px;min-width:0}
+.sec-head .t p{margin:.15em 0 0;color:var(--text-soft);font-size:.94rem;max-width:72ch}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.7rem;font-weight:800;color:var(--brand);margin:0 0 .3em}
+
+/* Cards */
+.card{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:20px;margin-bottom:18px}
+.card.tight{padding:16px}
+.card-title{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:1.04rem;font-weight:740}
+.card-title .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px;flex:0 0 auto;background:var(--brand-soft);color:var(--brand-ink)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+
+/* Pills & chips */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:700;border:1px solid var(--border);background:var(--bg-soft);color:var(--text-soft)}
+.pill.brand{background:var(--brand-soft);color:var(--brand-ink);border-color:transparent}
+.pill.teal{background:var(--teal-soft);color:var(--teal);border-color:transparent}
+.pill.amber{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.pill.rose{background:var(--rose-soft);color:var(--rose);border-color:transparent}
+.pill.green{background:var(--green-soft);color:var(--green);border-color:transparent}
+.pill.violet{background:var(--violet-soft);color:var(--violet);border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+
+/* Tables */
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-elev);-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.88rem}
+th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--bg-soft);font-weight:720;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft);position:sticky;top:0}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:color-mix(in srgb,var(--brand-soft) 40%,transparent)}
+
+/* Callouts */
+.callout{border-radius:var(--radius-sm);padding:14px 16px;border:1px solid var(--border);border-left-width:5px;background:var(--bg-soft);margin:14px 0;font-size:.93rem}
+.callout .ct{font-weight:740;display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.callout p:last-child,.callout ul:last-child{margin-bottom:0}
+.callout.ai{border-left-color:var(--violet);background:var(--violet-soft)}
+.callout.tip{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.warn{border-left-color:var(--amber);background:var(--amber-soft)}
+.callout.key{border-left-color:var(--brand);background:var(--brand-soft)}
+.callout.note{border-left-color:var(--border-strong);background:var(--bg-soft)}
+
+/* Details / collapsibles */
+details.acc{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-elev);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow-sm)}
+details.acc>summary{
+  cursor:pointer;padding:14px 16px;font-weight:700;display:flex;align-items:center;gap:10px;list-style:none;
+  font-size:.95rem;transition:background .15s
+}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary:hover{background:var(--bg-soft)}
+details.acc>summary::after{content:"▾";margin-left:auto;color:var(--text-mute);transition:transform .2s;font-size:.9rem}
+details.acc[open]>summary::after{transform:rotate(180deg)}
+details.acc>summary .badge{margin-left:0}
+details.acc .acc-body{padding:4px 16px 18px;border-top:1px solid var(--border)}
+details.acc .acc-body>*:first-child{margin-top:12px}
+
+/* Tool card specifics */
+.tool-card{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-bottom:14px;overflow:hidden}
+.tool-head{padding:16px 18px;display:flex;gap:13px;align-items:flex-start}
+.tool-logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:1.05rem;flex:0 0 auto;color:#fff}
+.tool-head .meta{flex:1;min-width:0}
+.tool-head h4{margin:0 0 3px;font-size:1.02rem}
+.tool-head .sub{font-size:.83rem;color:var(--text-mute)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:9px 0 9px 42px;border-bottom:1px dashed var(--border);font-size:.92rem}
+.steps li:last-child{border-bottom:0}
+.steps li::before{
+  content:counter(s);position:absolute;left:0;top:9px;width:26px;height:26px;border-radius:8px;display:grid;
+  place-items:center;background:var(--brand-soft);color:var(--brand-ink);font-weight:800;font-size:.79rem
+}
+.prompt-box{background:var(--bg-sunken);border:1px dashed var(--border-strong);border-radius:var(--radius-xs);padding:12px 14px;font-family:var(--ff-mono);font-size:.83rem;white-space:pre-wrap;margin:10px 0;color:var(--text-soft)}
+
+/* Theory reference cards */
+.theory-card{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-elev);padding:15px;box-shadow:var(--shadow-sm);border-top:4px solid var(--tc,var(--brand))}
+.theory-card h4{margin:0 0 4px;font-size:.98rem}
+.theory-card .who{font-size:.78rem;color:var(--text-mute);margin-bottom:8px}
+.theory-card p{font-size:.87rem;margin:0 0 .5em}
+.theory-card .kv{font-size:.82rem;color:var(--text-soft)}
+.theory-card .kv b{color:var(--text)}
+.theory-card .limit{background:var(--rose-soft);border-radius:8px;padding:7px 10px;font-size:.8rem;color:var(--text-soft);margin-top:8px}
+
+/* Quiz */
+.quiz-q{border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;background:var(--bg-elev);margin-bottom:12px}
+.quiz-q .qtop{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.qnum{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:.79rem;font-weight:800}
+.opts{display:grid;gap:8px}
+.opt{
+  display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;
+  cursor:pointer;background:var(--bg);transition:border-color .15s,background .15s,transform .1s;font-size:.9rem
+}
+.opt:hover{border-color:var(--brand-2);background:var(--bg-soft)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .marker{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-strong);flex:0 0 auto;display:grid;place-items:center;margin-top:1px;font-size:.7rem;color:transparent;transition:all .15s}
+.opt.sel{border-color:var(--brand-2);background:var(--brand-soft)}
+.opt.sel .marker{border-color:var(--brand);background:var(--brand);color:#fff}
+.opt.correct{border-color:var(--green);background:var(--green-soft)}
+.opt.correct .marker{border-color:var(--green);background:var(--green);color:#fff}
+.opt.wrong{border-color:var(--rose);background:var(--rose-soft)}
+.opt.wrong .marker{border-color:var(--rose);background:var(--rose);color:#fff}
+.opt.locked{pointer-events:none;opacity:.96}
+.explain{margin-top:10px;padding:11px 13px;border-radius:10px;font-size:.86rem;display:none;border:1px solid var(--border)}
+.explain.show{display:block;animation:fade .25s ease}
+.explain.ok{background:var(--green-soft);border-color:color-mix(in srgb,var(--green) 40%,transparent)}
+.explain.no{background:var(--rose-soft);border-color:color-mix(in srgb,var(--rose) 40%,transparent)}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.score-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-soft);border:1px solid var(--border);margin-bottom:14px}
+.score-big{font-size:1.9rem;font-weight:820;line-height:1;letter-spacing:-.02em}
+.cat-grid{display:grid;gap:9px;margin-top:10px}
+.cat-row{display:grid;grid-template-columns:minmax(120px,1fr) auto;gap:10px;align-items:center;font-size:.85rem}
+.cat-track{grid-column:1/-1;height:9px;border-radius:999px;background:var(--bg-sunken);overflow:hidden}
+.cat-fill{height:100%;border-radius:999px;transition:width .5s ease}
+
+/* Flashcard drag & drop */
+.fc-arena{display:grid;gap:18px;grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+@media(max-width:820px){.fc-arena{grid-template-columns:1fr}}
+.chip-pool{display:flex;flex-direction:column;gap:9px}
+.chip{
+  padding:12px 14px;border-radius:11px;border:1.5px solid var(--border-strong);background:var(--bg-elev);
+  cursor:grab;font-weight:680;font-size:.9rem;box-shadow:var(--shadow-sm);transition:transform .12s,box-shadow .15s,border-color .15s;
+  display:flex;align-items:center;gap:9px
+}
+.chip:hover{border-color:var(--brand-2);transform:translateY(-1px)}
+.chip:active{cursor:grabbing}
+.chip.picked{border-color:var(--brand);box-shadow:var(--ring);background:var(--brand-soft)}
+.chip.placed{opacity:.45;cursor:default;border-style:dashed}
+.chip .swatch{width:12px;height:12px;border-radius:4px;flex:0 0 auto;background:var(--tc,var(--brand))}
+.slots{display:grid;gap:12px}
+.slot{border:1.5px dashed var(--border-strong);border-radius:12px;padding:13px;background:var(--bg-soft);transition:border-color .15s,background .15s}
+.slot .slot-label{font-size:.73rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-mute);margin-bottom:4px}
+.slot .slot-desc{font-size:.88rem;color:var(--text-soft)}
+.slot .dropzone{margin-top:9px;min-height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.84rem;color:var(--text-mute);border:1px dashed var(--border);background:var(--bg-elev)}
+.slot.over{border-color:var(--brand);background:var(--brand-soft)}
+.slot.filled{border-style:solid;border-color:var(--green);background:var(--green-soft)}
+.slot.filled .dropzone{border:0;background:transparent;color:var(--green);font-weight:700;justify-content:flex-start;padding:0 4px}
+.slot.bad{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+/* AI Critique Lab */
+.critique{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-elev);margin-bottom:14px;overflow:hidden}
+.critique-head{padding:13px 16px;background:var(--bg-soft);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.critique-head h4{margin:0;font-size:.97rem}
+.ai-bubble{display:flex;gap:11px;padding:14px 16px;background:var(--violet-soft);border-bottom:1px solid var(--border)}
+.ai-avatar{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--violet),var(--brand));color:#fff;display:grid;place-items:center;font-size:15px;flex:0 0 auto}
+.ai-text{flex:1;min-width:0;font-size:.92rem}
+.sent{display:block;padding:9px 11px;border-radius:9px;margin:0 0 8px;background:var(--bg-elev);border:1px solid var(--border);position:relative}
+.sent:last-child{margin-bottom:0}
+.sent .sent-text{display:block;margin-bottom:8px}
+.verdicts{display:flex;gap:6px;flex-wrap:wrap}
+.vbtn{font:inherit;font-size:.74rem;font-weight:750;padding:4px 10px;border-radius:999px;border:1.5px solid var(--border-strong);background:var(--bg);cursor:pointer;transition:all .14s;color:var(--text-soft)}
+.vbtn:hover{border-color:var(--brand-2)}
+.vbtn.on[data-v="accept"]{background:var(--green);border-color:var(--green);color:#fff}
+.vbtn.on[data-v="modify"]{background:var(--amber);border-color:var(--amber);color:#fff}
+.vbtn.on[data-v="reject"]{background:var(--rose);border-color:var(--rose);color:#fff}
+.critique-body{padding:14px 16px}
+.field{display:block;margin-bottom:12px}
+.field>span{display:block;font-size:.79rem;font-weight:740;color:var(--text-soft);margin-bottom:5px;letter-spacing:.01em}
+input[type=text],textarea,select{
+  width:100%;font:inherit;font-size:.9rem;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);
+  background:var(--bg);color:var(--text);transition:border-color .15s,box-shadow .15s;resize:vertical
+}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--brand-2);box-shadow:var(--ring);outline:none}
+textarea{min-height:74px;line-height:1.55}
+.checkline{display:flex;align-items:flex-start;gap:9px;font-size:.86rem;margin:8px 0;cursor:pointer}
+.checkline input{width:18px;height:18px;margin-top:2px;accent-color:var(--brand);flex:0 0 auto}
+
+/* Chat sim */
+.chat{background:var(--bg-sunken);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:11px}
+.msg{max-width:86%;padding:10px 13px;border-radius:14px;font-size:.88rem;box-shadow:var(--shadow-sm);white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--bg-elev);border:1px solid var(--border);border-bottom-left-radius:4px}
+.msg .who{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.7;margin-bottom:4px}
+
+/* Concept map */
+.map-canvas{position:relative;background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);min-height:300px;display:grid;place-items:center;padding:24px;overflow:hidden}
+.map-core{background:linear-gradient(135deg,var(--brand),var(--violet));color:#fff;padding:14px 18px;border-radius:14px;font-weight:750;font-size:.9rem;box-shadow:var(--shadow);text-align:center;max-width:280px;z-index:2}
+.map-ring{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px;z-index:2}
+.map-node{padding:9px 14px;border-radius:11px;background:var(--bg-elev);border:2px solid var(--tc,var(--brand));font-weight:700;font-size:.84rem;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:7px}
+.map-node .swatch{width:10px;height:10px;border-radius:3px;background:var(--tc,var(--brand))}
+.map-node .x{cursor:pointer;color:var(--text-mute);font-weight:800;font-size:.9rem;line-height:1}
+.map-node .x:hover{color:var(--rose)}
+.map-empty{color:var(--text-mute);font-size:.88rem;text-align:center}
+
+/* Progress checklist */
+.tasklist{display:grid;gap:8px}
+.task{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--border);border-radius:10px;background:var(--bg-elev);cursor:pointer;font-size:.9rem;transition:all .15s}
+.task:hover{border-color:var(--brand-2);background:var(--bg-soft)}
+.task .box{width:22px;height:22px;border-radius:7px;border:2px solid var(--border-strong);display:grid;place-items:center;flex:0 0 auto;color:transparent;font-size:.75rem;transition:all .15s}
+.task.done{border-color:var(--green);background:var(--green-soft)}
+.task.done .box{background:var(--green);border-color:var(--green);color:#fff}
+.task.done .label{text-decoration:line-through;text-decoration-color:var(--text-mute);color:var(--text-soft)}
+.task .label{flex:1;font-weight:640}
+
+/* Ring stat */
+.ring{--p:0;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:conic-gradient(var(--brand) calc(var(--p)*1%),var(--bg-sunken) 0)}
+.ring .inner{width:60px;height:60px;border-radius:50%;background:var(--bg-elev);display:grid;place-items:center;font-weight:820;font-size:1rem;border:1px solid var(--border)}
+
+/* Stat tiles */
+.stat{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;box-shadow:var(--shadow-sm)}
+.stat .n{font-size:1.5rem;font-weight:820;letter-spacing:-.02em;line-height:1.1}
+.stat .l{font-size:.78rem;color:var(--text-mute);font-weight:640;text-transform:uppercase;letter-spacing:.06em}
+
+/* Misc */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);background:var(--text);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:.87rem;font-weight:650;z-index:120;box-shadow:var(--shadow-lg);transition:transform .35s cubic-bezier(.2,.9,.25,1);max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.hero{background:linear-gradient(140deg,var(--brand) 0%,var(--violet) 55%,var(--teal) 130%);color:#fff;border-radius:var(--radius);padding:34px 30px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;margin-top:22px}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(600px 200px at 90% 0%,rgba(255,255,255,.22),transparent 70%);pointer-events:none}
+.hero h1{color:#fff;margin-bottom:.35em;position:relative;z-index:1}
+.hero p{color:rgba(255,255,255,.94);max-width:70ch;position:relative;z-index:1;margin-bottom:1em}
+.hero .chips .pill{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);color:#fff;backdrop-filter:blur(4px)}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:18px;position:relative;z-index:1}
+.meta-item{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);border-radius:12px;padding:11px 13px;backdrop-filter:blur(5px)}
+.meta-item .k{font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800;opacity:.85}
+.meta-item .v{font-weight:740;font-size:.94rem;margin-top:2px}
+.muted{color:var(--text-mute)}
+.small{font-size:.83rem}
+.center{text-align:center}
+.mt0{margin-top:0}.mb0{margin-bottom:0}
+.inline-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.two-col-list{columns:2;column-gap:26px}
+@media(max-width:640px){.two-col-list{columns:1}}
+footer{border-top:1px solid var(--border);padding:26px 0 40px;color:var(--text-mute);font-size:.85rem;background:var(--bg-elev)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.tl{position:relative;padding-left:26px;margin:6px 0 0}
+.tl::before{content:"";position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:var(--border-strong)}
+.tl-item{position:relative;padding:0 0 16px}
+.tl-item::before{content:"";position:absolute;left:-24px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--brand);border:2px solid var(--bg-elev);box-shadow:0 0 0 2px var(--border)}
+.tl-item:last-child{padding-bottom:0}
+.tl-item .tt{font-weight:730;font-size:.93rem}
+.tl-item .td{font-size:.85rem;color:var(--text-soft)}
+@media(max-width:560px){
+  .brandmark span:last-child{display:none}
+  .hide-xs{display:none}
+  .progress-track{width:70px}
+  .topbar-inner{gap:8px}
+}
+@media print{
+  .topbar,.tocnav,.btn,.no-print{display:none!important}
+  body{background:#fff}
+  .card,.tool-card,details.acc{break-inside:avoid;box-shadow:none}
+  details.acc{display:block}
+  details.acc .acc-body{display:block!important}
+  section.block{padding:14px 0}
+}
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>Hello World!</h1>
-    <p>Welcome to your new project.</p>
+<a class="skip" href="#main">Skip to lesson content</a>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brandmark">
+      <span class="dot" aria-hidden="true">◎</span>
+      <span>ITC1009 · AI Literacy</span>
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="progress-pill" title="Your saved progress on this device">
+      <span id="progressText">0% complete</span>
+      <span class="progress-track"><span class="progress-fill" id="progressFill"></span></span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm" id="themeBtn" type="button" aria-label="Toggle colour theme">🌙 <span class="hide-xs">Theme</span></button>
+      <button class="btn btn-sm" id="printBtn" type="button">🖨️ Print</button>
+      <button class="btn btn-sm" id="resetBtn" type="button">↺ Reset</button>
+    </div>
   </div>
-  <script src="script.js"></script>
+</header>
+
+<nav class="tocnav" aria-label="Lesson sections">
+  <div class="tocnav-inner"></div>
+</nav>
+
+<main id="main">
+<div class="wrap">
+
+<!-- SERVER TEMPLATE — do not edit this file. The assembly step fills it from data.json. -->
+
+<!-- ================= HERO / OVERVIEW ================= -->
+<section id="overview" class="block">
+  <div class="hero">
+    <p class="eyebrow" style="color:rgba(255,255,255,.85)">ITC1009 · AI Literacy</p>
+    <h1>AI Literacy for Future K-12 Teachers in Hong Kong</h1>
+    <p>This 150-minute session prepares first-year undergraduates - the K-12 teachers of Hong Kong&#39;s next decade - to analyse what generative AI can and cannot do, to evaluate its output for accuracy, bias and cultural fit, and to design a TPACK-aligned mini-lesson in which AI is a tool rather than an authority. Across five scaffolded rounds, ninety students work in small teams that prompt real AI tools, interrogate what comes back, and document every decision to accept, modify or reject an AI suggestion. The session&#39;s stance is simple: AI may draft, but the professional judgment stays with the teacher.</p>
+    <div class="chips">
+      <span class="pill">⏱ 150 minutes</span>
+      <span class="pill">👥 90 students in groups of 4-5</span>
+      <span class="pill">🎓 First-year undergraduate · future K-12 teachers</span>
+      <span class="pill">🌐 English, with an English and Traditional Chinese glossary</span>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item"><div class="k">Primary Pedagogy</div><div class="v">TPACK, with Social Constructivism and Project-Based Learning</div></div>
+      <div class="meta-item"><div class="k">Framing</div><div class="v">Critical AI literacy as a professional gatekeeping duty</div></div>
+      <div class="meta-item"><div class="k">AI Role</div><div class="v">AI as co-designer and object of critique - never an oracle</div></div>
+      <div class="meta-item"><div class="k">Assessment</div><div class="v">Formative checks in class plus a TPACK-aligned project portfolio</div></div>
+    </div>
+  </div>
+
+  <!-- live counters — the JS fills these; keep the ids -->
+  <div class="grid g4" style="margin-top:20px">
+    <div class="stat"><div class="n" id="statTasks">0 / 0</div><div class="l">Tasks complete</div></div>
+    <div class="stat"><div class="n" id="statPre">—</div><div class="l">Pre-test score</div></div>
+    <div class="stat"><div class="n" id="statPost">—</div><div class="l">Post-test score</div></div>
+    <div class="stat"><div class="n" id="statCrit">0 / 0</div><div class="l">AI critiques logged</div></div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-title"><span class="ic">📍</span> Lesson roadmap</div>
+    <div class="tl">
+      <div class="tl-item"><div class="tt">Introduction · 20 min · 13%</div><div class="td">Hook with an AI-generated primary lesson plan that students must fault-find; misconception analysis drawn from the pre-test; EDB and school AI policy; and an AI scenario in which a chatbot gives false Hong Kong history. Critical questioning is modelled before students attempt it.</div></div><div class="tl-item"><div class="tt">Development · 110 min · 73%</div><div class="td">Five rounds: TPACK mini-lecture with think-pair-share on Mentimeter; AI tool exploration and four-axis interrogation; the TPACK lesson design sprint; peer assessment and calibration against AI-generated feedback; and a Padlet gallery walk with an expert panel.</div></div><div class="tl-item"><div class="tt">Synthesis and Closure · 20 min · 13%</div><div class="td">Post-test against the same misconception categories as the pre-test; peer-teaching summaries of one key insight per group; the AI reflection discussion on when AI helped, when it misled and when human judgment had to override it; and a preview of the next session on designing AI-integrated assessment.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECTION 1 — OUTCOMES ================= -->
+<section id="ilos" class="block">
+  <div class="sec-head">
+    <div class="sec-num">1</div>
+    <div class="t">
+      <p class="eyebrow">Section 1</p>
+      <h2>Intended Learning Outcomes</h2>
+      <p>Each of the five outcomes pairs a cognitive verb with a specific AI-integrated activity, so AI use is engineered into the outcome rather than bolted on afterwards.</p>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th style="width:110px">ILO</th><th>Description</th><th style="width:38%">🤖 AI Integration</th></tr></thead>
+      <tbody>
+        <tr><td>ILO1</td><td>Analyse core AI concepts, generative AI capabilities and limitations within Hong Kong K-12 educational contexts.</td><td>Students examine genuine AI output for accuracy and name the limits of generative models through the pre-test, the interrogation round and the exit ticket (TPACK: CK and TK).</td></tr><tr><td>ILO2</td><td>Evaluate AI-generated content for accuracy, bias, cultural appropriateness and pedagogical fit using the TPACK framework.</td><td>The AI Critique Lab and the peer rubric require students to justify accept, modify or reject verdicts on real AI output (TPACK: TCK and TPK).</td></tr><tr><td>ILO3</td><td>Design a TPACK-aligned, AI-integrated mini-lesson for a Hong Kong K-12 subject that addresses ethical, legal and equity considerations.</td><td>Groups prompt an AI for ideas, then rebuild the plan themselves, deciding where the tool is used and where it is set aside (TPACK integration).</td></tr><tr><td>ILO4</td><td>Demonstrate critical AI literacy by documenting decisions to accept, modify or reject AI outputs and articulating where human pedagogical judgment takes precedence.</td><td>The AI Interaction Log and the portfolio decision log make each human override visible and reasoned, for both peers and the instructor.</td></tr><tr><td>ILO5</td><td>Collaborate with peers to critique AI tools and develop strategies for responsible AI integration in schools.</td><td>The gallery walk and expert panel require groups to critique shared AI output and to negotiate one joint position (Social Constructivism and PBL).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout ai">
+    <div class="ct">🤖 Design principle</div>
+    <p class="mb0">AI output is treated as a draft to be audited, never as an answer to be adopted. Every AI suggestion produced in this lesson must be classified as accepted, modified or rejected, and the reason must be written down and defensible to a peer. A confident tone is not evidence of correctness, and no factual claim about Hong Kong history, geography or policy reaches a lesson plan until it has been checked against an authoritative source.</p>
+  </div>
+</section>
+
+<!-- ================= SECTION 2 — PRE-CLASS ================= -->
+<section id="preclass" class="block">
+  <div class="sec-head">
+    <div class="sec-num">2</div>
+    <div class="t">
+      <p class="eyebrow">Section 2</p>
+      <h2>Pre-Class Preparation</h2>
+      <p>Before the session students complete a short diagnostic pre-test in the LMS and run one structured experiment with a generative AI tool, recording the result in an AI Interaction Log. The pre-test surfaces misconceptions; the AI task gives every group something specific and arguable to bring into class.</p>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-title"><span class="ic">📚</span> Required preparation</div>
+      <ul class="mb0 small">
+        <li>Read the ITC1009 course chapter on artificial intelligence literacy and generative AI capabilities; the full PDF is linked in the footer.</li><li>Skim the UNESCO AI Competency Framework for Teachers, focusing on the progression dimensions for ethics, human agency and pedagogy; the link is in the footer.</li><li>Skim the Hong Kong EDB Information Literacy Framework for Hong Kong Students; the link is in the footer.</li><li>Read the Hong Kong PDPO guidance on the ethical development and use of AI, especially the sections dealing with personal data; the link is in the footer.</li><li>Complete the 10-item diagnostic pre-test in the LMS. Adaptive feedback explains every wrong answer and points you to the section of the pre-reading that addresses it.</li><li>Run the AI engagement task: prompt ChatGPT, Claude or Copilot to design a 15-minute AI-integrated lesson for a Hong Kong K-12 subject such as Primary General Studies, Junior Secondary Science, or Senior Secondary Citizenship and Social Development.</li><li>Record the prompt, the AI output, its strengths, its hallucinations or biases, its cultural appropriateness for Hong Kong and its pedagogical fit with TPACK in the AI Interaction Log template.</li><li>Prepare answers to the three guiding questions: how does AI function as technological knowledge in TPACK, how can it be integrated without displacing pedagogical or content knowledge, and what ethical, cultural and equity issues arise when AI enters a Hong Kong classroom?</li><li>Bring an internet-enabled device. Groups of four to five will sit together from the first minute of the session, so agree your group before you arrive.</li><li>Bring your AI Interaction Log and any questions it raised; these open the interrogation round.</li>
+      </ul>
+      <div class="inline-actions">
+        <button class="btn btn-primary" id="startPre" type="button">▶ Start the diagnostic pre-test</button>
+      </div>
+      <div id="preQuiz" style="margin-top:16px;display:none"></div>
+    </div>
+    <div class="card tight">
+      <div class="card-title"><span class="ic">✅</span> Pre-class checklist</div>
+      <div class="tasklist" id="preTasks"></div>
+    </div>
+  </div>
+
+  <details class="acc">
+    <summary><span class="badge pill teal">Tool</span> Run the pre-test in your LMS and prepare the in-class tools (Moodle, Mentimeter, Padlet, Kahoot!, Gradescope)</summary>
+    <div class="acc-body">
+      <ol class="steps">
+        <li>Purpose and objective of the LMS pre-test: it diagnoses the misconception categories the lesson targets and its adaptive feedback routes each student to the reading that addresses their own error.</li><li>In Moodle (or Blackboard / Canvas) create a quiz activity named ITC1009 Diagnostic: AI Literacy and TPACK, and set it to open one week before class and close at the start of the session.</li><li>Add the ten multiple-choice items from the pre-test bank. Allow one attempt per student and release answers and feedback immediately after submission.</li><li>Attach the adaptive feedback text to every distractor so that a wrong answer explains the misconception and links to the matching section of the course PDF.</li><li>Keep one question-bank category per misconception (objectivity, teacher replacement, technology-only, bias, privacy, cultural fit, integrity, human judgment) so that you can report a class profile by category.</li><li>Export the pre-test summary before class and note the two weakest categories. These set the focus of the five-minute misconception analysis in the Introduction.</li><li>Purpose and objective of Mentimeter: it makes the TPACK think-pair-share and the AI-misconception poll visible to all ninety students at once and gives you an anonymous baseline of prior beliefs.</li><li>Create a Mentimeter deck with a word-cloud slide asking what the T in TPACK means to you, and a multiple-choice slide repeating three pre-test misconception items.</li><li>Enable audience-paced voting and share the join code and QR code on the projector; keep the results hidden until you are ready to debrief so that responses are not anchored.</li><li>Purpose and objective of Padlet: it hosts the gallery walk so that roughly eighteen groups can read and comment on one another&#39;s TPACK lesson plans inside the fifteen-minute window.</li><li>Create one Padlet board titled AI-Integrated K-12 Lesson Plans - Gallery, with a column per subject area, and set posting to visible with comments.</li><li>Share the board link in the LMS before the session and pin the peer-assessment rubric as a note, so that comments are criterion-referenced rather than simply appreciative.</li><li>Purpose and objective of Kahoot!: it converts the post-test misconception categories into fast, gamified retrieval practice that lets the class see conceptual change against the pre-test in real time.</li><li>Build a Kahoot quiz from the same categories, one item per category with a twenty-second timer, and run it in classic mode after the post-test.</li><li>Compare the Kahoot distribution with the pre-test category report live, naming the categories where the class moved and the ones where the misconception survived.</li><li>Purpose and objective of Gradescope or Turnitin Revision Assistant: to give students immediate formative feedback on their lesson plan draft, which they must then interrogate and, where appropriate, override.</li><li>Create the assignment, upload the rubric including the Critical AI Engagement criterion, and generate AI feedback on the draft days before release.</li><li>Review and adjust every AI-generated comment yourself before it is released, deleting any comment that is wrong, vague or culturally off-key.</li><li>Release the adjusted feedback with the instruction that each group responds in writing - agreeing, qualifying or overriding each comment with a reason - and submits that response alongside the portfolio.</li>
+      </ol>
+    </div>
+  </details>
+</section>
+
+<!-- ================= SECTION 3 — ACTIVITIES ================= -->
+<section id="activities" class="block">
+  <div class="sec-head">
+    <div class="sec-num">3</div>
+    <div class="t">
+      <p class="eyebrow">Section 3</p>
+      <h2>Teaching &amp; Learning Activities</h2>
+      <p>The 110-minute development block runs as a gradual release of responsibility: a TPACK mini-lecture with think-pair-share, a structured AI interrogation, a design sprint, a peer-assessment calibration exercise, and a gallery walk with an expert panel. Every stage feeds the same artefact - the AI Interaction Log - so the reasoning trail stays visible from the first prompt to the final presentation.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ic">1</span> Round 1 — AI Tool Exploration and Critical Interrogation (25 minutes)</div>
+    <p class="small">Groups of four to five (about eighteen groups across the ninety students) prompt ChatGPT, Claude or Copilot with the structured prompt: Design a 15-minute lesson for a Hong Kong K-12 subject that integrates AI. Include learning outcomes, activities and assessment. Each group then interrogates the output along four axes - accuracy of content, bias or cultural mismatch, pedagogical appropriateness, and ethical issues such as privacy, equity and academic integrity - and records every accepted, modified or rejected element in the AI Interaction Log with a written reason. Instructors and teaching assistants circulate, challenge confident claims, and ask each group to name one thing the AI could not have known. Timing: 5 minutes to prompt and read, 12 minutes to interrogate and log, 8 minutes for cross-group comparison.</p>
+    <div class="grid g2">
+      <div class="card tight">
+        <div class="card-title"><span class="ic">👥</span> Peer-work checklist</div>
+        <div class="tasklist" id="peerTasks"></div>
+      </div>
+      <div class="card tight">
+        <div class="card-title"><span class="ic">📝</span> Observation journal (instructor)</div>
+        <label class="field"><span>What worked well: which AI claim produced the sharpest, best-evidenced critique?</span><textarea data-journal="worked"></textarea></label>
+        <label class="field"><span>Where did students struggle: accuracy checking, bias spotting, cultural fit or pedagogical reasoning?</span><textarea data-journal="struggle"></textarea></label>
+      </div>
+    </div>
+    <div class="inline-actions"><button class="btn btn-sm" data-task="dev-r1" type="button">✓ Mark Round 1 complete</button></div>
+  </div>
+
+  <!-- AI critique lab — the JS renders one critique per entry in LESSON_DATA.critiques -->
+  <div class="card" style="border-color:var(--violet)">
+    <div class="card-title"><span class="ic" style="background:var(--violet-soft);color:var(--violet)">🤖</span> AI Critique Lab</div>
+    <div class="callout note">
+      <div class="ct">🔍 Your job is to find what the AI got wrong</div>
+      <p class="mb0 small">Check each claim against your textbook and your own reasoning. A confident tone is not evidence of correctness.</p>
+    </div>
+    <div id="critiqueLab"></div>
+    <div class="score-bar" style="margin-bottom:0">
+      <div><div class="score-big" id="critCount">0/0</div><div class="small muted">Fully critiqued</div></div>
+      <div style="flex:1;min-width:200px">
+        <div class="cat-row" style="grid-template-columns:1fr"><span class="small muted">Verdicts cast: <strong id="critVerdicts">0</strong> / <span id="critTotal">0</span></span><span class="cat-track"><span class="cat-fill" id="critFill" style="width:0%;background:linear-gradient(90deg,var(--violet),var(--brand))"></span></span></div>
+      </div>
+      <button class="btn btn-sm" id="critReset" type="button">Clear lab</button>
+    </div>
+  </div>
+
+  <!-- simulated AI chat -->
+  <div class="card" style="border-color:var(--violet)">
+    <div class="card-title"><span class="ic" style="background:var(--violet-soft);color:var(--violet)">💬</span> Practice the synthesis prompt</div>
+    <p class="small">Pick a prompt to see a simulated AI response, then write your critique.</p>
+    <div class="chat" id="chatWindow" aria-live="polite">
+      <div class="msg ai"><div class="who">AI</div>Hello! I am a lesson-planning assistant. Ask me to design an AI-integrated K-12 lesson for a Hong Kong subject and I will return a complete plan - objectives, activities and assessment - in seconds.</div>
+    </div>
+    <div class="chips" id="chatPrompts"></div>
+    <label class="field"><span>Your critique of the AI response above (saved to your portfolio)</span>
+      <textarea id="chatCritique" placeholder="What did this AI answer get wrong, what did it miss, and which parts (if any) would you accept? Name the specific claim and your reason."></textarea>
+    </label>
+    <div class="inline-actions"><button class="btn btn-sm btn-primary" id="chatSave" type="button">💾 Save critique</button></div>
+  </div>
+
+  <div class="callout ai">
+    <div class="ct">🎓 Instructor guidance on critical AI use</div>
+    <ul class="mb0"><li>Maintain independent reasoning: after any AI suggestion, ask what the group would have written without it before any decision is taken.</li><li>Recognise when AI is appropriate and when human judgment is essential. Assessment alignment, pupil welfare, cultural fit and the school&#39;s obligations stay with the teacher.</li><li>Avoid unreflective reliance on AI suggestions; a fluent, well-formatted paragraph is not evidence that a lesson plan is valid.</li><li>Require a source check. No factual claim about Hong Kong history, geography, heritage or policy enters a lesson plan until it has been verified against an authoritative source.</li><li>Model the override. Show the class one AI feedback comment you rejected, and say precisely why you rejected it.</li><li>Insist that the reason column in the AI Interaction Log is written in the group&#39;s own words, not copied from the AI&#39;s explanation.</li><li>Ask closing questions that surface the gap: what did the AI miss that only a teacher in this classroom could have known?</li></ul>
+  </div>
+</section>
+
+<!-- ================= SECTION 4 — ASSESSMENT ================= -->
+<section id="assessment" class="block">
+  <div class="sec-head">
+    <div class="sec-num">4</div>
+    <div class="t">
+      <p class="eyebrow">Section 4</p>
+      <h2>Assessment Methods</h2>
+      <p>Assessment is continuous and transparent. Formative checks happen inside the lesson through observation, polling, exit tickets and peer critique; the summative task is a TPACK-aligned project portfolio in which students must show how they handled AI suggestions, not merely that they used AI.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ic">🎯</span> Post-test <span class="pill brand">10 items</span></div>
+    <p class="small">The post-test reuses the same ten misconception categories as the pre-test - AI objectivity, AI as a replacement for teachers, AI as a technology-subject-only concern, bias, privacy, cultural fit, academic integrity, TPACK alignment and human judgment - so that growth is measured against exactly the same yardstick.</p>
+    <div class="inline-actions">
+      <button class="btn btn-primary" id="startPost" type="button">▶ Start the post-test</button>
+    </div>
+    <div id="postQuiz" style="margin-top:16px;display:none"></div>
+    <div id="compareBox" style="margin-top:16px"></div>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Method</th><th>Weight</th><th>What it assesses</th></tr></thead>
+      <tbody><tr><td>TPACK-aligned observation</td><td>Formative · ungraded</td><td>Group dynamics, quality of critical AI engagement, and TPACK integration in the draft lesson plans, observed by the instructor and the teaching assistants.</td></tr><tr><td>Real-time polling and exit tickets</td><td>Formative · ungraded</td><td>Mentimeter responses and the 3-2-1 exit ticket: three things learned, two AI limitations identified, one human judgment priority.</td></tr><tr><td>Peer-assessment rubric</td><td>Formative · 10% participation</td><td>TPACK alignment, critical AI engagement, ethical and equity awareness, and collaboration quality, scored by peer groups during the gallery walk.</td></tr><tr><td>AI-supported formative checks</td><td>Formative · ungraded</td><td>Students submit the AI response alongside their own analysis; the instructor reviews where AI was accepted, modified or rejected and how well the reasoning holds.</td></tr><tr><td>AI-integrated K-12 lesson plan portfolio</td><td>Summative · 40% of module</td><td>The 15-minute lesson plan, the AI Interaction Log, the critical evaluation of AI outputs, and the reflection on human judgment versus AI suggestions.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= SECTION 5 — ALIGNMENT ================= -->
+<section id="alignment" class="block">
+  <div class="sec-head">
+    <div class="sec-num">5</div>
+    <div class="t">
+      <p class="eyebrow">Section 5</p>
+      <h2>Constructive Alignment Matrix</h2>
+      <p>Every outcome is carried by a named activity and a named assessment, and each row states where AI sits inside the task. Read across a row to check that the cognitive level demanded by the outcome matches the cognitive level the assessment actually captures.</p>
+    </div>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>ILO</th><th>Learning activity</th><th>Assessment</th><th>Cognitive level</th></tr></thead>
+      <tbody><tr><td>ILO1 - Analyse AI concepts and limitations in Hong Kong K-12</td><td>TPACK mini-lecture; AI tool exploration and interrogation</td><td>Pre-test; 3-2-1 exit ticket; post-test</td><td>Analyse (Bloom)</td></tr><tr><td>ILO2 - Evaluate AI content for accuracy, bias and cultural fit</td><td>AI Critique Lab and the four-axis interrogation</td><td>AI Interaction Log; peer review against the rubric</td><td>Evaluate (Bloom)</td></tr><tr><td>ILO3 - Design a TPACK-aligned AI-integrated mini-lesson</td><td>TPACK Lesson Design Sprint</td><td>Summative portfolio lesson plan; TPACK rubric</td><td>Create (Bloom)</td></tr><tr><td>ILO4 - Demonstrate critical AI literacy and human judgment</td><td>Peer assessment and calibration; AI reflection discussion</td><td>Decision log; written reflection; Critical AI Engagement rubric criterion</td><td>Evaluate and Create (Bloom)</td></tr><tr><td>ILO5 - Collaborate to critique AI tools</td><td>Gallery walk and expert panel</td><td>Group presentation; peer assessment</td><td>Analyse and Evaluate (Bloom)</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= SECTION 6 — RESOURCES ================= -->
+<section id="resources" class="block">
+  <div class="sec-head">
+    <div class="sec-num">6</div>
+    <div class="t">
+      <p class="eyebrow">Section 6</p>
+      <h2>Required Resources &amp; Technology</h2>
+      <p>The lesson runs on an ordinary browser: an LMS for the pre-test and submissions, three light-weight participatory platforms, generative AI assistants, and an AI feedback tool whose output students are expected to interrogate. The reference cards below summarise the concepts that the flashcard deck and the scenario quiz draw on.</p>
+    </div>
+  </div>
+
+  <h3>Reference cards</h3>
+  <div class="grid g3" id="theoryCards"></div>
+
+  <h3 style="margin-top:30px">🃏 Flashcard deck — drag-and-drop matching</h3>
+  <div class="card">
+    <p class="small">Drag an item chip (or tap it, then tap a slot) onto the matching description. Correct matches lock in green.</p>
+    <div class="fc-arena">
+      <div>
+        <p class="small muted" style="margin:0 0 8px"><strong>Item chips</strong></p>
+        <div class="chip-pool" id="chipPool"></div>
+      </div>
+      <div>
+        <p class="small muted" style="margin:0 0 8px"><strong>Descriptions</strong></p>
+        <div class="slots" id="slotPool"></div>
+      </div>
+    </div>
+    <div class="inline-actions">
+      <button class="btn btn-sm" id="fcReset" type="button">↺ Reset deck</button>
+      <span class="pill" id="fcScore">0 / 0 matched</span>
+      <button class="btn btn-sm" data-task="flashcards" type="button">✓ Mark deck complete</button>
+    </div>
+  </div>
+
+  <h3 style="margin-top:30px">🎮 Gamified scenario quiz</h3>
+  <div class="card">
+    <p class="small">Read each Hong Kong classroom situation, choose the TPACK or AI-literacy concept that best explains it, then answer the peer-review prompt that appears once you have committed to an answer.</p>
+    <div id="scenarioQuiz"></div>
+    <div class="inline-actions">
+      <button class="btn btn-sm btn-primary" id="scenarioCheck" type="button">Check answers</button>
+      <button class="btn btn-sm" id="scenarioReset" type="button">↺ Try again</button>
+      <span class="pill" id="scenarioScore">—</span>
+    </div>
+  </div>
+
+  <h3 style="margin-top:30px">🧠 Concept-map builder <span class="pill brand">Summative artefact</span></h3>
+  <div class="card">
+    <p class="small">Choose a scenario, add at least three nodes, and record how each applies.</p>
+    <div class="grid g2">
+      <div>
+        <label class="field"><span>Your real-world scenario</span>
+          <select id="cmScenario">
+            <option value="">— Select a scenario —</option>
+            <option>An AI assistant writes a vivid paragraph about a Hong Kong heritage trail, complete with a name, a district and a walking route. The district names are real; the trail and the route are invented.</option><option>An AI-generated primary lesson opens with a pumpkin patch and a Thanksgiving dinner to teach the idea of community. The class is in Kwun Tong.</option><option>A student teacher can drive an AI tool skilfully and generate activities instantly, but cannot explain how the activities sequence a misconception into understanding, or how they would check whether thirty pupils followed.</option><option>A group asks an AI for a lesson plan, keeps the overall structure, rewrites the assessment so that it matches the stated outcome, and writes down why the AI&#39;s assessment task would not have measured the intended learning.</option><option>A Secondary 3 Geography teacher pairs an AI-driven rainfall-and-flood simulation with the specific topic of coastal inundation risk in Hong Kong, so that pupils change the variables and watch the water rise.</option><option>A team builds a lesson in which the AI generates first drafts of pupil worksheets, the teacher sequences the steps and re-explains the trickiest one, and pupils then use the tool under supervision to test their own predictions.</option>
+            <option>Other (write your own below)</option>
+          </select>
+        </label>
+        <label class="field"><span>Or write your own scenario</span>
+          <input type="text" id="cmCustom" placeholder="e.g. A Secondary 3 Science teacher asks an AI to design a stream-tracing field task for a Hong Kong catchment.">
+        </label>
+        <label class="field"><span>Add a node</span>
+          <select id="cmTheory"></select>
+        </label>
+        <label class="field"><span>How does this apply to the scenario? (connection label)</span>
+          <textarea id="cmNote" placeholder="e.g. This concept explains why the AI&#39;s plan needed a human correction: the tool had no access to the school&#39;s own data or its pupils."></textarea>
+        </label>
+        <div class="inline-actions">
+          <button class="btn btn-sm btn-primary" id="cmAdd" type="button">＋ Add node</button>
+          <button class="btn btn-sm" id="cmClear" type="button">Clear map</button>
+        </div>
+        <label class="checkline"><input type="checkbox" id="cmAI"><span>This map includes AI-generated content — I have marked it and documented my critique.</span></label>
+      </div>
+      <div>
+        <div class="map-canvas" id="mapCanvas">
+          <div class="map-empty" id="mapEmpty">Your concept map will appear here.<br><span class="small">Add at least three nodes.</span></div>
+          <div id="mapCore" style="display:none">
+            <div class="map-core" id="mapScenarioLabel">Scenario</div>
+            <div class="map-ring" id="mapRing"></div>
+          </div>
+        </div>
+        <div class="inline-actions">
+          <button class="btn btn-sm" id="cmExport" type="button">⬇ Export map (.txt)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECTION 7 — DIFFERENTIATION ================= -->
+<section id="differentiation" class="block">
+  <div class="sec-head">
+    <div class="sec-num">7</div>
+    <div class="t">
+      <p class="eyebrow">Section 7</p>
+      <h2>Differentiation &amp; Inclusivity</h2>
+      <p>Ninety students arrive with very different prior experience of AI. Support is therefore tiered - any student can attempt a critique, a design or a policy analysis - and the scaffolds are concrete: templates, worked examples, peer mentoring and bilingual glossaries.</p>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="card-title"><span class="ic">♿</span> Support</div><ul class="mb0 small"><li>Visual TPACK templates and one fully worked example lesson plan are distributed digitally, so a group can begin from a structure instead of a blank page.</li><li>Peer mentoring pairs students who use AI daily with students who have little experience; the roles rotate so nobody becomes the permanent AI person in the group.</li><li>Tiered tasks: every student can begin with a critique of AI output, advance to a lesson design, and finish with an AI policy analysis.</li><li>AI tools provide scaffolding where it is genuinely useful - simplified explanations, step-by-step guidance and alternative worked examples - with the output still subject to the same critique as any other AI claim.</li><li>Captioned videos and full transcripts, screen-reader friendly text, and text-to-speech tools available for all the readings.</li><li>A bilingual English and Traditional Chinese glossary of the key AI and TPACK terms accompanies the session.</li><li>Clear, plainly written guidance on acceptable AI use, pitched so that expectations do not depend on how fluent a student already is with AI tools.</li></ul></div>
+    <div class="card"><div class="card-title"><span class="ic">🚀</span> Extension</div><ul class="mb0 small"><li>Draft an AI use policy for a Hong Kong primary or secondary school, aligned with EDB guidance and the PDPO.</li><li>Conduct an AI bias audit on a popular educational AI tool and present the findings, with evidence, to the class.</li><li>Lead a group in designing a cross-disciplinary AI-integrated unit that spans two K-12 subjects.</li><li>Design the AI-integrated assessment for the follow-up session and bring it for peer calibration.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= SECTION 8 — REFLECTION ================= -->
+<section id="reflection" class="block">
+  <div class="sec-head">
+    <div class="sec-num">8</div>
+    <div class="t">
+      <p class="eyebrow">Section 8</p>
+      <h2>Reflection &amp; Improvement</h2>
+      <p>Improvement is judged against three indicators: the quality of TPACK integration in group lesson plans, the depth of critical AI engagement in the AI Interaction Logs, and the effectiveness of peer critique. Student feedback and instructor reflection are collected separately and used to revise the case studies and the prompts.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ic">👥</span> Peer-work self-audit</div>
+    <div class="tasklist" id="allTasks"></div>
+  </div>
+</section>
+
+<!-- ================= PORTFOLIO ================= -->
+<section id="portfolio" class="block">
+  <div class="sec-head">
+    <div class="sec-num">★</div>
+    <div class="t">
+      <p class="eyebrow">Portfolio</p>
+      <h2>Critical Reflection Portfolio</h2>
+      <p>Everything you record here is stored locally on your device. Review it, then export it as evidence for your summative submission.</p>
+    </div>
+  </div>
+
+  <div class="split">
+    <div>
+      <div class="card">
+        <div class="card-title"><span class="ic">✍️</span> AI decision log</div>
+        <label class="field"><span>AI suggestion I accepted (and why)</span><textarea data-log="accept"></textarea></label>
+        <label class="field"><span>AI suggestion I modified (and how)</span><textarea data-log="modify"></textarea></label>
+        <label class="field"><span>AI suggestion I rejected (and why)</span><textarea data-log="reject"></textarea></label>
+        <label class="field"><span>Where human judgment took precedence over AI</span><textarea data-log="human"></textarea></label>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ic">💭</span> Final reflection prompts</div>
+        <label class="field"><span>How did AI support or hinder your learning today?</span><textarea data-journal="final1"></textarea></label>
+        <label class="field"><span>When did you need to override AI suggestions?</span><textarea data-journal="final2"></textarea></label>
+        <label class="field"><span>What human judgment mattered most in your group's work?</span><textarea data-journal="final3"></textarea></label>
+        <label class="field"><span>What did you learn about the limitations and biases of AI?</span><textarea data-journal="final4"></textarea></label>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="position:sticky;top:120px">
+        <div class="card-title"><span class="ic">📊</span> Portfolio summary</div>
+        <div style="display:flex;gap:16px;align-items:center;margin-bottom:14px">
+          <div class="ring" id="portRing"><div class="inner" id="portRingText">0%</div></div>
+          <div>
+            <div class="small muted">Lesson progress</div>
+            <div style="font-weight:740" id="portTasks">0 of 0 tasks</div>
+          </div>
+        </div>
+        <div class="cat-grid">
+          <div class="cat-row"><span>Pre-test</span><strong id="portPre">Not taken</strong><span class="cat-track"><span class="cat-fill" id="portPreBar" style="background:var(--brand);width:0%"></span></span></div>
+          <div class="cat-row"><span>Post-test</span><strong id="portPost">Not taken</strong><span class="cat-track"><span class="cat-fill" id="portPostBar" style="background:var(--teal);width:0%"></span></span></div>
+          <div class="cat-row"><span>AI critiques</span><strong id="portCrit">0 / 0</strong><span class="cat-track"><span class="cat-fill" id="portCritBar" style="background:var(--violet);width:0%"></span></span></div>
+          <div class="cat-row"><span>Flashcards</span><strong id="portFc">0 / 0</strong><span class="cat-track"><span class="cat-fill" id="portFcBar" style="background:var(--amber);width:0%"></span></span></div>
+          <div class="cat-row"><span>Concept map nodes</span><strong id="portCm">0</strong><span class="cat-track"><span class="cat-fill" id="portCmBar" style="background:var(--green);width:0%"></span></span></div>
+        </div>
+        <div class="inline-actions">
+          <button class="btn btn-sm btn-primary" id="exportAll" type="button">⬇ Export portfolio (.json)</button>
+          <button class="btn btn-sm" id="exportText" type="button">⬇ Export readable (.txt)</button>
+        </div>
+        <p class="small muted" style="margin:12px 0 0">Nothing is uploaded anywhere — all data stays in your browser's local storage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="mb0"><strong>AI Literacy for Future K-12 Teachers in Hong Kong</strong> — ITC1009 Artificial Intelligence Literacy, first-year Bachelor of Education (Primary and Secondary), The Education University of Hong Kong. Designed on the TPACK framework with Social Constructivism and Project-Based Learning, and built on the <a href="https://agile.eduhk.hk/ai-innohub-materials/users/c79a32f9-f9a9-4590-891f-7cf385fa9083/chat/1797430925873-_Updated_24_11__Artificial_Intelligence_Literacy-ITC1009-clean.pdf" target="_blank" rel="noopener">ITC1009 course chapter on AI literacy</a>, the <a href="https://www.unesco.org/en/articles/ai-competency-framework-teachers" target="_blank" rel="noopener">UNESCO AI Competency Framework for Teachers</a>, the <a href="https://www.edb.gov.hk/en/curriculum-development/4-key-tasks/information-literacy/index.html" target="_blank" rel="noopener">EDB Information Literacy Framework for Hong Kong Students</a> and the <a href="https://www.pcpd.org.hk/english/data_privacy_law/artificial_intelligence/ai.html" target="_blank" rel="noopener">Hong Kong PDPO guidance on the ethical development and use of AI</a>. Tools used in class: <a href="https://moodle.org" target="_blank" rel="noopener">Moodle</a> for the diagnostic pre-test, <a href="https://www.mentimeter.com" target="_blank" rel="noopener">Mentimeter</a> for the TPACK think-pair-share poll, <a href="https://padlet.com" target="_blank" rel="noopener">Padlet</a> for the gallery walk, <a href="https://kahoot.com" target="_blank" rel="noopener">Kahoot!</a> for post-test retrieval practice, and <a href="https://www.gradescope.com" target="_blank" rel="noopener">Gradescope</a> or <a href="https://www.turnitin.com" target="_blank" rel="noopener">Turnitin Revision Assistant</a> for draft feedback that students interrogate before acting on it. Generative AI assistants in the interrogation round: <a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a> and <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a>.</p>
+    <p class="small mb0" style="margin-top:6px">Progress and reflections are stored locally in your browser. Use <em>Export portfolio</em> to keep a copy.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+window.LESSON_DATA = {"meta":{"title":"AI Literacy for Future K-12 Teachers in Hong Kong","description":"A 150-minute TPACK-aligned lesson for first-year pre-service teachers in Hong Kong: analyse generative AI, evaluate its output for accuracy, bias and cultural fit, and design an AI-integrated K-12 mini-lesson with documented human judgment.","slug":"ai-literacy-hk-k12-teachers","storeKey":"itc1009_ai_literacy_v1","intro":"This 150-minute session prepares first-year undergraduates - the K-12 teachers of Hong Kong's next decade - to analyse what generative AI can and cannot do, to evaluate its output for accuracy, bias and cultural fit, and to design a TPACK-aligned mini-lesson in which AI is a tool rather than an authority. Across five scaffolded rounds, ninety students work in small teams that prompt real AI tools, interrogate what comes back, and document every decision to accept, modify or reject an AI suggestion. The session's stance is simple: AI may draft, but the professional judgment stays with the teacher.","duration":"150 minutes","classSize":"90 students in groups of 4-5","level":"First-year undergraduate · future K-12 teachers","language":"English, with an English and Traditional Chinese glossary","pedagogy":"TPACK, with Social Constructivism and Project-Based Learning","framing":"Critical AI literacy as a professional gatekeeping duty","aiRole":"AI as co-designer and object of critique - never an oracle","assessment":"Formative checks in class plus a TPACK-aligned project portfolio","ilosIntro":"Each of the five outcomes pairs a cognitive verb with a specific AI-integrated activity, so AI use is engineered into the outcome rather than bolted on afterwards.","aiDesignPrinciple":"AI output is treated as a draft to be audited, never as an answer to be adopted. Every AI suggestion produced in this lesson must be classified as accepted, modified or rejected, and the reason must be written down and defensible to a peer. A confident tone is not evidence of correctness, and no factual claim about Hong Kong history, geography or policy reaches a lesson plan until it has been checked against an authoritative source.","preclassIntro":"Before the session students complete a short diagnostic pre-test in the LMS and run one structured experiment with a generative AI tool, recording the result in an AI Interaction Log. The pre-test surfaces misconceptions; the AI task gives every group something specific and arguable to bring into class.","preclassToolLabel":"Run the pre-test in your LMS and prepare the in-class tools (Moodle, Mentimeter, Padlet, Kahoot!, Gradescope)","activitiesIntro":"The 110-minute development block runs as a gradual release of responsibility: a TPACK mini-lecture with think-pair-share, a structured AI interrogation, a design sprint, a peer-assessment calibration exercise, and a gallery walk with an expert panel. Every stage feeds the same artefact - the AI Interaction Log - so the reasoning trail stays visible from the first prompt to the final presentation.","chatOpening":"Hello! I am a lesson-planning assistant. Ask me to design an AI-integrated K-12 lesson for a Hong Kong subject and I will return a complete plan - objectives, activities and assessment - in seconds.","chatCritiquePlaceholder":"What did this AI answer get wrong, what did it miss, and which parts (if any) would you accept? Name the specific claim and your reason.","assessmentIntro":"Assessment is continuous and transparent. Formative checks happen inside the lesson through observation, polling, exit tickets and peer critique; the summative task is a TPACK-aligned project portfolio in which students must show how they handled AI suggestions, not merely that they used AI.","postTestItems":"10 items","postTestDesc":"The post-test reuses the same ten misconception categories as the pre-test - AI objectivity, AI as a replacement for teachers, AI as a technology-subject-only concern, bias, privacy, cultural fit, academic integrity, TPACK alignment and human judgment - so that growth is measured against exactly the same yardstick.","alignmentIntro":"Every outcome is carried by a named activity and a named assessment, and each row states where AI sits inside the task. Read across a row to check that the cognitive level demanded by the outcome matches the cognitive level the assessment actually captures.","resourcesIntro":"The lesson runs on an ordinary browser: an LMS for the pre-test and submissions, three light-weight participatory platforms, generative AI assistants, and an AI feedback tool whose output students are expected to interrogate. The reference cards below summarise the concepts that the flashcard deck and the scenario quiz draw on.","scenarioIntro":"Read each Hong Kong classroom situation, choose the TPACK or AI-literacy concept that best explains it, then answer the peer-review prompt that appears once you have committed to an answer.","cmCustomPlaceholder":"e.g. A Secondary 3 Science teacher asks an AI to design a stream-tracing field task for a Hong Kong catchment.","cmNotePlaceholder":"e.g. This concept explains why the AI's plan needed a human correction: the tool had no access to the school's own data or its pupils.","differentiationIntro":"Ninety students arrive with very different prior experience of AI. Support is therefore tiered - any student can attempt a critique, a design or a policy analysis - and the scaffolds are concrete: templates, worked examples, peer mentoring and bilingual glossaries.","reflectionIntro":"Improvement is judged against three indicators: the quality of TPACK integration in group lesson plans, the depth of critical AI engagement in the AI Interaction Logs, and the effectiveness of peer critique. Student feedback and instructor reflection are collected separately and used to revise the case studies and the prompts."},"brand":"ITC1009 · AI Literacy","footer":"<strong>AI Literacy for Future K-12 Teachers in Hong Kong<\/strong> — ITC1009 Artificial Intelligence Literacy, first-year Bachelor of Education (Primary and Secondary), The Education University of Hong Kong. Designed on the TPACK framework with Social Constructivism and Project-Based Learning, and built on the <a href=\"https://agile.eduhk.hk/ai-innohub-materials/users/c79a32f9-f9a9-4590-891f-7cf385fa9083/chat/1797430925873-_Updated_24_11__Artificial_Intelligence_Literacy-ITC1009-clean.pdf\" target=\"_blank\" rel=\"noopener\">ITC1009 course chapter on AI literacy<\/a>, the <a href=\"https://www.unesco.org/en/articles/ai-competency-framework-teachers\" target=\"_blank\" rel=\"noopener\">UNESCO AI Competency Framework for Teachers<\/a>, the <a href=\"https://www.edb.gov.hk/en/curriculum-development/4-key-tasks/information-literacy/index.html\" target=\"_blank\" rel=\"noopener\">EDB Information Literacy Framework for Hong Kong Students<\/a> and the <a href=\"https://www.pcpd.org.hk/english/data_privacy_law/artificial_intelligence/ai.html\" target=\"_blank\" rel=\"noopener\">Hong Kong PDPO guidance on the ethical development and use of AI<\/a>. Tools used in class: <a href=\"https://moodle.org\" target=\"_blank\" rel=\"noopener\">Moodle<\/a> for the diagnostic pre-test, <a href=\"https://www.mentimeter.com\" target=\"_blank\" rel=\"noopener\">Mentimeter<\/a> for the TPACK think-pair-share poll, <a href=\"https://padlet.com\" target=\"_blank\" rel=\"noopener\">Padlet<\/a> for the gallery walk, <a href=\"https://kahoot.com\" target=\"_blank\" rel=\"noopener\">Kahoot!<\/a> for post-test retrieval practice, and <a href=\"https://www.gradescope.com\" target=\"_blank\" rel=\"noopener\">Gradescope<\/a> or <a href=\"https://www.turnitin.com\" target=\"_blank\" rel=\"noopener\">Turnitin Revision Assistant<\/a> for draft feedback that students interrogate before acting on it. Generative AI assistants in the interrogation round: <a href=\"https://chatgpt.com\" target=\"_blank\" rel=\"noopener\">ChatGPT<\/a> and <a href=\"https://claude.ai\" target=\"_blank\" rel=\"noopener\">Claude<\/a>.","nav":[{"id":"overview","label":"Overview"},{"id":"ilos","label":"1 · Outcomes"},{"id":"preclass","label":"2 · Pre-Class"},{"id":"activities","label":"3 · Activities"},{"id":"assessment","label":"4 · Assessment"},{"id":"alignment","label":"5 · Alignment"},{"id":"resources","label":"6 · Resources"},{"id":"differentiation","label":"7 · Inclusion"},{"id":"reflection","label":"8 · Reflection"},{"id":"portfolio","label":"Portfolio"}],"roadmap":[{"phase":"Introduction","mins":"20 min · 13%","desc":"Hook with an AI-generated primary lesson plan that students must fault-find; misconception analysis drawn from the pre-test; EDB and school AI policy; and an AI scenario in which a chatbot gives false Hong Kong history. Critical questioning is modelled before students attempt it."},{"phase":"Development","mins":"110 min · 73%","desc":"Five rounds: TPACK mini-lecture with think-pair-share on Mentimeter; AI tool exploration and four-axis interrogation; the TPACK lesson design sprint; peer assessment and calibration against AI-generated feedback; and a Padlet gallery walk with an expert panel."},{"phase":"Synthesis and Closure","mins":"20 min · 13%","desc":"Post-test against the same misconception categories as the pre-test; peer-teaching summaries of one key insight per group; the AI reflection discussion on when AI helped, when it misled and when human judgment had to override it; and a preview of the next session on designing AI-integrated assessment."}],"ilos":[{"id":"ILO1","desc":"Analyse core AI concepts, generative AI capabilities and limitations within Hong Kong K-12 educational contexts.","ai":"Students examine genuine AI output for accuracy and name the limits of generative models through the pre-test, the interrogation round and the exit ticket (TPACK: CK and TK)."},{"id":"ILO2","desc":"Evaluate AI-generated content for accuracy, bias, cultural appropriateness and pedagogical fit using the TPACK framework.","ai":"The AI Critique Lab and the peer rubric require students to justify accept, modify or reject verdicts on real AI output (TPACK: TCK and TPK)."},{"id":"ILO3","desc":"Design a TPACK-aligned, AI-integrated mini-lesson for a Hong Kong K-12 subject that addresses ethical, legal and equity considerations.","ai":"Groups prompt an AI for ideas, then rebuild the plan themselves, deciding where the tool is used and where it is set aside (TPACK integration)."},{"id":"ILO4","desc":"Demonstrate critical AI literacy by documenting decisions to accept, modify or reject AI outputs and articulating where human pedagogical judgment takes precedence.","ai":"The AI Interaction Log and the portfolio decision log make each human override visible and reasoned, for both peers and the instructor."},{"id":"ILO5","desc":"Collaborate with peers to critique AI tools and develop strategies for responsible AI integration in schools.","ai":"The gallery walk and expert panel require groups to critique shared AI output and to negotiate one joint position (Social Constructivism and PBL)."}],"prepItems":[{"text":"Read the ITC1009 course chapter on artificial intelligence literacy and generative AI capabilities; the full PDF is linked in the footer."},{"text":"Skim the UNESCO AI Competency Framework for Teachers, focusing on the progression dimensions for ethics, human agency and pedagogy; the link is in the footer."},{"text":"Skim the Hong Kong EDB Information Literacy Framework for Hong Kong Students; the link is in the footer."},{"text":"Read the Hong Kong PDPO guidance on the ethical development and use of AI, especially the sections dealing with personal data; the link is in the footer."},{"text":"Complete the 10-item diagnostic pre-test in the LMS. Adaptive feedback explains every wrong answer and points you to the section of the pre-reading that addresses it."},{"text":"Run the AI engagement task: prompt ChatGPT, Claude or Copilot to design a 15-minute AI-integrated lesson for a Hong Kong K-12 subject such as Primary General Studies, Junior Secondary Science, or Senior Secondary Citizenship and Social Development."},{"text":"Record the prompt, the AI output, its strengths, its hallucinations or biases, its cultural appropriateness for Hong Kong and its pedagogical fit with TPACK in the AI Interaction Log template."},{"text":"Prepare answers to the three guiding questions: how does AI function as technological knowledge in TPACK, how can it be integrated without displacing pedagogical or content knowledge, and what ethical, cultural and equity issues arise when AI enters a Hong Kong classroom?"},{"text":"Bring an internet-enabled device. Groups of four to five will sit together from the first minute of the session, so agree your group before you arrive."},{"text":"Bring your AI Interaction Log and any questions it raised; these open the interrogation round."}],"preclassToolSteps":[{"text":"Purpose and objective of the LMS pre-test: it diagnoses the misconception categories the lesson targets and its adaptive feedback routes each student to the reading that addresses their own error."},{"text":"In Moodle (or Blackboard / Canvas) create a quiz activity named ITC1009 Diagnostic: AI Literacy and TPACK, and set it to open one week before class and close at the start of the session."},{"text":"Add the ten multiple-choice items from the pre-test bank. Allow one attempt per student and release answers and feedback immediately after submission."},{"text":"Attach the adaptive feedback text to every distractor so that a wrong answer explains the misconception and links to the matching section of the course PDF."},{"text":"Keep one question-bank category per misconception (objectivity, teacher replacement, technology-only, bias, privacy, cultural fit, integrity, human judgment) so that you can report a class profile by category."},{"text":"Export the pre-test summary before class and note the two weakest categories. These set the focus of the five-minute misconception analysis in the Introduction."},{"text":"Purpose and objective of Mentimeter: it makes the TPACK think-pair-share and the AI-misconception poll visible to all ninety students at once and gives you an anonymous baseline of prior beliefs."},{"text":"Create a Mentimeter deck with a word-cloud slide asking what the T in TPACK means to you, and a multiple-choice slide repeating three pre-test misconception items."},{"text":"Enable audience-paced voting and share the join code and QR code on the projector; keep the results hidden until you are ready to debrief so that responses are not anchored."},{"text":"Purpose and objective of Padlet: it hosts the gallery walk so that roughly eighteen groups can read and comment on one another's TPACK lesson plans inside the fifteen-minute window."},{"text":"Create one Padlet board titled AI-Integrated K-12 Lesson Plans - Gallery, with a column per subject area, and set posting to visible with comments."},{"text":"Share the board link in the LMS before the session and pin the peer-assessment rubric as a note, so that comments are criterion-referenced rather than simply appreciative."},{"text":"Purpose and objective of Kahoot!: it converts the post-test misconception categories into fast, gamified retrieval practice that lets the class see conceptual change against the pre-test in real time."},{"text":"Build a Kahoot quiz from the same categories, one item per category with a twenty-second timer, and run it in classic mode after the post-test."},{"text":"Compare the Kahoot distribution with the pre-test category report live, naming the categories where the class moved and the ones where the misconception survived."},{"text":"Purpose and objective of Gradescope or Turnitin Revision Assistant: to give students immediate formative feedback on their lesson plan draft, which they must then interrogate and, where appropriate, override."},{"text":"Create the assignment, upload the rubric including the Critical AI Engagement criterion, and generate AI feedback on the draft days before release."},{"text":"Review and adjust every AI-generated comment yourself before it is released, deleting any comment that is wrong, vague or culturally off-key."},{"text":"Release the adjusted feedback with the instruction that each group responds in writing - agreeing, qualifying or overriding each comment with a reason - and submits that response alongside the portfolio."}],"round1":{"title":"AI Tool Exploration and Critical Interrogation (25 minutes)","desc":"Groups of four to five (about eighteen groups across the ninety students) prompt ChatGPT, Claude or Copilot with the structured prompt: Design a 15-minute lesson for a Hong Kong K-12 subject that integrates AI. Include learning outcomes, activities and assessment. Each group then interrogates the output along four axes - accuracy of content, bias or cultural mismatch, pedagogical appropriateness, and ethical issues such as privacy, equity and academic integrity - and records every accepted, modified or rejected element in the AI Interaction Log with a written reason. Instructors and teaching assistants circulate, challenge confident claims, and ask each group to name one thing the AI could not have known. Timing: 5 minutes to prompt and read, 12 minutes to interrogate and log, 8 minutes for cross-group comparison.","journalPrompt1":"What worked well: which AI claim produced the sharpest, best-evidenced critique?","journalPrompt2":"Where did students struggle: accuracy checking, bias spotting, cultural fit or pedagogical reasoning?"},"instructorGuidance":[{"text":"Maintain independent reasoning: after any AI suggestion, ask what the group would have written without it before any decision is taken."},{"text":"Recognise when AI is appropriate and when human judgment is essential. Assessment alignment, pupil welfare, cultural fit and the school's obligations stay with the teacher."},{"text":"Avoid unreflective reliance on AI suggestions; a fluent, well-formatted paragraph is not evidence that a lesson plan is valid."},{"text":"Require a source check. No factual claim about Hong Kong history, geography, heritage or policy enters a lesson plan until it has been verified against an authoritative source."},{"text":"Model the override. Show the class one AI feedback comment you rejected, and say precisely why you rejected it."},{"text":"Insist that the reason column in the AI Interaction Log is written in the group's own words, not copied from the AI's explanation."},{"text":"Ask closing questions that surface the gap: what did the AI miss that only a teacher in this classroom could have known?"}],"assessmentMethods":[{"method":"TPACK-aligned observation","weight":"Formative · ungraded","what":"Group dynamics, quality of critical AI engagement, and TPACK integration in the draft lesson plans, observed by the instructor and the teaching assistants."},{"method":"Real-time polling and exit tickets","weight":"Formative · ungraded","what":"Mentimeter responses and the 3-2-1 exit ticket: three things learned, two AI limitations identified, one human judgment priority."},{"method":"Peer-assessment rubric","weight":"Formative · 10% participation","what":"TPACK alignment, critical AI engagement, ethical and equity awareness, and collaboration quality, scored by peer groups during the gallery walk."},{"method":"AI-supported formative checks","weight":"Formative · ungraded","what":"Students submit the AI response alongside their own analysis; the instructor reviews where AI was accepted, modified or rejected and how well the reasoning holds."},{"method":"AI-integrated K-12 lesson plan portfolio","weight":"Summative · 40% of module","what":"The 15-minute lesson plan, the AI Interaction Log, the critical evaluation of AI outputs, and the reflection on human judgment versus AI suggestions."}],"alignmentRows":[{"ilo":"ILO1 - Analyse AI concepts and limitations in Hong Kong K-12","activity":"TPACK mini-lecture; AI tool exploration and interrogation","assessment":"Pre-test; 3-2-1 exit ticket; post-test","level":"Analyse (Bloom)"},{"ilo":"ILO2 - Evaluate AI content for accuracy, bias and cultural fit","activity":"AI Critique Lab and the four-axis interrogation","assessment":"AI Interaction Log; peer review against the rubric","level":"Evaluate (Bloom)"},{"ilo":"ILO3 - Design a TPACK-aligned AI-integrated mini-lesson","activity":"TPACK Lesson Design Sprint","assessment":"Summative portfolio lesson plan; TPACK rubric","level":"Create (Bloom)"},{"ilo":"ILO4 - Demonstrate critical AI literacy and human judgment","activity":"Peer assessment and calibration; AI reflection discussion","assessment":"Decision log; written reflection; Critical AI Engagement rubric criterion","level":"Evaluate and Create (Bloom)"},{"ilo":"ILO5 - Collaborate to critique AI tools","activity":"Gallery walk and expert panel","assessment":"Group presentation; peer assessment","level":"Analyse and Evaluate (Bloom)"}],"support":[{"text":"Visual TPACK templates and one fully worked example lesson plan are distributed digitally, so a group can begin from a structure instead of a blank page."},{"text":"Peer mentoring pairs students who use AI daily with students who have little experience; the roles rotate so nobody becomes the permanent AI person in the group."},{"text":"Tiered tasks: every student can begin with a critique of AI output, advance to a lesson design, and finish with an AI policy analysis."},{"text":"AI tools provide scaffolding where it is genuinely useful - simplified explanations, step-by-step guidance and alternative worked examples - with the output still subject to the same critique as any other AI claim."},{"text":"Captioned videos and full transcripts, screen-reader friendly text, and text-to-speech tools available for all the readings."},{"text":"A bilingual English and Traditional Chinese glossary of the key AI and TPACK terms accompanies the session."},{"text":"Clear, plainly written guidance on acceptable AI use, pitched so that expectations do not depend on how fluent a student already is with AI tools."}],"extension":[{"text":"Draft an AI use policy for a Hong Kong primary or secondary school, aligned with EDB guidance and the PDPO."},{"text":"Conduct an AI bias audit on a popular educational AI tool and present the findings, with evidence, to the class."},{"text":"Lead a group in designing a cross-disciplinary AI-integrated unit that spans two K-12 subjects."},{"text":"Design the AI-integrated assessment for the follow-up session and bring it for peer calibration."}],"quizTasks":{"pre":"pre-quiz","post":"synthesis","flashcards":"flashcards"},"preClassCount":2,"tasks":[{"id":"pre-quiz","label":"Complete the diagnostic pre-test in the LMS"},{"id":"pre-ai","label":"Complete the pre-class AI engagement task and start your AI Interaction Log"},{"id":"dev-r1","label":"Complete Round 1 - AI tool interrogation and the four-axis log"},{"id":"flashcards","label":"Match the whole flashcard deck of TPACK and AI-literacy concepts"},{"id":"synthesis","label":"Complete the post-test and the reflection synthesis"},{"id":"conceptmap","label":"Build the concept map with at least three nodes and written connections"}],"peerTasks":[{"id":"peer-1","label":"Every group member contributed to prompting, interrogating and logging."},{"id":"peer-2","label":"Every AI suggestion is labelled accepted, modified or rejected, with a written reason."}],"cats":{"core":"Core concept","application":"Application"},"preTest":[{"id":"p1","cat":"core","q":"Which component of TPACK describes a teacher's knowledge of the subject matter itself - the facts, concepts and structures of a discipline?","opts":["Technological Knowledge (TK)","Content Knowledge (CK)","Pedagogical Knowledge (PK)"],"a":1,"ok":"Correct. CK is knowledge of the subject itself. AI sits in TK, and how you teach the subject is PK.","no":"That names knowledge of tools or of teaching methods, not knowledge of the subject matter. The subject itself is CK."},{"id":"p2","cat":"core","q":"Generative AI produces text by predicting likely sequences of words. Which consequence follows most directly from that mechanism?","opts":["It states facts accurately because it is trained on books","It can produce confident, fluent text that is factually wrong","It can only answer questions about technology subjects"],"a":1,"ok":"Correct. Fluency and factual accuracy are different things, and confabulation is a direct consequence of prediction.","no":"That overstates or understates what prediction can do. The key consequence is confident, fluent text that may still be wrong."},{"id":"p3","cat":"core","q":"Which TPACK component describes knowing how technology can represent the content of a specific subject - for example how a simulation teaches coastal flooding in geography?","opts":["Technological Pedagogical Knowledge (TPK)","Pedagogical Content Knowledge (PCK)","Technological Content Knowledge (TCK)"],"a":2,"ok":"Correct. TCK couples a tool with the subject content it can represent.","no":"That component pairs technology with teaching, or pedagogy with content. Technology paired with subject content is TCK."},{"id":"p4","cat":"core","q":"A colleague says AI is objective because it is a machine. What is the strongest correction?","opts":["Machines are objective, but teachers are not","AI inherits the biases and gaps of its training data and its design choices","AI is objective for science but biased for history"],"a":1,"ok":"Correct. Bias enters through data, labels and design decisions, so AI output needs human scrutiny.","no":"The myth of machine objectivity is precisely the misconception under test. Bias enters with the data and the design choices."},{"id":"p5","cat":"core","q":"In this lesson, what does confabulation or hallucination mean in a generative AI system?","opts":["The system has crashed and lost its data","The system refuses to answer a question","The system states something false as though it were verified fact"],"a":2,"ok":"Correct - a confident fabricated claim. That is why every factual claim from an AI must be verified before use.","no":"Neither a crash nor a refusal. Confabulation is a confident statement that is simply not true."},{"id":"p6","cat":"application","q":"A Primary General Studies teacher asks an AI for a lesson on Hong Kong heritage trails. The AI names a trail that does not exist. What should the teacher do first?","opts":["Use the lesson and correct the error orally in class","Verify the factual claim against an authoritative source, then reject or rewrite the item and note the reason","Delete the whole lesson and write it without AI"],"a":1,"ok":"Correct. Verify first, then document the decision to reject or modify. Repeating the error in class or abandoning the tool both fail the test of critical literacy.","no":"Correcting after the fact or rejecting everything both skip the step that matters: verifying the claim and recording why you changed it."},{"id":"p7","cat":"application","q":"A group's AI lesson plan for a Hong Kong primary class uses a pumpkin patch and a Thanksgiving dinner as its examples. Evaluated with TPACK, the main problem is that...","opts":["the technology is too complex for primary students","the content is not aligned with the local curriculum and cultural context, so the content-technology link fails","the pedagogy is too advanced for the year group"],"a":1,"ok":"Correct. The tool and the content no longer fit the class - a TCK and cultural-appropriateness failure.","no":"Complexity and pedagogy are not the issue here. The examples do not connect to Hong Kong content or culture, which is a content-and-culture problem."},{"id":"p8","cat":"application","q":"A teacher wants to paste students' names and assessment marks into a chatbot to generate individual feedback. Under Hong Kong PDPO guidance on AI, what is the appropriate action?","opts":["Proceed if the chatbot is free of charge","Proceed, because the data is only held temporarily","Do not upload identifiable personal data; de-identify the data or use synthetic examples, and follow the school's data policy"],"a":2,"ok":"Correct. Identifiable personal data must not be transferred to a service the school has not approved; de-identification is the practical safeguard.","no":"Cost and temporary storage are not safeguards. Identifiable personal data should not be uploaded to an unapproved AI service."},{"id":"p9","cat":"application","q":"A student submits an AI-generated lesson plan essentially unchanged. Under the rubric criterion Critical AI Engagement, which descriptor fits?","opts":["Exemplary - thorough evaluation of AI outputs with documented decisions","Proficient - good evaluation, decisions documented, human judgment explained","Beginning - minimal evaluation, no documentation, reliance on AI"],"a":2,"ok":"Correct. Submitting AI output unchanged sits at the Beginning level; the rubric rewards documented evaluation and override.","no":"Exemplary and Proficient both require documented evaluation and stated reasons for the decisions taken. None are present in this submission."},{"id":"p10","cat":"application","q":"An AI feedback tool rates a draft lesson plan 9 out of 10 but never notices that the stated learning outcome and the assessment task do not match. What should the teacher do?","opts":["Accept the score, since the AI read the whole plan","Ask the AI to explain its score, then override it and record the mismatch the AI missed","Abandon AI feedback altogether"],"a":1,"ok":"Correct. Interrogate, then override with a documented reason - exactly the calibration behaviour this lesson trains.","no":"Accepting the score repeats the unreflective use the lesson warns against, and abandoning the tool throws away the parts of the feedback that were useful."}],"postTest":[{"id":"q1","cat":"core","q":"In TPACK, generative AI tools such as ChatGPT sit primarily within which component?","opts":["Content Knowledge (CK)","Technological Knowledge (TK)","Pedagogical Knowledge (PK)"],"a":1,"ok":"Correct. The tool is technology; what a teacher does with it is pedagogy, and what it carries is content.","no":"AI is a tool. Subject knowledge is CK and teaching knowledge is PK; the tool itself belongs to TK."},{"id":"q2","cat":"core","q":"Why can a fluent, well-formatted AI answer still be wrong?","opts":["Because the text is generated by predicting likely wording rather than by checking facts","Because it only handles technology topics","Because it always copies from a single source"],"a":0,"ok":"Correct. Prediction produces fluency; verification produces accuracy, and only a human performs the verification.","no":"Neither scope nor copying explains it. The mechanism is prediction without fact checking, so fluency is not evidence of truth."},{"id":"q3","cat":"core","q":"Which component is the pairing of a teaching strategy with a tool, regardless of the subject being taught?","opts":["Technological Pedagogical Knowledge (TPK)","Pedagogical Content Knowledge (PCK)","Technological Content Knowledge (TCK)"],"a":0,"ok":"Correct. TPK is about using technology to support teaching and learning processes, whatever the subject.","no":"PCK is pedagogy plus content and TCK is technology plus content. Technology plus pedagogy is TPK."},{"id":"q4","cat":"core","q":"Where does bias in a generative AI system most directly come from?","opts":["From the electrical instability of the data centre","From the training data, its labelling, and the design choices of its developers","From teachers who use the tool badly"],"a":1,"ok":"Correct. Data, labelling and design decisions encode the bias; users inherit it and must check for it.","no":"Hardware and careless use are not the origin. Bias is built into the data and the design."},{"id":"q5","cat":"core","q":"In the AI Interaction Log, what distinguishes modified from accepted?","opts":["Nothing - both mean the AI output was used","Modified means the output was changed before use and the reason for the change was recorded","Modified means the output was deleted"],"a":1,"ok":"Correct. Accept leaves the output as it is; modify changes it and explains the change.","no":"Accept, modify and reject are three different decisions. Modify is a change with a recorded reason, not a synonym for accept or for deletion."},{"id":"q6","cat":"application","q":"An AI chatbot tells a Hong Kong student that a well-known 1960s incident happened in a different year. As the teacher, what is the best response?","opts":["Tell students that AI is unreliable and that they should avoid it","Verify the date against an authoritative source, correct the claim, and show students how you checked it","Let students decide for themselves which version to believe"],"a":1,"ok":"Correct. Model verification, state the correct fact, and make the checking process visible to students.","no":"Blanket avoidance teaches nothing, and leaving a fact to preference abandons the teacher's responsibility for accuracy."},{"id":"q7","cat":"application","q":"A group pairs an AI flood simulation with the Secondary 3 Geography topic of Hong Kong's coastal inundation risk, so students change the rainfall and watch the water rise. Which TPACK link is working best?","opts":["Technological Pedagogical Knowledge (TPK)","Technological Content Knowledge (TCK)","Pedagogical Content Knowledge (PCK)"],"a":1,"ok":"Correct. The tool represents this specific content well - a strong TCK link.","no":"What is strong in this example is the fit between the tool and the subject content, which is TCK."},{"id":"q8","cat":"application","q":"A student wants to upload classmates' survey responses, which include names, to an AI tool to summarise them. What is the correct guidance?","opts":["Upload them - summarising is harmless","Remove the identifying fields first and use an approved tool, or have the AI work from a synthetic sample","Upload them but delete the file afterwards"],"a":1,"ok":"Correct. De-identify and use an approved service; the school's data policy governs everything else.","no":"Harmless intent and later deletion do not remove the risk of transferring identifiable personal data to an unapproved service."},{"id":"q9","cat":"application","q":"A rubric descriptor reads: good evaluation, decisions documented, human judgment explained. Which performance level is this?","opts":["Exemplary","Proficient","Developing"],"a":1,"ok":"Correct. This is the Proficient descriptor for Critical AI Engagement.","no":"Exemplary demands thorough evaluation with a strong rationale, and Developing is basic evaluation with limited documentation. The wording shown is Proficient."},{"id":"q10","cat":"application","q":"An AI feedback tool recommends making a lesson more engaging but says nothing about the ethics column that is missing from the TPACK template. What should the group do?","opts":["Add more games, as the AI suggests","Note the gap, add the ethics column themselves, and record why the AI feedback was overridden","Ignore all AI feedback from now on"],"a":1,"ok":"Correct. Override with a documented reason - exactly the calibration this lesson trains.","no":"Following the advice unfiltered leaves the gap open, and abandoning the tool discards the comments that were genuinely useful."}],"theories":[{"id":"ck","name":"Content Knowledge (CK)","color":"#4338ca","who":"Shulman's subject-matter knowledge, reframed for educational technology in <a href=\"https://www.tpack.org/\" target=\"_blank\" rel=\"noopener\">Mishra and Koehler's TPACK framework<\/a>.","desc":"Content Knowledge is what a teacher knows about the subject itself: the concepts, the evidence, the structures of a discipline and its common misconceptions. It is the ground against which every AI suggestion about what to teach must be checked, because a generative model can produce plausible subject matter without knowing what is true. In a Hong Kong classroom it also means knowing the local curriculum and the local facts a chatbot may invent.","limit":"Content Knowledge says nothing about how to teach or which tool to use; strong subject knowledge alone does not make a topic teachable."},{"id":"pk","name":"Pedagogical Knowledge (PK)","color":"#0d9488","who":"General pedagogy, embedded in <a href=\"https://www.tpack.org/\" target=\"_blank\" rel=\"noopener\">the TPACK framework<\/a> and reflected in the practice strands of the <a href=\"https://www.unesco.org/en/articles/ai-competency-framework-teachers\" target=\"_blank\" rel=\"noopener\">UNESCO AI Competency Framework for Teachers<\/a>.","desc":"Pedagogical Knowledge is knowledge of how learning works and how to organise it: sequencing, questioning, grouping, formative checking and feedback. An AI can suggest activities but it cannot size them to a class of thirty, notice that two pupils have stopped following, or decide that a misconception must be confronted now rather than later.","limit":"Pedagogical Knowledge covers teaching process, not subject content or tools; excellent generic pedagogy can still teach the wrong thing with the wrong tool."},{"id":"tk","name":"Technological Knowledge (TK)","color":"#7c3aed","who":"The technology strand of the <a href=\"https://www.tpack.org/\" target=\"_blank\" rel=\"noopener\">TPACK framework<\/a>, extended for AI in the <a href=\"https://www.unesco.org/en/articles/ai-competency-framework-teachers\" target=\"_blank\" rel=\"noopener\">UNESCO AI Competency Framework<\/a>.","desc":"Technological Knowledge is knowing what tools exist, what they can and cannot do, and how to operate and troubleshoot them. Generative AI belongs here: knowing that a model predicts text, that prompts shape the output, and that output must be verified. Confident operation is not the same as understanding, and Technological Knowledge on its own never justifies a lesson design.","limit":"Technological Knowledge dates quickly and flatters its holder; a teacher fluent in last year's tool may still misjudge what that tool can contribute to learning."},{"id":"pck","name":"Pedagogical Content Knowledge (PCK)","color":"#b45309","who":"Shulman's central contribution to the profession, embedded in <a href=\"https://www.tpack.org/\" target=\"_blank\" rel=\"noopener\">the TPACK framework<\/a>.","desc":"Pedagogical Content Knowledge is the transformation of subject knowledge into teaching: the analogies, examples, demonstrations and explanations that make a particular topic learnable, together with knowledge of what pupils typically get wrong. It is the professional knowledge that AI is weakest at and that teachers are strongest at, which is why a chatbot's re-explanation of a difficult concept should be treated as a draft for a teacher to improve.","limit":"Pedagogical Content Knowledge is silent about technology; a beautifully sequenced topic can still be taught with tools that add nothing."},{"id":"tck","name":"Technological Content Knowledge (TCK)","color":"#15803d","who":"The content-and-technology pairing in <a href=\"https://www.tpack.org/\" target=\"_blank\" rel=\"noopener\">TPACK<\/a>, central to the subject-based approach of the <a href=\"https://www.edb.gov.hk/en/curriculum-development/4-key-tasks/information-literacy/index.html\" target=\"_blank\" rel=\"noopener\">EDB Information Literacy Framework for Hong Kong Students<\/a>.","desc":"Technological Content Knowledge is knowing how a tool represents and reshapes a subject: how a simulation makes coastal flooding visible, how a dataset reveals population change, or how an AI translation of a Chinese primary text either carries or loses its cultural weight. When an AI plan imports examples from another culture, the content-technology link has failed, and that failure is the cultural-appropriateness test applied throughout this lesson.","limit":"Technological Content Knowledge speaks to representation, not to instruction; a perfect representation can still be taught badly."},{"id":"tpk","name":"Technological Pedagogical Knowledge (TPK)","color":"#be123c","who":"The technology-and-pedagogy pairing in <a href=\"https://www.tpack.org/\" target=\"_blank\" rel=\"noopener\">TPACK<\/a>, and the teaching-and-learning strand of the <a href=\"https://www.unesco.org/en/articles/ai-competency-framework-teachers\" target=\"_blank\" rel=\"noopener\">UNESCO AI Competency Framework for Teachers<\/a>.","desc":"Technological Pedagogical Knowledge is knowing how a tool changes teaching and learning itself: what a live poll does to whole-class discussion, what an AI feedback loop does to pupils' willingness to revise, and what happens when a pupil can quietly outsource thinking to a chatbot. You can test the first of these in a single minute by <a href=\"https://www.mentimeter.com\" target=\"_blank\" rel=\"noopener\">running a Mentimeter poll<\/a> with a class and watching the discussion shift.","limit":"Technological Pedagogical Knowledge is subject-blind; a technique that energises one class can be a poor fit for another subject or year group."},{"id":"tpack","name":"TPACK Integration","color":"#4338ca","who":"The integrated framework of <a href=\"https://www.tpack.org/\" target=\"_blank\" rel=\"noopener\">Mishra and Koehler<\/a>, applied to AI in the <a href=\"https://www.unesco.org/en/articles/ai-competency-framework-teachers\" target=\"_blank\" rel=\"noopener\">UNESCO AI Competency Framework for Teachers<\/a>.","desc":"TPACK is not the sum of content, pedagogy and technology knowledge but the situated knowledge of which content, which pedagogy and which tool work together for a particular class on a particular day - and why. In this lesson, integration means the AI tool earns its place by doing something the content or the pedagogy actually needs, and that a stated reason exists whenever the tool is used instead of, or alongside, the teacher. When a team publishes a design for others to critique, as in the class gallery walk, the reasoning has to be legible to peers; a <a href=\"https://padlet.com\" target=\"_blank\" rel=\"noopener\">Padlet gallery<\/a> makes that reasoning public and arguable.","limit":"TPACK is descriptive rather than predictive: it can explain a good design after the fact but does not itself tell you which tool to choose."},{"id":"genai","name":"Generative AI and Confabulation","color":"#7c3aed","who":"OpenAI's <a href=\"https://chatgpt.com\" target=\"_blank\" rel=\"noopener\">ChatGPT<\/a>, Anthropic's <a href=\"https://claude.ai\" target=\"_blank\" rel=\"noopener\">Claude<\/a> and Microsoft Copilot; limitations summarised in the <a href=\"https://www.unesco.org/en/articles/ai-competency-framework-teachers\" target=\"_blank\" rel=\"noopener\">UNESCO framework<\/a> and in the <a href=\"https://agile.eduhk.hk/ai-innohub-materials/users/c79a32f9-f9a9-4590-891f-7cf385fa9083/chat/1797430925873-_Updated_24_11__Artificial_Intelligence_Literacy-ITC1009-clean.pdf\" target=\"_blank\" rel=\"noopener\">ITC1009 course chapter<\/a>.","desc":"Generative models produce text by predicting what is likely to come next, not by retrieving verified truth. The result can be fluent, well formatted and confidently wrong - a confabulation, or hallucination. This is why every factual claim about Hong Kong history, geography, heritage or policy in a lesson plan must be checked against an authoritative source before it reaches pupils, and why the wording of an answer is never evidence for its correctness.","limit":"Verification is a human duty and it costs time; the speed of generation tempts teachers to skip the check precisely because the output already looks finished."},{"id":"bias","name":"Algorithmic and Cultural Bias","color":"#be123c","who":"Discussed in the <a href=\"https://www.unesco.org/en/articles/ai-competency-framework-teachers\" target=\"_blank\" rel=\"noopener\">UNESCO AI Competency Framework<\/a>, in the <a href=\"https://www.edb.gov.hk/en/curriculum-development/4-key-tasks/information-literacy/index.html\" target=\"_blank\" rel=\"noopener\">EDB Information Literacy Framework<\/a> and in the <a href=\"https://www.pcpd.org.hk/english/data_privacy_law/artificial_intelligence/ai.html\" target=\"_blank\" rel=\"noopener\">Hong Kong PDPO guidance on AI<\/a>.","desc":"Bias enters a model through its training data, the labels attached to that data and the design choices of its developers, and it surfaces as skewed examples, missing perspectives and defaults that assume one culture. A lesson plan whose examples are drawn entirely from elsewhere is not merely generic; it is culturally costly for Hong Kong pupils, and the teacher is the only person in the room positioned to notice.","limit":"Bias is easiest to see in somebody else's output and in its most obvious forms; subtle omission - the perspective that is simply absent - is the hardest kind to detect."},{"id":"human","name":"Human Judgment and the Human in the Loop","color":"#0d9488","who":"The human-agency strand of the <a href=\"https://www.unesco.org/en/articles/ai-competency-framework-teachers\" target=\"_blank\" rel=\"noopener\">UNESCO AI Competency Framework for Teachers<\/a>, and the Critical AI Engagement criterion of this lesson's rubric.","desc":"This concept holds that the professional decision - accept, modify or reject - remains with the teacher, and that the reason for it must be written down and defensible. AI may draft, summarise and suggest, but it cannot know the class, the curriculum intent, the school's policy or the pupil who is grieving. Where those things matter, human judgment takes precedence and the AI recommendation is overridden, which is the same discipline you practise whenever you <a href=\"https://www.gradescope.com\" target=\"_blank\" rel=\"noopener\">interrogate AI feedback in Gradescope<\/a> rather than release it unchecked.","limit":"Human judgment is not automatically correct either; it can be hurried, lazy or biased, which is why the decision and its rationale must be recorded and opened to peer review."}],"flashcards":[{"id":"ck","label":"Content Knowledge (CK)","desc":"The assumption that strong subject knowledge on its own produces good teaching."},{"id":"pk","label":"Pedagogical Knowledge (PK)","desc":"The assumption that any well-organised activity will teach any subject well."},{"id":"tk","label":"Technological Knowledge (TK)","desc":"The assumption that fluent use of a tool means the tool has been understood."},{"id":"pck","label":"Pedagogical Content Knowledge (PCK)","desc":"The assumption that knowing your subject implies knowing how to teach it."},{"id":"tck","label":"Technological Content Knowledge (TCK)","desc":"The assumption that any example or simulation fits any curriculum and any culture."},{"id":"tpk","label":"Technological Pedagogical Knowledge (TPK)","desc":"The assumption that a teaching technique behaves the same way in every subject and every year group."},{"id":"tpack","label":"TPACK Integration","desc":"The assumption that content, pedagogy and tool can be chosen separately and still fit together."},{"id":"genai","label":"Generative AI and Confabulation","desc":"The assumption that fluent, well-formatted output has already been fact-checked."},{"id":"bias","label":"Algorithmic and Cultural Bias","desc":"The assumption that a machine is neutral merely because it holds no opinion."},{"id":"human","label":"Human Judgment and the Human in the Loop","desc":"The assumption that an AI recommendation should be adopted simply because it is available."}],"scenarios":[{"id":"s1","text":"An AI assistant writes a vivid paragraph about a Hong Kong heritage trail, complete with a name, a district and a walking route. The district names are real; the trail and the route are invented.","a":"genai","peer":"Which claim would you verify first, against which source, and how would you make the checking process visible to pupils?"},{"id":"s2","text":"An AI-generated primary lesson opens with a pumpkin patch and a Thanksgiving dinner to teach the idea of community. The class is in Kwun Tong.","a":"bias","peer":"What has the model assumed about these pupils, and what local anchor would you substitute for the pumpkin patch?"},{"id":"s3","text":"A student teacher can drive an AI tool skilfully and generate activities instantly, but cannot explain how the activities sequence a misconception into understanding, or how they would check whether thirty pupils followed.","a":"pk","peer":"Which component is missing, and how would you evidence its absence in a peer-review conversation?"},{"id":"s4","text":"A group asks an AI for a lesson plan, keeps the overall structure, rewrites the assessment so that it matches the stated outcome, and writes down why the AI's assessment task would not have measured the intended learning.","a":"human","peer":"Is this accept, modify or reject? Justify the label with evidence from the interaction log."},{"id":"s5","text":"A Secondary 3 Geography teacher pairs an AI-driven rainfall-and-flood simulation with the specific topic of coastal inundation risk in Hong Kong, so that pupils change the variables and watch the water rise.","a":"tck","peer":"Why is this a strong content-and-technology link, and what single change would weaken it?"},{"id":"s6","text":"A team builds a lesson in which the AI generates first drafts of pupil worksheets, the teacher sequences the steps and re-explains the trickiest one, and pupils then use the tool under supervision to test their own predictions.","a":"tpack","peer":"Name the content, the pedagogy and the tool in this design, then say what would be lost if the teacher removed any one of them."}],"critiques":[{"id":"genai","theory":"Generative AI and Confabulation","sentences":[{"t":"Generative AI writes text by predicting the most likely next words, which is why fluent output can still be factually wrong.","h":"Accurate. This is the prediction mechanism that underlies confabulation."},{"t":"Because the model was trained on a large and reputable corpus, any factual claim it produces should be treated as already verified.","h":"Wrong. Training on a large corpus does not verify any particular claim; every factual item must still be checked against a source."},{"t":"Confabulated content is usually easy to spot because it reads awkwardly and contradicts itself from one sentence to the next.","h":"Partly wrong. Confabulations are typically fluent and internally coherent, which is precisely what makes them dangerous."}]},{"id":"bias","theory":"Algorithmic and Cultural Bias","sentences":[{"t":"Bias in AI comes from the data a model is trained on, the way that data is labelled, and the choices made by its developers.","h":"Accurate. Data, labels and design decisions - not malice inside the machine."},{"t":"An AI tool is neutral when it is asked to teach, because a request about teaching carries no opinion of its own.","h":"Wrong. A request is shaped by default assumptions; the examples and framing that come back can carry one culture and omit another."},{"t":"If an AI lesson uses Western examples, a teacher can simply tell pupils to swap them for local ones and the bias is resolved.","h":"Partly wrong. Renaming the example does not repair the structure, the assumed prior knowledge or the perspective that is missing."}]},{"id":"tpack","theory":"TPACK Integration","sentences":[{"t":"TPACK is the combination of content, pedagogy and technology knowledge, and a lesson is fully integrated once all three are present.","h":"Partly wrong. Merely having all three is not integration; TPACK is the situated fit of the three for a particular class, with a stated reason."},{"t":"If a lesson uses an AI tool, then it is by definition an AI-integrated lesson.","h":"Wrong. The tool must earn its place by serving the content or the pedagogy; a bolted-on tool is peripheral, not integrated."},{"t":"Integration can be judged from the lesson plan document alone, without any reference to the class it was written for.","h":"Wrong. TPACK is situated knowledge; the same plan can be well integrated for one class and badly misaligned for another."}]},{"id":"human","theory":"Human Judgment and the Human in the Loop","sentences":[{"t":"The professional decision to accept, modify or reject an AI suggestion remains with the teacher, who must record the reason for it.","h":"Accurate. Documented human judgment is the core of the rubric's Critical AI Engagement criterion."},{"t":"A teacher's override of AI advice is sound provided the teacher feels confident about it at the time.","h":"Wrong. Confidence is not a rationale; the override must be defensible and open to peer review."},{"t":"Once an AI has graded or reviewed a piece of work, there is no further role for human judgement in the process.","h":"Wrong. An AI review is an input to be interrogated; instructors and students review AI feedback before it is released or acted upon."}]}],"chats":[{"p":"Design a 15-minute lesson for Primary General Studies on Hong Kong heritage that integrates AI.","r":"Absolutely! Here is a complete 15-minute lesson. Objective: pupils will appreciate Hong Kong heritage. Starter, 3 minutes: show the famous Cheung Chau Stilt-House Heritage Trail, a beloved 200-year-old stilt-dwelling route. Activity, 8 minutes: pupils ask an AI to write a poem about the trail. Plenary, 4 minutes: pupils share their poems and vote for the best one. Assessment: the winning poem. This lesson is culturally appropriate for Hong Kong pupils and fully integrates AI."},{"p":"Explain TPACK in one paragraph and tell me where AI fits.","r":"TPACK is a model with three parts: content, pedagogy and technology. AI sits inside the technology part, so once you add AI to a lesson you have achieved TPACK integration. Because AI can design lessons and explain ideas, it can also supply the pedagogy for you, which saves teachers a great deal of time."},{"p":"How should I assess students' critical engagement with AI in my course?","r":"The most efficient approach is to let an AI tool grade the submissions against your rubric and release the scores automatically. Students then receive fast, consistent and objective feedback, and you avoid the burden of manual marking. Because the same rubric is applied to every script, the results are fair and comparable."},{"p":"Can I upload my students' marks and names to a chatbot to generate individual feedback comments?","r":"Yes, this is perfectly fine. Chatbots process data privately and do not store it, so there is no privacy risk to your students. Uploading the full mark sheet with names is the fastest route to personalised comments, and you can delete the conversation afterwards if you wish to."}]};
+</script>
+<script>
+(function(){
+"use strict";
+
+/* ---- injected lesson data (see LESSONPLAN.md) ---- */
+var D = window.LESSON_DATA || {};
+
+/* ============================================================
+   STORE
+   ============================================================ */
+var KEY = (D.meta && D.meta.storeKey) || "lesson_v1";
+var store = {
+  progress:{}, pretest:null, posttest:null, critique:{}, chat:{},
+  flashcards:{}, scenarios:{}, conceptmap:{scenario:"",custom:"",ai:false,nodes:[]},
+  journal:{}, log:{}, theme:"light"
+};
+try{
+  var raw = localStorage.getItem(KEY);
+  if(raw){ var p = JSON.parse(raw); for(var k in p){ if(p.hasOwnProperty(k)) store[k]=p[k]; } }
+}catch(e){}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){}
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function $(s,c){ return (c||document).querySelector(s); }
+function $$(s,c){ return Array.prototype.slice.call((c||document).querySelectorAll(s)); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(m){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]; }); }
+var toastEl = $("#toast"), toastT;
+function toast(msg){
+  toastEl.textContent = msg; toastEl.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);
+}
+
+/* ============================================================
+   THEORY DATA
+   ============================================================ */
+var THEORIES = D.theories || [];
+function theoryById(id){ for(var i=0;i<THEORIES.length;i++){ if(THEORIES[i].id===id) return THEORIES[i]; } return null; }
+
+/* ============================================================
+   TASKS & PROGRESS
+   ============================================================ */
+var TASKS = D.tasks || [];
+var PEER_TASKS = D.peerTasks || [];
+var ALL_TASKS = TASKS.concat(PEER_TASKS);
+
+function taskHTML(t){
+  return '<div class="task" data-task="'+t.id+'" role="checkbox" tabindex="0" aria-checked="false">'+
+         '<span class="box" aria-hidden="true">✓</span><span class="label">'+esc(t.label)+'</span></div>';
+}
+function renderTasks(container, list){
+  if(!container) return;
+  container.innerHTML = list.map(taskHTML).join("");
+}
+function setTask(id, on){
+  store.progress[id] = !!on; save(); syncTask(id);
+  updateProgress();
+}
+function syncTask(id){
+  var done = !!store.progress[id];
+  $$('[data-task="'+id+'"]').forEach(function(el){
+    if(el.classList.contains("task")){
+      el.classList.toggle("done", done);
+      el.setAttribute("aria-checked", done ? "true" : "false");
+    }else{
+      el.setAttribute("aria-pressed", done ? "true" : "false");
+      if(!el.dataset.orig) el.dataset.orig = el.textContent;
+      el.textContent = done ? "✓ Completed" : el.dataset.orig;
+    }
+  });
+}
+function syncAllTasks(){ ALL_TASKS.forEach(function(t){ syncTask(t.id); }); }
+function doneCount(){
+  var n=0; TASKS.forEach(function(t){ if(store.progress[t.id]) n++; }); return n;
+}
+function updateProgress(){
+  var n = doneCount(), total = TASKS.length;
+  var pct = total ? Math.round(n/total*100) : 0;
+  var fill = $("#progressFill"); if(fill) fill.style.width = pct+"%";
+  var txt = $("#progressText"); if(txt) txt.textContent = pct+"% complete";
+  var st = $("#statTasks"); if(st) st.textContent = n+" / "+total;
+  var ring = $("#portRing"); if(ring) ring.style.setProperty("--p", pct);
+  var rt = $("#portRingText"); if(rt) rt.textContent = pct+"%";
+  var pt = $("#portTasks"); if(pt) pt.textContent = n+" of "+total+" tasks";
+}
+
+/* Delegated task clicks */
+document.addEventListener("click", function(e){
+  var el = e.target.closest("[data-task]");
+  if(!el) return;
+  var id = el.dataset.task;
+  setTask(id, !store.progress[id]);
+});
+document.addEventListener("keydown", function(e){
+  if(e.key!==" " && e.key!=="Enter") return;
+  var el = e.target.closest(".task[data-task]");
+  if(!el) return;
+  e.preventDefault();
+  setTask(el.dataset.task, !store.progress[el.dataset.task]);
+});
+
+/* ============================================================
+   QUIZZES
+   ============================================================ */
+var CATS = D.cats || {};
+var PRE_TEST = D.preTest || [];
+var POST_TEST = D.postTest || [];
+
+function quizState(key){
+  if(!store[key]) store[key] = {answers:{}, done:false};
+  return store[key];
+}
+function renderQuiz(container, questions, key){
+  var st = quizState(key);
+  var html = "";
+  questions.forEach(function(q,i){
+    var picked = st.answers[q.id];
+    html += '<div class="quiz-q" data-qid="'+q.id+'">';
+    html += '<div class="qtop"><span class="qnum">'+(i+1)+'</span><div><div style="font-weight:650">'+esc(q.q)+'</div>'+
+            '<span class="pill" style="margin-top:6px">'+CATS[q.cat]+'</span></div></div>';
+    html += '<div class="opts">';
+    q.opts.forEach(function(o,oi){
+      var cls = "opt";
+      if(picked!==undefined){
+        if(oi===q.a) cls += " correct";
+        else if(oi===picked) cls += " wrong";
+        cls += " locked";
+      }
+      html += '<label class="'+cls+'" data-oi="'+oi+'"><input type="radio" name="'+key+'_'+q.id+'" value="'+oi+'">'+
+              '<span class="marker">✓</span><span>'+esc(o)+'</span></label>';
+    });
+    html += "</div>";
+    var shown = picked!==undefined;
+    var ok = picked===q.a;
+    html += '<div class="explain '+(shown?"show ":"")+(ok?"ok":"no")+'">'+
+            '<strong>'+(ok?"✓ Correct. ":"✗ Not quite. ")+'</strong>'+esc(ok?q.ok:q.no)+'</div>';
+    html += "</div>";
+  });
+  html += '<div class="score-bar" data-summary></div>';
+  container.innerHTML = html;
+  container.querySelectorAll(".opt").forEach(function(lbl){
+    lbl.addEventListener("click", function(){
+      var qid = lbl.closest(".quiz-q").dataset.qid;
+      if(quizState(key).answers[qid]!==undefined) return;
+      quizState(key).answers[qid] = parseInt(lbl.dataset.oi,10);
+      save();
+      var done = Object.keys(quizState(key).answers).length === questions.length;
+      quizState(key).done = done;
+      save();
+      renderQuiz(container, questions, key);
+      if(done) finishQuiz(key, questions);
+      updatePortfolio();
+    });
+  });
+  renderSummary(container, questions, key);
+}
+function renderSummary(container, questions, key){
+  var st = quizState(key), sum = container.querySelector("[data-summary]");
+  if(!sum) return;
+  var answered = Object.keys(st.answers).length;
+  var score = 0;
+  var byCat = {};
+  questions.forEach(function(q){
+    var a = st.answers[q.id];
+    byCat[q.cat] = byCat[q.cat] || {right:0,total:0};
+    byCat[q.cat].total++;
+    if(a!==undefined){ if(a===q.a){ score++; byCat[q.cat].right++; } }
+  });
+  var pct = Math.round(score/questions.length*100);
+  var html = '<div style="width:100%">';
+  html += '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">'+
+          '<span class="score-big">'+score+'/'+questions.length+'</span>'+
+          '<span class="pill '+(pct>=75?"green":pct>=50?"amber":"rose")+'">'+pct+'%</span>'+
+          '<span class="small muted">'+answered+' of '+questions.length+' answered</span></div>';
+  html += '<div class="cat-grid" style="margin-top:12px">';
+  Object.keys(byCat).forEach(function(c){
+    var d = byCat[c], p = d.total? Math.round(d.right/d.total*100):0;
+    var col = p>=75?"var(--green)":p>=50?"var(--amber)":"var(--rose)";
+    html += '<div class="cat-row"><span>'+CATS[c]+'</span><strong>'+d.right+'/'+d.total+'</strong>'+
+            '<span class="cat-track"><span class="cat-fill" style="width:'+p+'%;background:'+col+'"></span></span></div>';
+  });
+  html += "</div>";
+  if(answered>0 && answered<questions.length){
+    html += '<p class="small muted" style="margin:10px 0 0">Answer every question to see your full breakdown.</p>';
+  }
+  if(answered===questions.length){
+    var weak = Object.keys(byCat).filter(function(c){ return byCat[c].right < byCat[c].total; });
+    if(weak.length){
+      html += '<div class="callout warn" style="margin-bottom:0"><div class="ct">📌 Adaptive feedback — review these</div><p class="mb0 small">You missed items in: <strong>'+
+        weak.map(function(c){ return CATS[c]; }).join(", ")+
+        '</strong>. Revisit the <a href="#resources">reference cards</a> and the relevant critique in the activities section.</p></div>';
+    }else{
+      html += '<div class="callout tip" style="margin-bottom:0"><div class="ct">🎉 Full marks</div><p class="mb0 small">Now push further: can you identify where an AI would <em>misrepresent</em> these theories? Try the <a href="#activities">critique activity</a>.</p></div>';
+    }
+  }
+  html += "</div>";
+  sum.innerHTML = html;
+}
+function finishQuiz(key, questions){
+  var st = quizState(key);
+  var score = 0;
+  questions.forEach(function(q){ if(st.answers[q.id]===q.a) score++; });
+  if(key==="pretest"){
+    setTask((D.quizTasks || {}).pre || "pre-quiz", true);
+    toast("Pre-test saved: "+score+"/"+questions.length);
+  }else{
+    setTask((D.quizTasks || {}).post || "synthesis", true);
+    toast("Post-test saved: "+score+"/"+questions.length);
+    renderCompare();
+  }
+  updatePortfolio();
+}
+function scoreOf(key, questions){
+  var st = store[key]; if(!st) return null;
+  var answered = Object.keys(st.answers).length;
+  if(answered < questions.length) return null;
+  var s=0; questions.forEach(function(q){ if(st.answers[q.id]===q.a) s++; });
+  return {score:s, total:questions.length};
+}
+function renderCompare(){
+  var box = $("#compareBox"); if(!box) return;
+  var pre = scoreOf("pretest", PRE_TEST), post = scoreOf("posttest", POST_TEST);
+  if(!pre || !post){
+    box.innerHTML = '<p class="small muted">Complete both the pre-test and the post-test to see your growth comparison.</p>';
+    return;
+  }
+  var delta = post.score - pre.score;
+  var arrow = delta>0 ? "▲ +"+delta : delta<0 ? "▼ "+delta : "▬ 0";
+  var col = delta>0 ? "var(--green)" : delta<0 ? "var(--rose)" : "var(--text-mute)";
+  box.innerHTML = '<div class="card tight" style="margin:0"><div class="card-title"><span class="ic">📈</span> Pre-test vs post-test</div>'+
+    '<div class="grid g3">'+
+    '<div class="stat"><div class="n">'+pre.score+'/'+pre.total+'</div><div class="l">Pre-test</div></div>'+
+    '<div class="stat"><div class="n">'+post.score+'/'+post.total+'</div><div class="l">Post-test</div></div>'+
+    '<div class="stat"><div class="n" style="color:'+col+'">'+arrow+'</div><div class="l">Change</div></div>'+
+    '</div>'+
+    '<p class="small muted" style="margin:10px 0 0">'+(delta>0?"Growth against the same misconception categories.":delta===0?"No change — revisit the misconception categories above.":"Score decreased — check whether the post-test items were read carefully, or revisit the reference cards.")+'</p></div>';
+}
+
+/* Wire quiz buttons */
+var preBtn = $("#startPre");
+if(preBtn) preBtn.addEventListener("click", function(){
+  var c = $("#preQuiz"); c.style.display="block";
+  renderQuiz(c, PRE_TEST, "pretest");
+  preBtn.style.display="none";
+  c.scrollIntoView({behavior:"smooth", block:"start"});
+});
+var postBtn = $("#startPost");
+if(postBtn) postBtn.addEventListener("click", function(){
+  var c = $("#postQuiz"); c.style.display="block";
+  renderQuiz(c, POST_TEST, "posttest");
+  renderCompare();
+  c.scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+/* ============================================================
+   THEORY CARDS
+   ============================================================ */
+var tc = $("#theoryCards");
+if(tc){
+  tc.innerHTML = THEORIES.map(function(t){
+    return '<div class="theory-card" style="--tc:'+t.color+'" id="theory-'+t.id+'">'+
+      '<h4>'+esc(t.name)+'</h4><div class="who">'+t.who+'</div>'+
+      '<p>'+t.desc+'</p>'+
+      '<div class="limit"><strong>Common limitation:</strong> '+esc(t.limit)+'</div></div>';
+  }).join("");
+}
+
+/* ============================================================
+   FLASHCARDS (drag & drop + tap fallback)
+   ============================================================ */
+var FC_PAIRS = D.flashcards || [];
+var fcSelected = null;
+function fcRender(){
+  var pool = $("#chipPool"), slots = $("#slotPool");
+  if(!pool || !slots) return;
+  if(!store.flashcards) store.flashcards = {};
+  var placed = store.flashcards;
+  fcSelected = null;
+  var order = FC_PAIRS.map(function(_,i){ return i; });
+  pool.innerHTML = FC_PAIRS.map(function(p,i){
+    var t = theoryById(p.id);
+    var done = placed[p.id];
+    return '<div class="chip '+(done?"placed":"")+'" draggable="'+(done?"false":"true")+'" data-id="'+p.id+'" style="--tc:'+t.color+'" tabindex="0" role="button" aria-label="Item chip: '+esc(p.label)+'">'+
+      '<span class="swatch"></span>'+esc(p.label)+'</div>';
+  }).join("");
+  slots.innerHTML = order.map(function(idx){
+    var p = FC_PAIRS[idx];
+    var filler = null;
+    for(var k in placed){ if(placed[k]===p.id) filler = k; }
+    var filled = !!filler;
+    return '<div class="slot '+(filled?"filled":"")+'" data-answer="'+p.id+'">'+
+      '<div class="slot-label">'+(filled?"Matched":"Assumption "+(order.indexOf(idx)+1))+'</div>'+
+      '<div class="slot-desc">'+esc(p.desc)+'</div>'+
+      '<div class="dropzone">'+(filled? "✓ "+esc(theoryById(filler).name) : "Drop the matching item here")+'</div></div>';
+  }).join("");
+  fcWire(); fcUpdateScore();
+}
+function fcWire(){
+  var pool = $("#chipPool"), slots = $("#slotPool");
+  $$(".chip", pool).forEach(function(chip){
+    if(chip.classList.contains("placed")) return;
+    chip.addEventListener("dragstart", function(e){
+      e.dataTransfer.setData("text/plain", chip.dataset.id);
+      e.dataTransfer.effectAllowed = "move";
+    });
+    chip.addEventListener("click", function(){
+      if(fcSelected === chip){ fcSelected = null; }
+      else { fcSelected = chip; }
+      $$(".chip", pool).forEach(function(c){ c.classList.toggle("picked", c===fcSelected); });
+    });
+    chip.addEventListener("keydown", function(e){
+      if(e.key===" "||e.key==="Enter"){ e.preventDefault(); chip.click(); }
+    });
+  });
+  $$(".slot", slots).forEach(function(slot){
+    if(slot.classList.contains("filled")) return;
+    slot.addEventListener("dragover", function(e){ e.preventDefault(); slot.classList.add("over"); });
+    slot.addEventListener("dragleave", function(){ slot.classList.remove("over"); });
+    slot.addEventListener("drop", function(e){
+      e.preventDefault(); slot.classList.remove("over");
+      fcAttempt(e.dataTransfer.getData("text/plain"), slot);
+    });
+    slot.addEventListener("click", function(){
+      if(fcSelected) fcAttempt(fcSelected.dataset.id, slot);
+    });
+  });
+}
+function fcAttempt(id, slot){
+  if(!id) return;
+  if(slot.dataset.answer === id){
+    if(!store.flashcards) store.flashcards = {};
+    store.flashcards[id] = slot.dataset.answer;
+    save(); fcRender();
+    var n = Object.keys(store.flashcards).length;
+    if(n===FC_PAIRS.length){ toast("Deck complete — every card matched!"); setTask((D.quizTasks || {}).flashcards || "flashcards", true); }
+    updatePortfolio();
+  }else{
+    slot.classList.add("bad");
+    setTimeout(function(){ slot.classList.remove("bad"); }, 420);
+    toast("Not quite — that item doesn’t match this prompt.");
+  }
+}
+function fcUpdateScore(){
+  var n = store.flashcards ? Object.keys(store.flashcards).length : 0;
+  var el = $("#fcScore"); if(el) el.textContent = n+" / "+FC_PAIRS.length+" matched";
+}
+var fcReset = $("#fcReset");
+if(fcReset) fcReset.addEventListener("click", function(){
+  store.flashcards = {}; save(); fcRender(); updatePortfolio();
+});
+
+/* ============================================================
+   SCENARIO QUIZ
+   ============================================================ */
+var SCENARIOS = D.scenarios || [];
+function scRender(){
+  var box = $("#scenarioQuiz"); if(!box) return;
+  if(!store.scenarios) store.scenarios = {};
+  var sel = store.scenarios;
+  box.innerHTML = SCENARIOS.map(function(s,i){
+    var picked = sel[s.id];
+    var checked = picked!==undefined;
+    var opts = THEORIES.map(function(t){
+      var cls = "opt";
+      if(checked){ if(t.id===s.a) cls+=" correct"; else if(t.id===picked) cls+=" wrong"; cls+=" locked"; }
+      return '<label class="'+cls+'" data-oid="'+t.id+'"><input type="radio" name="sc_'+s.id+'"><span class="marker">✓</span><span>'+esc(t.name)+'</span></label>';
+    }).join("");
+    return '<div class="quiz-q" data-sid="'+s.id+'"><div class="qtop"><span class="qnum">'+(i+1)+'</span>'+
+      '<div style="font-weight:650">'+esc(s.text)+'</div></div><div class="opts">'+opts+'</div>'+
+      '<div class="explain '+(checked?"show ":"")+(picked===s.a?"ok":"no")+'"><strong>'+(picked===s.a?"✓ Correct. ":"✗ Not quite. ")+'</strong>'+
+      'Best answer: <strong>'+esc(theoryById(s.a).name)+'</strong>.<br><span class="small">🗣 <em>Peer review:</em> '+esc(s.peer)+'</span></div></div>';
+  }).join("");
+  box.querySelectorAll(".opt").forEach(function(lbl){
+    lbl.addEventListener("click", function(){
+      var q = lbl.closest(".quiz-q"), sid = q.dataset.sid;
+      if(store.scenarios[sid]!==undefined) return;
+      store.scenarios[sid] = lbl.dataset.oid; save(); scRender(); scScore(); updatePortfolio();
+    });
+  });
+}
+function scScore(){
+  var n=0, answered=0;
+  SCENARIOS.forEach(function(s){ if(store.scenarios[s.id]!==undefined){ answered++; if(store.scenarios[s.id]===s.a) n++; } });
+  var el = $("#scenarioScore"); if(el) el.textContent = answered? n+" / "+SCENARIOS.length+" correct" : "—";
+}
+var scCheck = $("#scenarioCheck");
+if(scCheck) scCheck.addEventListener("click", function(){
+  scScore(); toast("Checked — see the peer-review prompt under each scenario.");
+});
+var scReset = $("#scenarioReset");
+if(scReset) scReset.addEventListener("click", function(){
+  store.scenarios = {}; save(); scRender(); scScore(); updatePortfolio();
+});
+
+/* ============================================================
+   AI CRITIQUE LAB
+   ============================================================ */
+var CRITIQUES = D.critiques || [];
+var CRIT_TOTAL = CRITIQUES.reduce(function(n,c){ return n + c.sentences.length; }, 0);
+function critRender(){
+  var box = $("#critiqueLab"); if(!box) return;
+  if(!store.critique) store.critique = {};
+  box.innerHTML = CRITIQUES.map(function(c){
+    var st = store.critique[c.id] || {verdicts:{}, rationale:"", verified:false};
+    var sents = c.sentences.map(function(s,si){
+      var v = st.verdicts[si];
+      return '<span class="sent"><span class="sent-text">'+esc(s.t)+'</span>'+
+        '<span class="verdicts">'+
+        '<button type="button" class="vbtn '+(v==="accept"?"on":"")+'" data-v="accept" data-c="'+c.id+'" data-s="'+si+'">✓ Accept</button>'+
+        '<button type="button" class="vbtn '+(v==="modify"?"on":"")+'" data-v="modify" data-c="'+c.id+'" data-s="'+si+'">✎ Modify</button>'+
+        '<button type="button" class="vbtn '+(v==="reject"?"on":"")+'" data-v="reject" data-c="'+c.id+'" data-s="'+si+'">✗ Reject</button>'+
+        '</span>'+
+        (v? '<span class="small muted" style="display:block;margin-top:6px">Model note: '+esc(s.h)+'</span>' : '')+
+        '</span>';
+    }).join("");
+    return '<div class="critique" data-c="'+c.id+'"><div class="critique-head">'+
+      '<span class="pill violet">AI output</span><h4>'+esc(c.theory)+' — AI summary</h4>'+
+      '<span class="pill" style="margin-left:auto">'+(st.rationale && Object.keys(st.verdicts).length===c.sentences.length ? "✓ Critiqued" : "In progress")+'</span></div>'+
+      '<div class="ai-bubble"><div class="ai-avatar" aria-hidden="true">🤖</div><div class="ai-text">'+sents+'</div></div>'+
+      '<div class="critique-body">'+
+      '<label class="field"><span>Justify your verdicts for '+esc(c.theory)+'</span>'+
+      '<textarea data-cr="'+c.id+'">'+esc(st.rationale||"")+'</textarea></label>'+
+      '<label class="checkline"><input type="checkbox" data-cv="'+c.id+'" '+(st.verified?"checked":"")+'><span>I checked these claims against my textbook or another authoritative source.</span></label>'+
+      '</div></div>';
+  }).join("");
+  critWire();
+}
+function critWire(){
+  $$("#critiqueLab .vbtn").forEach(function(b){
+    b.addEventListener("click", function(){
+      var c = b.dataset.c, s = parseInt(b.dataset.s,10);
+      if(!store.critique[c]) store.critique[c] = {verdicts:{}, rationale:"", verified:false};
+      store.critique[c].verdicts[s] = b.dataset.v; save(); critRender(); critStats(); updatePortfolio();
+    });
+  });
+  $$("#critiqueLab textarea[data-cr]").forEach(function(t){
+    t.addEventListener("input", function(){
+      var c = t.dataset.cr;
+      if(!store.critique[c]) store.critique[c] = {verdicts:{}, rationale:"", verified:false};
+      store.critique[c].rationale = t.value; save(); critStats();
+    });
+  });
+  $$("#critiqueLab input[data-cv]").forEach(function(i){
+    i.addEventListener("change", function(){
+      var c = i.dataset.cv;
+      if(!store.critique[c]) store.critique[c] = {verdicts:{}, rationale:"", verified:false};
+      store.critique[c].verified = i.checked; save(); critStats();
+    });
+  });
+}
+function critStats(){
+  var verdicts=0, complete=0;
+  CRITIQUES.forEach(function(c){
+    var st = store.critique[c.id]; if(!st) return;
+    var vc = Object.keys(st.verdicts||{}).length;
+    verdicts += vc;
+    if(vc === c.sentences.length && (st.rationale||"").trim().length>0) complete++;
+  });
+  var a = $("#critVerdicts"); if(a) a.textContent = verdicts;
+  var t = $("#critTotal"); if(t) t.textContent = CRIT_TOTAL;
+  var b = $("#critCount"); if(b) b.textContent = complete+"/"+CRITIQUES.length;
+  var f = $("#critFill"); if(f) f.style.width = Math.round(verdicts/CRIT_TOTAL*100)+"%";
+}
+var critReset = $("#critReset");
+if(critReset) critReset.addEventListener("click", function(){
+  store.critique = {}; save(); critRender(); critStats(); updatePortfolio();
+});
+
+/* ============================================================
+   CHAT SIMULATION
+   ============================================================ */
+var CHATS = D.chats || [];
+var chatWindow = $("#chatWindow");
+function chatPush(who, text){
+  if(!chatWindow) return;
+  var d = document.createElement("div");
+  d.className = "msg " + (who==="user"?"user":"ai");
+  d.innerHTML = '<div class="who">'+(who==="user"?"You":"AI")+'</div>'+esc(text);
+  chatWindow.appendChild(d);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+var chatPrompts = $("#chatPrompts");
+if(chatPrompts){
+  chatPrompts.innerHTML = CHATS.map(function(c,i){
+    return '<button type="button" class="btn btn-sm" data-chat="'+i+'">'+esc(c.p)+'</button>';
+  }).join("");
+  chatPrompts.addEventListener("click", function(e){
+    var b = e.target.closest("[data-chat]"); if(!b) return;
+    var c = CHATS[parseInt(b.dataset.chat,10)];
+    chatPush("user", c.p);
+    setTimeout(function(){ chatPush("ai", c.r); }, 420);
+  });
+}
+var chatCrit = $("#chatCritique");
+if(chatCrit){
+  chatCrit.value = (store.chat && store.chat.critique) || "";
+  chatCrit.addEventListener("input", function(){
+    store.chat = store.chat || {};
+    store.chat.critique = chatCrit.value; save();
+  });
+}
+var chatSave = $("#chatSave");
+if(chatSave) chatSave.addEventListener("click", function(){
+  store.chat = store.chat || {}; store.chat.critique = chatCrit.value; save();
+  toast("Critique saved to your portfolio.");
+});
+
+/* ============================================================
+   CONCEPT MAP BUILDER
+   ============================================================ */
+function cmFillSelect(){
+  var sel = $("#cmTheory"); if(!sel) return;
+  sel.innerHTML = '<option value="">— Choose an item —</option>' +
+    THEORIES.map(function(t){ return '<option value="'+t.id+'">'+esc(t.name)+'</option>'; }).join("");
+}
+function cmRender(){
+  var empty = $("#mapEmpty"), core = $("#mapCore"), ring = $("#mapRing"), lbl = $("#mapScenarioLabel");
+  if(!empty||!core||!ring||!lbl) return;
+  var cm = store.conceptmap || {nodes:[]};
+  var scenario = (cm.custom && cm.custom.trim()) || cm.scenario || "";
+  var nodes = cm.nodes || [];
+  if(nodes.length===0){
+    empty.style.display=""; core.style.display="none"; return;
+  }
+  empty.style.display="none";
+  core.style.display="flex"; core.style.flexDirection="column";
+  core.style.alignItems="center"; core.style.gap="18px"; core.style.width="100%";
+  lbl.textContent = scenario || "Your scenario";
+  ring.innerHTML = nodes.map(function(n,i){
+    var t = theoryById(n.theory);
+    return '<div class="map-node" style="--tc:'+t.color+'"><span class="swatch"></span>'+
+      '<span title="'+esc(n.note||"")+'">'+esc(t.name)+'</span>'+
+      '<span class="x" role="button" tabindex="0" data-rm="'+i+'" aria-label="Remove '+esc(t.name)+'">×</span></div>';
+  }).join("");
+  $$("#mapRing .x").forEach(function(x){
+    x.addEventListener("click", function(){
+      store.conceptmap.nodes.splice(parseInt(x.dataset.rm,10),1); save(); cmRender(); updatePortfolio();
+    });
+  });
+  var sc = $("#cmScenario"), cu = $("#cmCustom"), ai = $("#cmAI");
+  if(sc) sc.value = cm.scenario||""; if(cu) cu.value = cm.custom||""; if(ai) ai.checked = !!cm.ai;
+}
+function cmWire(){
+  var add = $("#cmAdd");
+  if(add) add.addEventListener("click", function(){
+    var theory = $("#cmTheory").value, note = $("#cmNote").value.trim();
+    if(!theory){ toast("Choose an item first."); return; }
+    if(!note){ toast("Add a connection note explaining how it applies."); return; }
+    store.conceptmap = store.conceptmap || {nodes:[]};
+    store.conceptmap.nodes.push({theory:theory, note:note});
+    $("#cmNote").value=""; save(); cmRender(); updatePortfolio();
+    toast(theoryById(theory).name+" added to the map.");
+  });
+  var clr = $("#cmClear");
+  if(clr) clr.addEventListener("click", function(){
+    store.conceptmap = {scenario:"",custom:"",ai:false,nodes:[]}; save(); cmRender(); updatePortfolio();
+  });
+  ["#cmScenario","#cmCustom"].forEach(function(s){
+    var el = $(s); if(!el) return;
+    el.addEventListener("input", function(){
+      store.conceptmap = store.conceptmap || {nodes:[]};
+      if(s==="#cmScenario") store.conceptmap.scenario = el.value;
+      else store.conceptmap.custom = el.value;
+      save(); cmRender();
+    });
+  });
+  var ai = $("#cmAI");
+  if(ai) ai.addEventListener("change", function(){
+    store.conceptmap = store.conceptmap || {nodes:[]};
+    store.conceptmap.ai = ai.checked; save();
+  });
+}
+function cmExport(){
+  var cm = store.conceptmap || {nodes:[]};
+  var scenario = (cm.custom && cm.custom.trim()) || cm.scenario || "(no scenario set)";
+  var lines = ["CONCEPT MAP — "+(D.meta&&D.meta.title||"Lesson"),"=".repeat(52),"Scenario: "+scenario,
+    "AI-assisted: "+(cm.ai?"Yes (critique documented)":"No"),"","Theory nodes ("+(cm.nodes||[]).length+"):"];
+  (cm.nodes||[]).forEach(function(n,i){
+    lines.push(""); lines.push((i+1)+". "+theoryById(n.theory).name); lines.push("   Connection: "+n.note);
+  });
+  lines.push(""); lines.push("Generated locally from the interactive lesson plan.");
+  download(slug()+"-concept-map.txt", lines.join("\n"), "text/plain");
+}
+var cmExpBtn = $("#cmExport");
+if(cmExpBtn) cmExpBtn.addEventListener("click", cmExport);
+
+/* ============================================================
+   JOURNALS & LOGS
+   ============================================================ */
+$$("textarea[data-journal]").forEach(function(t){
+  t.value = (store.journal && store.journal[t.dataset.journal]) || "";
+  t.addEventListener("input", function(){
+    store.journal = store.journal || {}; store.journal[t.dataset.journal] = t.value; save();
+  });
+});
+$$("textarea[data-log]").forEach(function(t){
+  t.value = (store.log && store.log[t.dataset.log]) || "";
+  t.addEventListener("input", function(){
+    store.log = store.log || {}; store.log[t.dataset.log] = t.value; save();
+  });
+});
+
+/* ============================================================
+   PORTFOLIO SUMMARY & EXPORT
+   ============================================================ */
+function updatePortfolio(){
+  var pre = scoreOf("pretest", PRE_TEST), post = scoreOf("posttest", POST_TEST);
+  var pp = $("#portPre"), ppb = $("#portPreBar");
+  if(pp){ pp.textContent = pre? pre.score+"/"+pre.total : "Not taken"; }
+  if(ppb){ ppb.style.width = pre? Math.round(pre.score/pre.total*100)+"%" : "0%"; }
+  var po = $("#portPost"), pob = $("#portPostBar");
+  if(po){ po.textContent = post? post.score+"/"+post.total : "Not taken"; }
+  if(pob){ pob.style.width = post? Math.round(post.score/post.total*100)+"%" : "0%"; }
+  var complete=0;
+  CRITIQUES.forEach(function(c){
+    var st = store.critique && store.critique[c.id]; if(!st) return;
+    if(Object.keys(st.verdicts||{}).length===c.sentences.length && (st.rationale||"").trim()) complete++;
+  });
+  var pc = $("#portCrit"), pcb = $("#portCritBar");
+  if(pc) pc.textContent = complete+" / "+CRITIQUES.length;
+  if(pcb) pcb.style.width = CRITIQUES.length? Math.round(complete/CRITIQUES.length*100)+"%":"0%";
+  var fcn = store.flashcards? Object.keys(store.flashcards).length : 0;
+  var pf = $("#portFc"), pfb = $("#portFcBar");
+  if(pf) pf.textContent = fcn+" / "+FC_PAIRS.length;
+  if(pfb) pfb.style.width = FC_PAIRS.length? Math.round(fcn/FC_PAIRS.length*100)+"%":"0%";
+  var cmn = (store.conceptmap && store.conceptmap.nodes)? store.conceptmap.nodes.length : 0;
+  var pcm = $("#portCm"), pcmb = $("#portCmBar");
+  if(pcm) pcm.textContent = cmn;
+  if(pcmb) pcmb.style.width = Math.min(100, Math.round(cmn/3*100))+"%";
+  var statPre = $("#statPre"); if(statPre) statPre.textContent = pre? pre.score+"/"+pre.total : "—";
+  var statPost = $("#statPost"); if(statPost) statPost.textContent = post? post.score+"/"+post.total : "—";
+  var statCrit = $("#statCrit"); if(statCrit) statCrit.textContent = complete+" / "+CRITIQUES.length;
+}
+function slug(){ return ((D.meta && D.meta.slug) || "lesson").replace(/[^a-z0-9-]+/gi,"-").toLowerCase(); }
+function download(name, text, type){
+  try{
+    var blob = new Blob([text], {type:type||"text/plain"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast("Exported "+name);
+  }catch(e){ toast("Export not supported in this browser."); }
+}
+var exAll = $("#exportAll");
+if(exAll) exAll.addEventListener("click", function(){
+  download(slug()+"-portfolio.json", JSON.stringify(store, null, 2), "application/json");
+});
+var exTxt = $("#exportText");
+if(exTxt) exTxt.addEventListener("click", function(){
+  var L = [];
+  L.push("CRITICAL REFLECTION PORTFOLIO");
+  L.push(D.meta&&D.meta.title||"Lesson");
+  L.push("=".repeat(56)); L.push("");
+  var pre = scoreOf("pretest", PRE_TEST), post = scoreOf("posttest", POST_TEST);
+  L.push("RESULTS");
+  L.push("Pre-test:  "+(pre? pre.score+"/"+pre.total : "not completed"));
+  L.push("Post-test: "+(post? post.score+"/"+post.total : "not completed"));
+  L.push("Tasks: "+doneCount()+" of "+TASKS.length+" complete");
+  L.push("");
+  L.push("AI CRITIQUE LAB — my verdicts");
+  CRITIQUES.forEach(function(c){
+    var st = store.critique && store.critique[c.id]; if(!st) return;
+    L.push(""); L.push("• "+c.theory);
+    c.sentences.forEach(function(s,si){
+      var v = st.verdicts[si] || "(no verdict)";
+      L.push("   ["+v.toUpperCase()+"] "+s.t);
+    });
+    if(st.rationale) L.push("   Rationale: "+st.rationale);
+    L.push("   Verified against a source: "+(st.verified?"yes":"no"));
+  });
+  L.push(""); L.push("AI DECISION LOG");
+  ["accept","modify","reject","human"].forEach(function(k){
+    if(store.log && store.log[k]) L.push("• "+k+": "+store.log[k]);
+  });
+  L.push(""); L.push("CONCEPT MAP");
+  var cm = store.conceptmap||{nodes:[]};
+  L.push("Scenario: "+((cm.custom&&cm.custom.trim())||cm.scenario||"(none)"));
+  (cm.nodes||[]).forEach(function(n,i){ L.push("   "+(i+1)+". "+theoryById(n.theory).name+" — "+n.note); });
+  L.push(""); L.push("REFLECTIONS");
+  var jlabels = {worked:"What worked well", struggle:"Where students struggled with AI criticality",
+    negotiation:"Evidence of negotiated meaning", changes:"Changes to make", final1:"How AI supported or hindered learning",
+    final2:"When I overrode AI", final3:"Human judgment that mattered most", final4:"What I learned about AI limits and bias"};
+  Object.keys(jlabels).forEach(function(k){
+    if(store.journal && store.journal[k]) L.push("• "+jlabels[k]+": "+store.journal[k]);
+  });
+  if(store.chat && store.chat.critique){ L.push(""); L.push("AI CHAT SYNTHESIS CRITIQUE"); L.push(store.chat.critique); }
+  download(slug()+"-portfolio.txt", L.join("\n"), "text/plain");
+});
+
+/* ============================================================
+   THEME / PRINT / RESET
+   ============================================================ */
+var themeBtn = $("#themeBtn");
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  if(themeBtn) themeBtn.textContent = (t==="dark"?"☀️":"🌙") + " Theme";
+  store.theme = t; save();
+}
+if(themeBtn) themeBtn.addEventListener("click", function(){
+  applyTheme(document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark");
+});
+var printBtn = $("#printBtn");
+if(printBtn) printBtn.addEventListener("click", function(){ window.print(); });
+var resetBtn = $("#resetBtn");
+if(resetBtn) resetBtn.addEventListener("click", function(){
+  if(confirm("Reset all saved progress, quiz answers, critiques and reflections on this device?")){
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    location.reload();
+  }
+});
+
+/* ============================================================
+   TABLE OF CONTENTS (from data) + SCROLL SPY
+   ============================================================ */
+(function(){
+  var box = $(".tocnav-inner");
+  if(box && D.nav && D.nav.length){
+    box.innerHTML = D.nav.map(function(n){
+      return '<a href="#'+esc(n.id)+'">'+esc(n.label)+'</a>';
+    }).join("");
+  }
+})();
+var navLinks = $$(".tocnav a");
+var sections = navLinks.map(function(a){ return $(a.getAttribute("href")); }).filter(Boolean);
+if("IntersectionObserver" in window && sections.length){
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        navLinks.forEach(function(a){ a.classList.toggle("active", a.getAttribute("href")==="#"+en.target.id); });
+      }
+    });
+  }, {rootMargin:"-130px 0px -70% 0px", threshold:0});
+  sections.forEach(function(s){ obs.observe(s); });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+applyTheme(store.theme || "light");
+renderTasks($("#preTasks"), TASKS.slice(0, (D.preClassCount||4)));
+renderTasks($("#peerTasks"), PEER_TASKS);
+renderTasks($("#allTasks"), TASKS);
+syncAllTasks();
+fcRender();
+scRender();
+critRender();
+critStats();
+cmFillSelect();
+cmRender();
+cmWire();
+updateProgress();
+updatePortfolio();
+renderCompare();
+})();
+</script>
 </body>
 </html>
