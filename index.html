@@ -1,16 +1,1986 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Basic HTML Project</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ITC1009 · Artificial Intelligence Literacy — Review Hub</title>
+<meta name="description" content="Interactive revision hub for ITC1009 Artificial Intelligence Literacy: modules, glossary, flashcards, quiz and progress tracking." />
+<style>
+/* ============================================================
+   ITC1009 · Artificial Intelligence Literacy — Review Hub
+   Design tokens
+   ============================================================ */
+:root{
+  --bg:#f5f7fb;
+  --bg-soft:#eef1f8;
+  --surface:#ffffff;
+  --surface-2:#f4f6fb;
+  --text:#121728;
+  --muted:#5c6579;
+  --border:#e3e7f1;
+  --border-strong:#cdd4e6;
+  --primary:#4f46e5;
+  --primary-soft:#eef0ff;
+  --violet:#7c3aed;
+  --accent:#0891b2;
+  --success:#15803d;
+  --success-soft:#e7f6ec;
+  --warn:#b45309;
+  --warn-soft:#fdf3e3;
+  --danger:#be123c;
+  --danger-soft:#fdeef2;
+  --shadow-sm:0 1px 2px rgba(18,23,40,.06),0 1px 3px rgba(18,23,40,.05);
+  --shadow:0 10px 30px -12px rgba(18,23,40,.25),0 2px 8px rgba(18,23,40,.06);
+  --shadow-lg:0 28px 60px -20px rgba(18,23,40,.35);
+  --radius:16px;
+  --radius-sm:10px;
+  --sidebar:290px;
+  --grad:linear-gradient(120deg,#4f46e5 0%,#7c3aed 45%,#0891b2 100%);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang HK","Noto Sans HK","Microsoft JhengHei",Arial,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#080c18;
+  --bg-soft:#0d1324;
+  --surface:#111830;
+  --surface-2:#18203a;
+  --text:#e9edf9;
+  --muted:#98a2bd;
+  --border:#222c48;
+  --border-strong:#33405f;
+  --primary:#8b8ff8;
+  --primary-soft:#1b2044;
+  --violet:#b79cff;
+  --accent:#38d3ec;
+  --success:#4ade80;
+  --success-soft:#122a1d;
+  --warn:#fbbf24;
+  --warn-soft:#2c2110;
+  --danger:#fb7185;
+  --danger-soft:#2c1220;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+  --shadow:0 12px 34px -14px rgba(0,0,0,.75),0 2px 8px rgba(0,0,0,.4);
+  --shadow-lg:0 30px 70px -24px rgba(0,0,0,.85);
+  --grad:linear-gradient(120deg,#6366f1 0%,#a06bff 45%,#22d3ee 100%);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+body{
+  margin:0;
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  font-size:16px;
+}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5rem;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 1rem}
+ul,ol{margin:0 0 1rem;padding-left:1.25rem}
+li{margin:.3rem 0}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--border);padding:.1rem .38rem;border-radius:6px}
+button{font-family:inherit;font-size:inherit}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:0;background:var(--primary);color:#fff;padding:.6rem 1rem;z-index:200}
+.skip:focus{left:.5rem;top:.5rem}
+
+/* reading progress */
+#readbar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--grad);z-index:120;transition:width .1s linear}
+
+/* top bar */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;gap:.75rem;
+  padding:.6rem 1rem;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  backdrop-filter:saturate(1.6) blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;color:var(--text);letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand .mark{
+  width:36px;height:36px;border-radius:10px;background:var(--grad);
+  display:grid;place-items:center;color:#fff;font-size:.72rem;font-weight:800;
+  box-shadow:var(--shadow-sm);letter-spacing:0;
+}
+.brand small{display:block;font-weight:500;font-size:.7rem;color:var(--muted);letter-spacing:.02em}
+.topbar .spacer{flex:1}
+.tbtn{
+  display:inline-flex;align-items:center;gap:.45rem;
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  padding:.45rem .7rem;border-radius:10px;cursor:pointer;font-weight:600;font-size:.86rem;
+  transition:.18s;white-space:nowrap;
+}
+.tbtn:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+.tbtn kbd{font-family:var(--mono);font-size:.72rem;background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:.05rem .3rem;color:var(--muted)}
+#menuBtn{display:none}
+@media(max-width:1000px){#menuBtn{display:inline-flex}}
+@media(max-width:620px){.hideSm{display:none}#searchBtn kbd{display:none}}
+select.btn{cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* sidebar */
+#sidebar{
+  position:fixed;top:0;bottom:0;left:0;width:var(--sidebar);
+  background:var(--surface);border-right:1px solid var(--border);
+  padding:1rem 1rem 2rem;overflow-y:auto;z-index:90;
+  transition:transform .28s cubic-bezier(.4,0,.2,1);
+}
+#sidebar .shead{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+#sidebar .close{display:none;background:none;border:0;font-size:1.4rem;color:var(--muted);cursor:pointer}
+.navgroup{margin:1rem 0 .35rem;font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700;padding-left:.5rem}
+.navlist{list-style:none;margin:0;padding:0}
+.navlist a{
+  display:flex;align-items:center;gap:.6rem;color:var(--text);text-decoration:none;
+  padding:.5rem .6rem;border-radius:10px;font-weight:600;font-size:.9rem;transition:.15s;
+}
+.navlist a:hover{background:var(--surface-2);text-decoration:none}
+.navlist a.active{background:var(--primary-soft);color:var(--primary)}
+.navlist a .ic{width:20px;text-align:center;flex:0 0 20px}
+.navlist a .done{margin-left:auto;color:var(--success);font-size:.85rem}
+.navlist .badge{margin-left:auto;font-size:.68rem;background:var(--surface-2);border:1px solid var(--border);color:var(--muted);padding:.05rem .4rem;border-radius:20px;font-weight:700}
+.sideprog{margin:.8rem .5rem 0;padding:.7rem .8rem;background:var(--surface-2);border:1px solid var(--border);border-radius:12px}
+.sideprog b{font-size:.8rem}
+.sideprog .bar{height:7px;background:var(--border);border-radius:20px;overflow:hidden;margin-top:.4rem}
+.sideprog .bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .4s}
+#overlay{position:fixed;inset:0;background:rgba(6,10,20,.5);z-index:85;opacity:0;pointer-events:none;transition:.25s}
+body.nav-open #overlay{opacity:1;pointer-events:auto}
+@media(max-width:1000px){
+  #sidebar{transform:translateX(-100%)}
+  body.nav-open #sidebar{transform:none;box-shadow:var(--shadow-lg)}
+  #sidebar .close{display:block}
+}
+
+/* main */
+main{margin-left:var(--sidebar);padding:2rem clamp(1rem,3vw,3rem) 4rem;min-height:60vh}
+.wrap{max-width:940px;margin:0 auto}
+@media(max-width:1000px){main{margin-left:0}}
+
+/* hero */
+.hero{
+  position:relative;overflow:hidden;border-radius:var(--radius);
+  background:var(--grad);color:#fff;padding:2.4rem clamp(1.2rem,4vw,2.6rem);
+  box-shadow:var(--shadow);
+}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero::before{content:"";position:absolute;right:60px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .tag{display:inline-flex;gap:.4rem;align-items:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:.25rem .7rem;border-radius:20px;font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.hero h1{font-size:clamp(1.7rem,4.5vw,2.6rem);margin:.8rem 0 .5rem;position:relative;z-index:1}
+.hero p{max-width:60ch;opacity:.95;position:relative;z-index:1;margin-bottom:0}
+.hero .cta{position:relative;z-index:1;margin-top:1.3rem;display:flex;flex-wrap:wrap;gap:.6rem}
+.hero .cta .btn{background:#fff;color:#4f46e5;border:0}
+.hero .cta .btn.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.5)}
+[data-theme="dark"] .hero .cta .btn{color:#312e81}
+
+/* cards & grid */
+.grid{display:grid;gap:1rem}
+.cols-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.cols-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.cols-4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.15rem 1.25rem;box-shadow:var(--shadow-sm);transition:.2s;
+}
+.card.hoverable:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card h3{margin-bottom:.25rem;font-size:1.05rem}
+.card .sub{color:var(--muted);font-size:.87rem}
+.section-title{display:flex;align-items:center;gap:.6rem;margin:2.4rem 0 1rem}
+.section-title h2{margin:0;font-size:1.35rem}
+.section-title .line{flex:1;height:1px;background:var(--border)}
+
+/* module card */
+.modcard{position:relative;display:flex;flex-direction:column;gap:.5rem;text-decoration:none;color:inherit}
+.modcard:hover{text-decoration:none}
+.modcard .num{
+  width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.2rem;
+  background:var(--primary-soft);color:var(--primary);font-weight:800;
+}
+.modcard .miniprog{height:6px;border-radius:20px;background:var(--border);overflow:hidden;margin-top:auto}
+.modcard .miniprog i{display:block;height:100%;background:var(--grad);width:0;transition:width .4s}
+.modcard .meta{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);font-weight:600}
+.modcard.done .num{background:var(--success-soft);color:var(--success)}
+
+/* stats */
+.stat{text-align:center;padding:1rem .6rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.stat b{display:block;font-size:1.7rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat span{font-size:.78rem;color:var(--muted);font-weight:600}
+.ring{
+  --p:0;
+  position:relative;width:132px;height:132px;border-radius:50%;
+  background:conic-gradient(var(--primary) calc(var(--p)*1%),var(--border) 0);
+  transition:.5s;
+}
+.ring::after{content:"";position:absolute;inset:14px;background:var(--surface);border-radius:50%}
+.ringwrap{position:relative;width:132px;height:132px;margin:0 auto 1rem}
+.ringwrap .val{position:absolute;inset:0;display:grid;place-items:center;font-size:1.5rem;font-weight:800}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:.5rem;justify-content:center;
+  background:var(--primary);color:#fff;border:1px solid transparent;
+  padding:.6rem 1.05rem;border-radius:11px;font-weight:700;cursor:pointer;transition:.18s;font-size:.9rem;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow);text-decoration:none}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.ghost{background:var(--surface);color:var(--text);border-color:var(--border-strong)}
+.btn.ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn.success{background:var(--success)}
+.btn.warn{background:var(--warn)}
+.btn.sm{padding:.4rem .7rem;font-size:.82rem;border-radius:9px}
+.btn.block{width:100%}
+.btnrow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+
+/* callouts */
+.callout{border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;border:1px solid;display:flex;gap:.7rem;align-items:flex-start}
+.callout .ci{font-size:1.1rem;line-height:1.5}
+.callout p:last-child{margin-bottom:0}
+.callout.tip{background:var(--success-soft);border-color:color-mix(in srgb,var(--success) 35%,transparent)}
+.callout.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.callout.key{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 35%,transparent)}
+.callout.risk{background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 35%,transparent)}
+.callout b{font-weight:800}
+
+/* terms */
+.term{
+  display:inline-block;background:var(--primary-soft);color:var(--primary);
+  border-radius:6px;padding:0 .35rem;font-weight:700;font-size:.9em;cursor:help;
+  border-bottom:1px dotted color-mix(in srgb,var(--primary) 60%,transparent);
+}
+.zh{font-size:.85em;color:var(--muted)}
+.termchip{display:inline-flex;align-items:center;gap:.3rem;background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:.15rem .6rem;font-size:.76rem;font-weight:600;margin:.15rem .25rem .15rem 0}
+.termchip .z{color:var(--muted);font-weight:500}
+
+/* tables */
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:520px}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-2);font-weight:800;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+
+/* section block */
+.sec{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem 1.4rem;margin:1rem 0;box-shadow:var(--shadow-sm);scroll-margin-top:80px}
+.sec h3{font-size:1.15rem;display:flex;align-items:flex-start;gap:.6rem;flex-wrap:wrap}
+.sec h3 .zh{font-weight:500}
+.sechead{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;border-bottom:1px solid var(--border);padding-bottom:.6rem;margin-bottom:.9rem}
+.sec.done{border-color:color-mix(in srgb,var(--success) 45%,transparent)}
+.checkline{display:flex;align-items:center;gap:.5rem;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;user-select:none}
+.checkline input{width:18px;height:18px;accent-color:var(--success);cursor:pointer}
+.sec.done .checkline{color:var(--success)}
+
+/* breadcrumb */
+.crumb{display:flex;gap:.4rem;align-items:center;font-size:.82rem;color:var(--muted);margin-bottom:.6rem;flex-wrap:wrap}
+.crumb a{color:var(--muted)}
+.crumb a:hover{color:var(--primary)}
+
+.modhead{border-radius:var(--radius);padding:1.6rem clamp(1.1rem,3vw,2rem);color:#fff;background:var(--grad);box-shadow:var(--shadow);margin-bottom:1.2rem}
+.modhead .kicker{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;opacity:.9;font-weight:700}
+.modhead h1{margin:.35rem 0 .4rem;font-size:clamp(1.4rem,3.4vw,2rem)}
+.modhead .zh-title{font-weight:500;opacity:.92;font-size:1rem}
+.modhead ul{margin:.8rem 0 0;padding-left:1.1rem;opacity:.96}
+
+/* progress page */
+.listbar{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin:.5rem 0}
+.listbar .bar{flex:1;height:8px;background:var(--border);border-radius:20px;overflow:hidden}
+.listbar .bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .4s}
+
+/* search modal */
+.modal{position:fixed;inset:0;z-index:150;display:none;padding:clamp(.6rem,4vh,3rem) 1rem;overflow-y:auto}
+.modal.open{display:block}
+.modal .backdrop{position:fixed;inset:0;background:rgba(6,10,20,.55);backdrop-filter:blur(3px)}
+.modal .panel{
+  position:relative;max-width:660px;margin:0 auto;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);overflow:hidden;
+  animation:pop .22s cubic-bezier(.2,.9,.3,1.2);
+}
+@keyframes pop{from{transform:translateY(-14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.modal .panel.lg{max-width:860px}
+.searchbox{display:flex;align-items:center;gap:.6rem;padding:.9rem 1.1rem;border-bottom:1px solid var(--border)}
+.searchbox input{flex:1;border:0;background:none;color:var(--text);font-size:1.05rem;outline:none}
+.results{max-height:min(58vh,520px);overflow-y:auto;padding:.5rem}
+.resitem{display:block;padding:.6rem .75rem;border-radius:10px;color:var(--text);cursor:pointer;text-decoration:none}
+.resitem:hover,.resitem.sel{background:var(--surface-2);text-decoration:none}
+.resitem .t{font-weight:700;display:flex;gap:.5rem;align-items:center}
+.resitem .d{font-size:.82rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resitem mark{background:color-mix(in srgb,var(--warn) 40%,transparent);color:inherit;border-radius:3px;padding:0 .1rem}
+.pill{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .45rem;border-radius:20px;background:var(--surface-2);border:1px solid var(--border);color:var(--muted)}
+.empty{padding:2rem 1rem;text-align:center;color:var(--muted)}
+.modal .head{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.2rem;border-bottom:1px solid var(--border)}
+.modal .head h2{margin:0;font-size:1.15rem}
+.modal .body{padding:1.1rem 1.2rem}
+.close-x{background:none;border:0;color:var(--muted);font-size:1.5rem;cursor:pointer;line-height:1;padding:.2rem .4rem;border-radius:8px}
+.close-x:hover{background:var(--surface-2);color:var(--text)}
+
+/* quiz */
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem 1.4rem;box-shadow:var(--shadow-sm)}
+.qmeta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.7rem;font-size:.75rem}
+.qmeta .pill{background:var(--primary-soft);color:var(--primary);border-color:transparent}
+.qtext{font-size:1.12rem;font-weight:700;margin:.3rem 0 1rem}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.opt{
+  display:flex;gap:.7rem;align-items:flex-start;width:100%;text-align:left;
+  background:var(--surface-2);border:1.5px solid var(--border);border-radius:12px;
+  padding:.75rem .9rem;cursor:pointer;transition:.15s;color:var(--text);font-weight:600;
+}
+.opt:hover{border-color:var(--border-strong)}
+.opt .k{width:26px;height:26px;flex:0 0 26px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.opt.correct{border-color:var(--success);background:var(--success-soft)}
+.opt.correct .k{background:var(--success);color:#fff;border-color:transparent}
+.opt.wrong{border-color:var(--danger);background:var(--danger-soft)}
+.opt.wrong .k{background:var(--danger);color:#fff;border-color:transparent}
+.opt[disabled]{cursor:default}
+.opt.dim{opacity:.6}
+.explain{margin-top:1rem;border-radius:12px;padding:.85rem 1rem;background:var(--surface-2);border-left:4px solid var(--primary);font-size:.92rem;display:none}
+.explain.show{display:block;animation:pop .2s}
+.qprog{height:8px;background:var(--border);border-radius:20px;overflow:hidden;margin:.2rem 0 1rem}
+.qprog i{display:block;height:100%;background:var(--grad);width:0;transition:width .3s}
+.dots{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:1rem}
+.dot{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:.72rem;font-weight:800;background:var(--surface-2);border:1px solid var(--border);color:var(--muted);cursor:pointer}
+.dot.ok{background:var(--success-soft);border-color:var(--success);color:var(--success)}
+.dot.bad{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
+.dot.now{outline:2px solid var(--primary);outline-offset:1px}
+.result-hero{text-align:center;padding:1.6rem 1rem}
+.result-hero .score{font-size:3rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.weakgrid{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:1rem}
+
+/* flashcards */
+.fcstage{perspective:1400px;max-width:620px;margin:1.2rem auto}
+.flipcard{position:relative;width:100%;min-height:290px;cursor:pointer;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.2,.2,1)}
+.flipcard.flipped{transform:rotateY(180deg)}
+.fcface{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;justify-content:center;gap:.6rem;
+  padding:1.8rem;border-radius:var(--radius);border:1px solid var(--border);
+  background:var(--surface);box-shadow:var(--shadow);text-align:center;
+}
+.fcface .fcside{position:absolute;top:.8rem;left:1rem;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}
+.fcface .zh{font-size:1rem}
+.fcface.front h3{font-size:1.5rem}
+.fcback{transform:rotateY(180deg);background:linear-gradient(180deg,var(--surface-2),var(--surface));text-align:left;font-size:.98rem}
+.fcback .fcside{color:var(--primary)}
+.fcback .body{overflow-y:auto;max-height:200px}
+.hint{font-size:.75rem;color:var(--muted);position:absolute;bottom:.8rem;left:0;right:0;text-align:center}
+.fcnav{display:flex;justify-content:center;gap:.5rem;align-items:center;margin-top:1rem;flex-wrap:wrap}
+.fcstats{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:.9rem;font-size:.82rem;color:var(--muted);font-weight:600}
+.fcstats b{color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:.3rem .7rem;font-size:.8rem;font-weight:700;cursor:pointer;transition:.15s}
+.chip:hover{border-color:var(--border-strong)}
+.chip.on{background:var(--primary);color:#fff;border-color:transparent}
+
+/* glossary */
+.glossbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.glossbar input{flex:1;min-width:200px;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:.6rem .8rem;color:var(--text);font-size:.95rem}
+.gitem{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.05rem;box-shadow:var(--shadow-sm)}
+.gitem dt{font-weight:800;font-size:1rem;display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+.gitem dd{margin:.35rem 0 0;color:var(--text);font-size:.92rem}
+.gitem .modtag{margin-top:.5rem;display:inline-block;font-size:.7rem;font-weight:700;color:var(--muted);cursor:pointer;background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:.1rem .5rem}
+.alpha{display:flex;flex-wrap:wrap;gap:.25rem;margin-bottom:1rem}
+.alpha button{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:700;font-size:.78rem;color:var(--text)}
+.alpha button:hover{border-color:var(--primary);color:var(--primary)}
+.alpha button.on{background:var(--primary);color:#fff;border-color:transparent}
+
+/* resources */
+.reslist{list-style:none;padding:0;margin:0;display:grid;gap:.7rem}
+.reslink{display:flex;gap:.8rem;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.9rem 1rem;color:var(--text);text-decoration:none;transition:.18s}
+.reslink:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:var(--shadow);text-decoration:none}
+.reslink .ic{font-size:1.3rem}
+.reslink .t{font-weight:700}
+.reslink .d{font-size:.85rem;color:var(--muted)}
+
+/* toast */
+#toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%) translateY(20px);z-index:200;display:flex;flex-direction:column;gap:.5rem;align-items:center;pointer-events:none}
+.toast{background:var(--text);color:var(--surface);padding:.6rem 1.1rem;border-radius:12px;box-shadow:var(--shadow-lg);font-weight:600;font-size:.88rem;opacity:0;transition:.3s;max-width:90vw}
+.toast.show{opacity:1;transform:none}
+
+/* misc */
+.anchor{scroll-margin-top:84px}
+footer{margin-left:var(--sidebar);padding:1.5rem clamp(1rem,3vw,3rem) 3rem;color:var(--muted);font-size:.82rem;border-top:1px solid var(--border)}
+@media(max-width:1000px){footer{margin-left:0}}
+.learning-outcomes{list-style:none;padding:0}
+.learning-outcomes li{display:flex;gap:.6rem;padding:.35rem 0}
+.learning-outcomes li::before{content:"✓";color:var(--success);font-weight:800}
+.split{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.nested{border:1px dashed var(--border-strong);border-radius:14px;padding:1rem;text-align:center}
+.nested .lvl{margin:.4rem 0;padding:.55rem;border-radius:10px;font-weight:700;font-size:.88rem;color:#fff}
+.nested .lvl.a{background:#4f46e5}
+.nested .lvl.b{background:#7c3aed}
+.nested .lvl.c{background:#0891b2}
+.nested .lvl.d{background:#0d9488}
+@media print{
+  #sidebar,.topbar,#readbar,footer,#toast,.btn{display:none!important}
+  main,footer{margin-left:0}
+  body{background:#fff}
+  .sec,.card{break-inside:avoid;box-shadow:none}
+}
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>Hello World!</h1>
-    <p>Welcome to your new project.</p>
+<a class="skip" href="#view">Skip to content</a>
+<div id="readbar"></div>
+
+<header class="topbar">
+  <button id="menuBtn" class="tbtn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="#/">
+    <span class="mark">AI<br>09</span>
+    <span>ITC1009 · AI Literacy<small>Review &amp; Practice Hub</small></span>
+  </a>
+  <div class="spacer"></div>
+  <button id="searchBtn" class="tbtn" aria-label="Open search">🔍 <span class="hideSm">Search</span> <kbd>⌘K</kbd></button>
+  <button id="langBtn" class="tbtn" title="Toggle bilingual terms / 雙語術語">中文</button>
+  <button id="themeBtn" class="tbtn" aria-label="Toggle dark mode">🌙</button>
+</header>
+
+<aside id="sidebar" aria-label="Main navigation">
+  <div class="shead">
+    <strong>Course Navigation</strong>
+    <button class="close" id="closeNav" aria-label="Close navigation">×</button>
   </div>
-  <script src="script.js"></script>
+  <div class="sideprog">
+    <b>Overall progress</b>
+    <div class="bar"><i id="sideBar"></i></div>
+    <div style="font-size:.78rem;color:var(--muted);margin-top:.3rem"><span id="sideText">0 of 7 modules</span></div>
+  </div>
+  <nav id="navRoot"></nav>
+</aside>
+<div id="overlay"></div>
+
+<main id="view" tabindex="-1"></main>
+<footer>
+  <p><strong>ITC1009 Artificial Intelligence Literacy</strong> · Interactive Review Hub. Built for the AI &amp; Digital Educational Technology specialised course strand.</p>
+  <p>Content is a study aid for revision and does not replace lecture materials. Progress is stored locally in your browser only.</p>
+</footer>
+
+<div id="searchModal" class="modal" role="dialog" aria-modal="true" aria-label="Search course content">
+  <div class="backdrop" data-close></div>
+  <div class="panel lg">
+    <div class="searchbox">
+      <span aria-hidden="true">🔍</span>
+      <input id="searchInput" type="search" placeholder="Search modules, glossary terms, quiz questions…" autocomplete="off" />
+      <button class="close-x" data-close aria-label="Close search">×</button>
+    </div>
+    <div class="results" id="searchResults"></div>
+  </div>
+</div>
+
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="backdrop" data-close></div>
+  <div class="panel">
+    <div class="head">
+      <h2 id="modalTitle">Title</h2>
+      <button class="close-x" data-close aria-label="Close">×</button>
+    </div>
+    <div class="body" id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" aria-live="polite"></div>
+
+<script id="app">
+/* ============================================================
+   Data + application (vanilla JS, offline, single file)
+   ============================================================ */
+"use strict";
+
+/* ---------- UI strings ---------- */
+const I18N = {
+  en: { overview:"Overview", modules:"Modules", prac:"Practice", ref:"Reference",
+        glossary:"Glossary", cards:"Flashcards", quiz:"Quiz", progress:"My Progress",
+        resources:"Resources", search:"Search", home:"Home" },
+  zh: { overview:"總覽", modules:"單元", prac:"練習", ref:"參考",
+        glossary:"術語表", cards:"閃卡", quiz:"測驗", progress:"學習進度",
+        resources:"資源", search:"搜尋", home:"首頁" }
+};
+
+/* ---------- Modules ---------- */
+const MODULES = [
+{
+  id:"m1", n:1, icon:"🧭",
+  title:"Foundations of AI & AI Literacy",
+  titleZh:"人工智能基礎與素養",
+  summary:"What AI is (and is not), how the field evolved, and the four pillars of AI literacy.",
+  reading:"~18 min",
+  objectives:[
+    "Define artificial intelligence, machine learning, deep learning and generative AI, and relate them as nested fields.",
+    "Outline the key milestones and 'AI winters' that shaped the field.",
+    "Explain AI literacy as a competence spanning understanding, application, evaluation and ethics.",
+    "Recognise narrow AI, general AI and superintelligence as distinct capability levels."
+  ],
+  sections:[
+    { h:"What is artificial intelligence?", hz:"什麼是人工智能？",
+      html:`<p><b>Artificial intelligence (AI)</b> is the branch of computer science concerned with building systems that perform tasks normally requiring human intelligence — perceiving, reasoning, learning, deciding and generating language or images.</p>
+      <p>A useful working definition: AI is a system that, for a given goal, produces <i>outputs</i> (predictions, content, decisions, actions) that influence the real or virtual environment.</p>
+      <div class="callout key"><span class="ci">🔑</span><div><b>Capability levels.</b> <b>Narrow AI (ANI)</b> is specialised on one task — recommendation, translation, face detection. Every deployed system today is narrow. <b>General AI (AGI)</b> would match human ability across domains; <b>superintelligence (ASI)</b> would surpass the best human minds. AGI and ASI are, for now, conceptual.</div></div>
+      <div class="grid cols-3">
+        <div class="nested"><div class="lvl a">AI — broad goal of intelligent behaviour</div><div class="lvl b">Machine Learning — learns from data</div><div class="lvl c">Deep Learning — neural networks with many layers</div><div class="lvl d">Generative AI — creates new content</div></div>
+      </div>
+      <p class="zh">四個概念由廣至窄：AI ⊃ 機器學習 ⊃ 深度學習 ⊃ 生成式AI。</p>
+      <div class="termchip">Artificial Intelligence <span class="z">人工智能</span></div>
+      <div class="termchip">Narrow AI <span class="z">專用／窄人工智能</span></div>
+      <div class="termchip">General AI (AGI) <span class="z">通用人工智能</span></div>
+      <div class="termchip">Generative AI <span class="z">生成式人工智能</span></div>`
+    },
+    { h:"A short history of the field", hz:"發展簡史",
+      html:`<div class="tablewrap"><table>
+      <tr><th>Era</th><th>Milestone</th><th>Why it mattered</th></tr>
+      <tr><td>1950</td><td><span class="term" data-term="Turing Test">Turing Test</span> proposed</td><td>Framed machine intelligence as conversational behaviour.</td></tr>
+      <tr><td>1956</td><td>Dartmouth workshop — the term "AI" coined</td><td>AI becomes a named research discipline.</td></tr>
+      <tr><td>1970s–80s</td><td>Expert systems; first <b>AI winter</b></td><td>Rule-based systems proved brittle and costly to maintain.</td></tr>
+      <tr><td>1997</td><td>Deep Blue beats Kasparov at chess</td><td>Search + brute force defeats a world champion.</td></tr>
+      <tr><td>2012</td><td>AlexNet wins ImageNet</td><td>Deep learning + GPUs + big data take off.</td></tr>
+      <tr><td>2017</td><td>"Attention Is All You Need" — <span class="term" data-term="Transformer">Transformer</span></td><td>Enables today's large language models.</td></tr>
+      <tr><td>2022→</td><td>ChatGPT and the generative-AI boom</td><td>AI reaches mass everyday use.</td></tr>
+      </table></div>
+      <div class="callout tip"><span class="ci">💡</span><div>Expect <b>hype cycles</b>: progress in AI has never been a straight line. Each "winter" followed over-promising, not a collapse of the underlying ideas.</div></div>`
+    },
+    { h:"AI literacy: the four pillars", hz:"人工智能素養四大支柱",
+      html:`<p>AI literacy is the set of competences that let you live, learn and work with AI systems in an informed, critical and responsible way. A widely used framing (Long &amp; Magerko, 2020) organises it into four connected pillars:</p>
+      <div class="grid cols-2">
+        <div class="card"><h3>1 · Know &amp; Understand</h3><p class="sub">Grasp core concepts: data, algorithms, training, models, bias, and what AI can and cannot do.</p></div>
+        <div class="card"><h3>2 · Use &amp; Apply</h3><p class="sub">Operate AI tools effectively, craft useful prompts and integrate AI into study and work.</p></div>
+        <div class="card"><h3>3 · Evaluate &amp; Create</h3><p class="sub">Judge accuracy, reliability and credibility of AI output; create with AI ethically.</p></div>
+        <div class="card"><h3>4 · Ethics &amp; Safety</h3><p class="sub">Understand bias, privacy, transparency, academic integrity and societal impact.</p></div>
+      </div>
+      <div class="callout warn"><span class="ci">⚠️</span><div><b>AI literacy ≠ coding.</b> You do not need to build models to be AI-literate; you need to understand them well enough to use and critique them.</div></div>`
+    },
+    { h:"AI, algorithms and data", hz:"AI、演算法與數據",
+      html:`<p>Every AI system reduces to three ingredients: <b>data</b> (examples or rules), an <b>algorithm</b> (procedure for learning or reasoning) and <b>compute</b> (hardware to run it). Change any one and you change the behaviour.</p>
+      <ul>
+        <li><b>Data</b> supplies the patterns. Garbage in, garbage out — biased or thin data produces biased or fragile models.</li>
+        <li><b>Algorithm</b> determines <i>how</i> patterns are found (e.g. decision tree, neural network, search).</li>
+        <li><b>Compute</b> (CPUs, GPUs, TPUs, cloud) sets the ceiling on model scale.</li>
+      </ul>
+      <div class="callout key"><span class="ci">🧠</span><div><b>Rule-based vs learning-based.</b> Traditional programs follow explicit rules a human wrote; machine-learning systems <i>infer</i> their rules from data. This is the great divide in how AI works.</div></div>`
+    },
+    { h:"Why AI literacy matters in Hong Kong", hz:"為何香港需要人工智能素養",
+      html:`<p>AI literacy connects directly to Hong Kong's education priorities:</p>
+      <ul>
+        <li>The EDB's <b>Information Literacy for Hong Kong Students</b> framework (2022) frames ethical and effective use of information and technology.</li>
+        <li>The EDB <b>Guidelines on the Use of Generative AI in Schools</b> (2023) guide schools on responsible classroom use.</li>
+        <li>STEM / STEAM education and the Digital Literacy agenda expect students to <i>create</i> with technology, not just consume it.</li>
+        <li>Workforce shifts make AI competence a transferable, cross-disciplinary skill — the core of an AI literacy course.</li>
+      </ul>
+      <div class="callout tip"><span class="ci">🎓</span><div>For ITC1009, the goal is <b>informed, critical and ethical participation</b> in an AI-shaped world — as a learner, future educator and citizen.</div></div>`
+    }
+  ],
+  keyTerms:["AI literacy","Narrow AI","AGI","Turing Test","AI winter","Transformer"]
+},
+{
+  id:"m2", n:2, icon:"📊",
+  title:"Machine Learning Essentials",
+  titleZh:"機器學習基礎",
+  summary:"How machines learn from data: paradigms, the training pipeline and how we judge whether a model is good.",
+  reading:"~22 min",
+  objectives:[
+    "Distinguish supervised, unsupervised, semi-supervised and reinforcement learning.",
+    "Describe the end-to-end machine-learning pipeline from data collection to deployment.",
+    "Explain overfitting, underfitting and the bias–variance trade-off.",
+    "Interpret common evaluation metrics including accuracy, precision, recall and F1."
+  ],
+  sections:[
+    { h:"Learning from data", hz:"從數據中學習",
+      html:`<p>Machine learning (ML) is the approach where a system <b>improves at a task with experience</b> rather than being explicitly programmed. The building blocks:</p>
+      <ul>
+        <li><b>Features</b> — the input variables the model sees (e.g. pixel values, word counts, temperature).</li>
+        <li><b>Labels</b> — the desired output in supervised tasks (e.g. "cat", "spam", a price).</li>
+        <li><b>Model</b> — a mathematical function mapping features to predictions, tuned by <b>parameters</b>.</li>
+        <li><b>Loss / objective</b> — a number measuring how wrong the model currently is.</li>
+      </ul>
+      <div class="callout key"><span class="ci">🔁</span><div><b>The learning loop:</b> predict → measure error with the loss → adjust parameters to reduce error → repeat over many examples.</div></div>`
+    },
+    { h:"The four learning paradigms", hz:"四大學習範式",
+      html:`<div class="tablewrap"><table>
+      <tr><th>Paradigm</th><th>Data</th><th>Goal</th><th>Examples</th></tr>
+      <tr><td><b>Supervised</b></td><td>Labeled (input → correct output)</td><td>Predict labels for new inputs</td><td>Spam filtering, exam-grade prediction, image classification</td></tr>
+      <tr><td><b>Unsupervised</b></td><td>Unlabeled</td><td>Discover hidden structure</td><td>Customer clustering, anomaly detection, topic modelling</td></tr>
+      <tr><td><b>Semi-supervised</b></td><td>Mostly unlabeled, few labeled</td><td>Cheaply extend labels</td><td>Medical imaging with scarce annotations</td></tr>
+      <tr><td><b>Reinforcement</b></td><td>Rewards from an environment</td><td>Learn a policy that maximises reward</td><td>Game playing, robotics, RLHF for chatbots</td></tr>
+      </table></div>
+      <p><b>Supervised</b> splits further into <b>classification</b> (discrete categories) and <b>regression</b> (continuous numbers).</p>
+      <div class="callout tip"><span class="ci">🎮</span><div><b>Reinforcement learning</b> vocabulary: an <b>agent</b> takes <b>actions</b> in an <b>environment</b>, receives <b>rewards</b>, and learns a <b>policy</b>. The <i>explore/exploit</i> dilemma is central.</div></div>`
+    },
+    { h:"The ML pipeline", hz:"機器學習流程",
+      html:`<ol>
+        <li><b>Problem framing</b> — what decision should the model improve? Is ML even appropriate?</li>
+        <li><b>Data collection</b> — gather representative, ethically sourced data.</li>
+        <li><b>Data cleaning &amp; preprocessing</b> — handle missing values, normalize, encode categories.</li>
+        <li><b>Feature engineering</b> — construct informative inputs.</li>
+        <li><b>Split</b> — training / validation / test sets (commonly 70/15/15).</li>
+        <li><b>Train</b> — fit parameters by minimising loss.</li>
+        <li><b>Evaluate</b> — measure on unseen data, not on training data.</li>
+        <li><b>Deploy &amp; monitor</b> — ship, then watch for drift and harm.</li>
+      </ol>
+      <div class="callout warn"><span class="ci">🚧</span><div><b>Never evaluate on training data.</b> A model can memorise training examples and look perfect while failing on everything new.</div></div>`
+    },
+    { h:"Overfitting, underfitting and the bias–variance trade-off", hz:"過擬合、欠擬合與偏差—方差權衡",
+      html:`<div class="split">
+        <div class="card"><h3>Underfitting</h3><p class="sub">Model too simple — misses real patterns. High <b>bias</b>. Poor on <i>both</i> training and test data.</p></div>
+        <div class="card"><h3>Overfitting</h3><p class="sub">Model too complex — memorises noise. High <b>variance</b>. Great on training, poor on test data.</p></div>
+      </div>
+      <p>Remedies for overfitting: more data, <b>regularisation</b> (L1/L2, dropout), simpler models, early stopping, and <b>cross-validation</b> to get reliable estimates.</p>
+      <div class="callout key"><span class="ci">⚖️</span><div><b>Bias–variance trade-off:</b> you trade a model that is too rigid against one that is too jumpy. The sweet spot generalises best to unseen data.</div></div>`
+    },
+    { h:"Evaluating a model", hz:"模型評估",
+      html:`<p>For classification, a <b>confusion matrix</b> counts true/false positives and negatives. From it:</p>
+      <div class="tablewrap"><table>
+      <tr><th>Metric</th><th>Formula</th><th>Answers</th></tr>
+      <tr><td>Accuracy</td><td>(TP+TN)/total</td><td>How often right overall? (Misleading on imbalanced data.)</td></tr>
+      <tr><td>Precision</td><td>TP/(TP+FP)</td><td>When it says "yes", how often correct?</td></tr>
+      <tr><td>Recall</td><td>TP/(TP+FN)</td><td>Of all real "yes", how many found?</td></tr>
+      <tr><td>F1</td><td>2·P·R/(P+R)</td><td>Balance of precision and recall.</td></tr>
+      </table></div>
+      <p>For regression, common measures are MAE, MSE and RMSE — all express average prediction error in the target's units.</p>
+      <div class="termchip">Supervised learning <span class="z">監督學習</span></div>
+      <div class="termchip">Overfitting <span class="z">過擬合</span></div>
+      <div class="termchip">Cross-validation <span class="z">交叉驗證</span></div>
+      <div class="termchip">Confusion matrix <span class="z">混淆矩陣</span></div>`
+    }
+  ],
+  keyTerms:["Supervised learning","Unsupervised learning","Reinforcement learning","Overfitting","Precision & Recall","Cross-validation"]
+},
+{
+  id:"m3", n:3, icon:"🧠",
+  title:"Neural Networks & Deep Learning",
+  titleZh:"神經網絡與深度學習",
+  summary:"From a single perceptron to deep networks: layers, activation functions, loss, backpropagation and gradient descent.",
+  reading:"~25 min",
+  objectives:[
+    "Explain how an artificial neuron combines weighted inputs and an activation function.",
+    "Describe the role of hidden layers, depth and non-linear activation in deep networks.",
+    "Trace forward propagation, loss computation and backpropagation through gradient descent.",
+    "Explain why deep networks learn hierarchical feature representations."
+  ],
+  sections:[
+    { h:"The artificial neuron", hz:"人工神經元",
+      html:`<p>A <b>perceptron</b> is the basic unit. It computes a weighted sum of its inputs, adds a <b>bias</b>, then passes the result through an activation function:</p>
+      <p style="text-align:center;font-family:var(--mono)">output = f( w₁x₁ + w₂x₂ + … + wₙxₙ + b )</p>
+      <ul>
+        <li><b>Weights (w)</b> — learned importance of each input.</li>
+        <li><b>Bias (b)</b> — shifts the decision threshold; lets the neuron fire even at zero input.</li>
+        <li><b>Activation f</b> — introduces the non-linearity that makes deep networks powerful.</li>
+      </ul>
+      <div class="callout key"><span class="ci">🔑</span><div>A single perceptron can only separate linearly separable data — the classic XOR problem defeated it. Stacking neurons in layers solves this.</div></div>`
+    },
+    { h:"Activation functions", hz:"激活函數",
+      html:`<p>Without a non-linear activation, a deep network collapses into one big linear function. Activations give it expressive power.</p>
+      <div class="tablewrap"><table>
+      <tr><th>Function</th><th>Range</th><th>Notes</th></tr>
+      <tr><td>Sigmoid</td><td>0 → 1</td><td>Smooth, probabilistic; suffers vanishing gradients.</td></tr>
+      <tr><td>Tanh</td><td>−1 → 1</td><td>Zero-centred version of sigmoid; same vanishing issue.</td></tr>
+      <tr><td>ReLU</td><td>0 → ∞</td><td>Default for hidden layers; fast, sparse, avoids vanishing gradients.</td></tr>
+      <tr><td>Softmax</td><td>Sums to 1</td><td>Output layer for multi-class probabilities.</td></tr>
+      </table></div>
+      <div class="callout tip"><span class="ci">💡</span><div><b>Vanishing gradient</b> — in deep sigmoid/tanh nets, gradients shrink as they back-propagate, so early layers barely learn. ReLU and modern architectures mitigate this.</div></div>`
+    },
+    { h:"Depth, layers and architecture", hz:"深度、層與架構",
+      html:`<p>A <b>feedforward neural network</b> (multilayer perceptron) has:</p>
+      <ul>
+        <li>An <b>input layer</b> — raw features.</li>
+        <li>One or more <b>hidden layers</b> — where representation happens.</li>
+        <li>An <b>output layer</b> — final prediction.</li>
+      </ul>
+      <p><b>Deep learning</b> simply means networks with many hidden layers. Each layer transforms the previous layer's output, so early layers learn simple patterns and later layers compose them into abstract concepts — this is the <b>hierarchical feature learning</b> that sets deep learning apart.</p>`
+    },
+    { h:"Forward pass, loss and backpropagation", hz:"前向傳播、損失與反向傳播",
+      html:`<ol>
+        <li><b>Forward propagation</b> — inputs flow through layers to produce a prediction.</li>
+        <li><b>Loss</b> — compare prediction to the target. Regression uses MSE; classification uses <b>cross-entropy</b>.</li>
+        <li><b>Backpropagation</b> — apply the chain rule to compute how much each weight contributed to the error (its gradient).</li>
+        <li><b>Gradient descent</b> — nudge every weight a little in the direction that reduces loss, by the <b>learning rate</b>.</li>
+      </ol>
+      <div class="callout key"><span class="ci">📉</span><div><b>Learning rate</b> is the single most important hyperparameter: too high and training diverges; too low and it crawls or stalls in local minima.</div></div>`
+    },
+    { h:"Training in practice", hz:"實際訓練",
+      html:`<div class="tablewrap"><table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>Epoch</td><td>One full pass over the training set.</td></tr>
+      <tr><td>Batch</td><td>A small group of examples processed together.</td></tr>
+      <tr><td>SGD / Adam</td><td>Optimisers that update weights; Adam adapts the step size per parameter.</td></tr>
+      <tr><td>Dropout</td><td>Randomly deactivate neurons during training to reduce overfitting.</td></tr>
+      <tr><td>Regularisation</td><td>Penalties or constraints that keep weights small and models general.</td></tr>
+      </table></div>
+      <div class="termchip">Perceptron <span class="z">感知機</span></div>
+      <div class="termchip">Backpropagation <span class="z">反向傳播</span></div>
+      <div class="termchip">Gradient descent <span class="z">梯度下降</span></div>
+      <div class="termchip">Activation function <span class="z">激活函數</span></div>
+      <div class="termchip">Epoch <span class="z">訓練週期</span></div>`
+    }
+  ],
+  keyTerms:["Perceptron","Activation function","Backpropagation","Gradient descent","Learning rate","Overfitting"]
+},
+{
+  id:"m4", n:4, icon:"🏗️",
+  title:"Deep Learning Architectures",
+  titleZh:"深度學習架構",
+  summary:"Specialised network families: CNNs for images, RNNs and Transformers for sequences, plus generative architectures.",
+  reading:"~24 min",
+  objectives:[
+    "Explain convolution, pooling and how CNNs exploit spatial structure.",
+    "Describe why sequence models (RNN/LSTM) were needed and how attention replaced recurrence.",
+    "Outline self-attention and the Transformer's role as the backbone of modern AI.",
+    "Compare generative architectures: GANs, VAEs and diffusion models."
+  ],
+  sections:[
+    { h:"Convolutional Neural Networks (CNNs)", hz:"卷積神經網絡",
+      html:`<p>CNNs are designed for grid-like data such as images. Instead of connecting every pixel to every neuron, they slide small <b>filters (kernels)</b> across the input:</p>
+      <ul>
+        <li><b>Convolution</b> — a filter detects a local pattern (edge, texture, shape) and outputs a <b>feature map</b>.</li>
+        <li><b>Pooling</b> — downsamples feature maps (e.g. max-pooling) for translation tolerance and efficiency.</li>
+        <li><b>Stacking</b> — early layers find edges; deeper layers find objects and scenes.</li>
+      </ul>
+      <div class="callout tip"><span class="ci">🖼️</span><div>Applications: image classification, object detection, medical imaging, face recognition, and even 1-D signal and text classification.</div></div>`
+    },
+    { h:"Sequence models: RNN, LSTM, GRU", hz:"序列模型",
+      html:`<p>Sequential data (text, audio, time series) has order that matters. <b>Recurrent Neural Networks</b> keep a hidden state that carries information across time steps.</p>
+      <ul>
+        <li><b>Vanilla RNN</b> — simple but forgets long dependencies (vanishing gradient).</li>
+        <li><b>LSTM / GRU</b> — gating mechanisms that decide what to remember and forget, handling longer context.</li>
+      </ul>
+      <div class="callout warn"><span class="ci">⏳</span><div>RNNs process data <i>one step at a time</i>, which limits parallelism — a key reason Transformers took over.</div></div>`
+    },
+    { h:"Transformers and self-attention", hz:"Transformer 與自注意力",
+      html:`<p>The Transformer (2017) replaced recurrence with <b>self-attention</b>: every token attends to every other token at once, weighing which parts of the input matter most.</p>
+      <ul>
+        <li><b>Queries, Keys, Values (Q/K/V)</b> — each token proposes a query and matches it against all keys to produce attention weights, then blends the values.</li>
+        <li><b>Multi-head attention</b> — several attention "heads" capture different relationships in parallel.</li>
+        <li><b>Positional encoding</b> — since attention is order-blind, positions are injected explicitly.</li>
+      </ul>
+      <div class="callout key"><span class="ci">🚀</span><div>Transformers are the foundation of <b>large language models</b> (GPT, Claude, Llama) because attention is highly parallelisable and scales with data and compute.</div></div>`
+    },
+    { h:"Generative architectures", hz:"生成式架構",
+      html:`<div class="tablewrap"><table>
+      <tr><th>Type</th><th>How it works</th><th>Strength</th></tr>
+      <tr><td><b>GAN</b></td><td>Generator vs discriminator in an adversarial game</td><td>Sharp, realistic images</td></tr>
+      <tr><td><b>VAE</b></td><td>Encoder to a latent space, decoder back to data</td><td>Smooth, structured latent space</td></tr>
+      <tr><td><b>Diffusion</b></td><td>Learn to reverse progressive noise</td><td>State-of-the-art image/video generation</td></tr>
+      <tr><td><b>Autoregressive LM</b></td><td>Predict the next token</td><td>Text and code generation</td></tr>
+      </table></div>
+      <div class="callout tip"><span class="ci">🎨</span><div>Diffusion models (Stable Diffusion, DALL·E-class systems) power most 2024-era image generators.</div></div>`
+    },
+    { h:"Transfer learning and foundation models", hz:"遷移學習與基礎模型",
+      html:`<p>Training from scratch needs huge data and compute. Instead, engineers <b>pre-train</b> a large model on broad data, then <b>fine-tune</b> or <b>prompt</b> it for a specific task — this is <b>transfer learning</b>.</p>
+      <p>Massive pre-trained models usable across many downstream tasks are called <b>foundation models</b>. They are the reason a single system can summarise, translate, code and tutor.</p>
+      <div class="termchip">CNN <span class="z">卷積神經網絡</span></div>
+      <div class="termchip">Transformer <span class="z">變換器</span></div>
+      <div class="termchip">Self-attention <span class="z">自注意力</span></div>
+      <div class="termchip">GAN <span class="z">生成對抗網絡</span></div>
+      <div class="termchip">Foundation model <span class="z">基礎模型</span></div>`
+    }
+  ],
+  keyTerms:["CNN","RNN","Transformer","Self-attention","GAN","Transfer learning","Foundation model"]
+},
+{
+  id:"m5", n:5, icon:"✨",
+  title:"Generative AI & Large Language Models",
+  titleZh:"生成式人工智能與大型語言模型",
+  summary:"How LLMs work, what they can and cannot do, and how to prompt them well for study.",
+  reading:"~20 min",
+  objectives:[
+    "Explain next-token prediction, tokens, embeddings and the context window.",
+    "Describe the training pipeline: pre-training, fine-tuning and RLHF.",
+    "Recognise hallucinations, knowledge cut-offs and other limitations.",
+    "Apply prompt-engineering techniques to improve output quality."
+  ],
+  sections:[
+    { h:"How a large language model works", hz:"大型語言模型如何運作",
+      html:`<p>An LLM is a very large Transformer trained to <b>predict the next token</b> given everything before it. Repeated prediction generates fluent text.</p>
+      <ul>
+        <li><b>Token</b> — a chunk of text (roughly a word-piece). Text is split into tokens before processing.</li>
+        <li><b>Embedding</b> — a token's meaning represented as a vector; similar meanings sit near each other.</li>
+        <li><b>Context window</b> — how many tokens the model can attend to at once.</li>
+        <li><b>Parameters</b> — the learned weights; billions of them in modern models.</li>
+      </ul>
+      <div class="callout key"><span class="ci">🧩</span><div>An LLM has no database of facts — it has a <b>compressed statistical model of language</b>. Fluency is not the same as truth.</div></div>`
+    },
+    { h:"Training pipeline", hz:"訓練流程",
+      html:`<ol>
+        <li><b>Pre-training</b> — learn general language patterns from enormous text corpora.</li>
+        <li><b>Fine-tuning</b> — adapt to tasks or domains with curated examples.</li>
+        <li><b>RLHF / alignment</b> — reinforcement learning from human feedback to make outputs helpful, harmless and honest.</li>
+      </ol>
+      <div class="callout warn"><span class="ci">📅</span><div><b>Knowledge cut-off:</b> models only know what was in their training data up to a date. They cannot know this morning's news unless given it.</div></div>`
+    },
+    { h:"Capabilities and limits", hz:"能力與限制",
+      html:`<div class="split">
+        <div class="card"><h3>Good at</h3><ul><li>Summarising and rewriting</li><li>Explaining, brainstorming, drafting</li><li>Translating and reformatting</li><li>Generating and debugging code</li></ul></div>
+        <div class="card"><h3>Weak at</h3><ul><li>Guaranteeing factual accuracy</li><li>Arithmetic and precise counting</li><li>Knowing recent events</li><li>Citing real sources reliably</li></ul></div>
+      </div>
+      <div class="callout risk"><span class="ci">⚠️</span><div><b>Hallucination</b> — confidently stated but false output, including invented citations. Always verify high-stakes claims against primary sources.</div></div>`
+    },
+    { h:"Prompt engineering that works", hz:"有效的提示工程",
+      html:`<div class="tablewrap"><table>
+      <tr><th>Technique</th><th>What you do</th></tr>
+      <tr><td>Role</td><td>Assign a persona: "Act as a biology tutor for first-year students."</td></tr>
+      <tr><td>Context</td><td>Give the background, audience and purpose.</td></tr>
+      <tr><td>Few-shot</td><td>Include 1–3 examples of the output you want.</td></tr>
+      <tr><td>Chain-of-thought</td><td>Ask it to reason step by step before answering.</td></tr>
+      <tr><td>Constraints</td><td>Specify format, length, tone, and what to avoid.</td></tr>
+      <tr><td>Iterate</td><td>Refine the prompt based on the response.</td></tr>
+      </table></div>
+      <div class="callout tip"><span class="ci">🧪</span><div><b>RAG (Retrieval-Augmented Generation)</b> grounds a model in your own documents by retrieving relevant passages before generating — the standard fix for hallucination in study tools.</div></div>`
+    }
+  ],
+  keyTerms:["Large language model","Token","Hallucination","Prompt engineering","RLHF","RAG"]
+},
+{
+  id:"m6", n:6, icon:"⚖️",
+  title:"AI Ethics, Safety & Society",
+  titleZh:"人工智能倫理、安全與社會",
+  summary:"Bias, privacy, transparency, academic integrity and governance — the responsibilities that come with AI.",
+  reading:"~21 min",
+  objectives:[
+    "Identify sources of algorithmic bias and their real-world consequences.",
+    "Explain privacy, consent and data-protection obligations relevant to Hong Kong.",
+    "Discuss academic integrity when using generative AI in assessed work.",
+    "Outline key governance frameworks, including the EDB guidelines and the EU AI Act."
+  ],
+  sections:[
+    { h:"Bias and fairness", hz:"偏見與公平",
+      html:`<p>Bias enters a system through <b>data</b>, <b>design</b> and <b>deployment</b>:</p>
+      <ul>
+        <li><b>Historical bias</b> — data reflects past discrimination (e.g. hiring records).</li>
+        <li><b>Sampling bias</b> — some groups under-represented, so the model fails for them.</li>
+        <li><b>Measurement bias</b> — the label is a poor proxy for the real goal.</li>
+        <li><b>Deployment bias</b> — a model used in a context it was never built for.</li>
+      </ul>
+      <div class="callout risk"><span class="ci">⚖️</span><div>Well-documented harms include biased facial recognition and resume-screening tools. Fairness has <i>multiple, sometimes conflicting</i> definitions — there is no single "unbiased" setting.</div></div>`
+    },
+    { h:"Privacy and data protection", hz:"私隱與數據保護",
+      html:`<p>AI runs on data, and much of it is personal. Key considerations:</p>
+      <ul>
+        <li><b>Consent &amp; purpose limitation</b> — collect data for a stated purpose, with informed consent.</li>
+        <li><b>Data minimisation</b> — gather only what is necessary.</li>
+        <li><b>Security</b> — protect against breaches and re-identification.</li>
+      </ul>
+      <div class="callout key"><span class="ci">🇭🇰</span><div>In Hong Kong, the <b>Personal Data (Privacy) Ordinance (PDPO)</b> governs personal data. Never paste confidential or personal data into a public AI tool — it may be stored and used for training.</div></div>`
+    },
+    { h:"Transparency and explainability", hz:"透明度與可解釋性",
+      html:`<p><b>Transparency</b> means people can know that AI is involved and how it is used. <b>Explainability</b> asks whether the system's reasoning can be understood by those affected.</p>
+      <ul>
+        <li>Deep models are often <b>black boxes</b> — accurate but opaque.</li>
+        <li>XAI techniques (feature importance, saliency maps, counterfactuals) attempt to open them.</li>
+        <li><b>Accountability</b>: a human must remain responsible for consequential decisions — the "human in the loop".</li>
+      </ul>`
+    },
+    { h:"Academic integrity and generative AI", hz:"學術誠信與生成式AI",
+      html:`<p>Using generative AI in study is expected; <b>misrepresenting AI output as your own work</b> is not. Practical rules for ITC1009:</p>
+      <ul>
+        <li><b>Disclose</b> AI use where your institution requires it.</li>
+        <li><b>Verify</b> every factual claim and citation — models invent sources.</li>
+        <li><b>Do the thinking</b>: use AI to explain, quiz and draft, not to replace your own analysis.</li>
+        <li><b>Follow course rules</b> on which assessments permit AI assistance.</li>
+      </ul>
+      <div class="callout tip"><span class="ci">✅</span><div>Tests of good AI use: Can you explain the output in your own words? Could you defend it if asked? Did you verify the facts? If yes to all three, you are using AI to learn, not to cheat.</div></div>`
+    },
+    { h:"Governance and the broader impact", hz:"治理與更廣泛影響",
+      html:`<div class="tablewrap"><table>
+      <tr><th>Framework</th><th>Focus</th></tr>
+      <tr><td>EDB Guidelines on the Use of Generative AI in Schools (HK)</td><td>School-level responsible use and academic integrity.</td></tr>
+      <tr><td>Information Literacy for Hong Kong Students (EDB)</td><td>Ethical and effective use of information and technology.</td></tr>
+      <tr><td>UNESCO AI Competency Framework for Students/Teachers</td><td>Global competence standards for education.</td></tr>
+      <tr><td>EU AI Act</td><td>Risk-based regulation of AI systems by use case.</td></tr>
+      </table></div>
+      <p>Beyond regulation, consider <b>environmental cost</b> (energy and water for training and inference), <b>labour</b> (data annotators), and <b>misinformation</b> (deepfakes and synthetic media).</p>
+      <div class="termchip">Algorithmic bias <span class="z">演算法偏見</span></div>
+      <div class="termchip">Explainability (XAI) <span class="z">可解釋性</span></div>
+      <div class="termchip">Academic integrity <span class="z">學術誠信</span></div>
+      <div class="termchip">PDPO <span class="z">個人資料（私隱）條例</span></div>`
+    }
+  ],
+  keyTerms:["Algorithmic bias","Privacy","Transparency","Explainability","Academic integrity","EU AI Act"]
+},
+{
+  id:"m7", n:7, icon:"🎓",
+  title:"AI in Education & Digital Pedagogy",
+  titleZh:"教育中的人工智能與數位教學法",
+  summary:"Applying AI in teaching and learning: intelligent tutoring, adaptive learning, teacher roles and equity.",
+  reading:"~22 min",
+  objectives:[
+    "Describe intelligent tutoring systems and adaptive/personalised learning.",
+    "Apply the TPACK and SAMR models to plan AI-integrated lessons.",
+    "Evaluate AI tools for assessment, feedback and content creation.",
+    "Recognise equity, digital-divide and teacher-competence challenges."
+  ],
+  sections:[
+    { h:"The field of AI in Education (AIED)", hz:"人工智能教育（AIED）領域",
+      html:`<p>AIED studies how AI can support teaching and learning. Major applications:</p>
+      <ul>
+        <li><b>Intelligent Tutoring Systems (ITS)</b> — model the learner and adapt hints and pacing.</li>
+        <li><b>Adaptive learning</b> — adjust difficulty and content to performance.</li>
+        <li><b>Automated feedback</b> — instant comments on writing, code and problem sets.</li>
+        <li><b>Content generation</b> — quizzes, examples, lesson drafts and rubrics.</li>
+        <li><b>Learning analytics</b> — dashboards predicting risk and progress.</li>
+      </ul>
+      <div class="callout key"><span class="ci">🧑‍🏫</span><div>AIED's promise is <b>personalisation at scale</b>; its risk is reducing teaching to surveillance and automation. Good design keeps the learner and teacher in control.</div></div>`
+    },
+    { h:"Planning with TPACK and SAMR", hz:"以 TPACK 與 SAMR 規劃教學",
+      html:`<p><b>TPACK</b> says effective technology integration sits at the intersection of <i>Technological, Pedagogical and Content</i> knowledge — a teacher must know the subject, the method and the tool together.</p>
+      <p><b>SAMR</b> describes levels of technology integration:</p>
+      <div class="tablewrap"><table>
+      <tr><th>Level</th><th>Technology use</th><th>AI example</th></tr>
+      <tr><td>Substitution</td><td>Replaces a tool, no functional change</td><td>Type an essay instead of handwriting it</td></tr>
+      <tr><td>Augmentation</td><td>Adds minor functional improvement</td><td>Spell/grammar checking</td></tr>
+      <tr><td>Modification</td><td>Significant task redesign</td><td>AI gives instant feedback on drafts</td></tr>
+      <tr><td>Redefinition</td><td>New tasks previously inconceivable</td><td>Students interrogate an AI persona in a simulated debate</td></tr>
+      </table></div>
+      <div class="callout tip"><span class="ci">🎯</span><div>Aim for <b>Modification</b> and <b>Redefinition</b>. Using AI merely to speed up old worksheets rarely improves learning.</div></div>`
+    },
+    { h:"AI for assessment and feedback", hz:"以AI進行評估與回饋",
+      html:`<ul>
+        <li><b>Formative feedback</b> — instant, low-stakes comments that guide revision.</li>
+        <li><b>Rubric-aligned drafting</b> — AI as a first reader before teacher review.</li>
+        <li><b>Assessment redesign</b> — when AI can answer recall questions, shift toward process, reasoning and authentic tasks.</li>
+      </ul>
+      <div class="callout warn"><span class="ci">🧭</span><div>Automated grading carries bias and opacity risks. Keep <b>human judgement</b> for high-stakes decisions and be transparent with students about AI use in grading.</div></div>`
+    },
+    { h:"Teacher and learner competences", hz:"教師與學習者能力",
+      html:`<p>Hong Kong and international frameworks converge on the same competences:</p>
+      <ul>
+        <li><b>Ethical use</b> — privacy, integrity, responsible deployment.</li>
+        <li><b>Technical fluency</b> — choosing and operating the right tool for the task.</li>
+        <li><b>Pedagogical judgement</b> — deciding <i>when</i> AI helps and when it harms.</li>
+        <li><b>Critical evaluation</b> — vetting AI output before it reaches students.</li>
+      </ul>
+      <div class="callout key"><span class="ci">🇭🇰</span><div>Aligned with the EDB's push for <b>AI literacy for teachers and students</b> and the broader Digital Literacy / Information Literacy agenda.</div></div>`
+    },
+    { h:"Equity, ethics and the digital divide", hz:"公平、倫理與數位鴻溝",
+      html:`<p>AI can widen or narrow opportunity gaps depending on design and access:</p>
+      <ul>
+        <li><b>Access divide</b> — not every learner has devices, bandwidth or paid tools.</li>
+        <li><b>Language and culture</b> — models trained mostly on English may underperform for Cantonese or minority learners.</li>
+        <li><b>Data privacy of minors</b> — children's data deserves heightened protection.</li>
+        <li><b>Dependence</b> — over-reliance can erode critical thinking if not scaffolded.</li>
+      </ul>
+      <div class="callout tip"><span class="ci">🌏</span><div>Equitable AIED means <b>universal access</b>, <b>culturally responsive content</b>, and <b>teacher support</b> — not just the newest tool.</div></div>
+      <div class="termchip">Intelligent Tutoring System <span class="z">智能導師系統</span></div>
+      <div class="termchip">Adaptive learning <span class="z">適性學習</span></div>
+      <div class="termchip">TPACK <span class="z">整合科技學科教學知識</span></div>
+      <div class="termchip">SAMR <span class="z">SAMR 模型</span></div>`
+    }
+  ],
+  keyTerms:["Intelligent Tutoring System","Adaptive learning","TPACK","SAMR","Learning analytics","Digital divide"]
+}
+];
+
+/* ---------- Glossary ---------- */
+const GLOSSARY = [
+{t:"Artificial Intelligence (AI)",z:"人工智能",m:"m1",d:"Systems that perform tasks requiring human-like intelligence: perceiving, reasoning, learning, deciding and generating."},
+{t:"Narrow AI (ANI)",z:"窄／專用人工智能",m:"m1",d:"AI specialised on a single domain or task. All deployed systems today are narrow AI."},
+{t:"General AI (AGI)",z:"通用人工智能",m:"m1",d:"A hypothetical system matching human ability across many domains. Not yet achieved."},
+{t:"Superintelligence (ASI)",z:"超人工智能",m:"m1",d:"A hypothetical intelligence surpassing the best human minds in every field."},
+{t:"Turing Test",z:"圖靈測試",m:"m1",d:"A 1950 test of machine intelligence via conversational behaviour indistinguishable from a human."},
+{t:"AI winter",z:"人工智能寒冬",m:"m1",d:"Periods of reduced funding and interest following over-promising, e.g. the 1970s and late 1980s."},
+{t:"Machine learning",z:"機器學習",m:"m2",d:"Systems that improve at a task through experience (data) rather than explicit programming."},
+{t:"Deep learning",z:"深度學習",m:"m3",d:"Machine learning using neural networks with many hidden layers and hierarchical feature learning."},
+{t:"AI literacy",z:"人工智能素養",m:"m1",d:"Competence to understand, use, evaluate and act ethically with AI systems."},
+{t:"Algorithm",z:"演算法",m:"m1",d:"A finite, step-by-step procedure for solving a problem or learning from data."},
+{t:"Data",z:"數據",m:"m1",d:"Raw facts or examples used to train and evaluate models."},
+{t:"Feature",z:"特徵",m:"m2",d:"An input variable a model uses to make predictions."},
+{t:"Label",z:"標籤",m:"m2",d:"The target output in supervised learning."},
+{t:"Supervised learning",z:"監督學習",m:"m2",d:"Learning from labeled input-output pairs."},
+{t:"Unsupervised learning",z:"非監督學習",m:"m2",d:"Learning structure from unlabeled data, e.g. clustering."},
+{t:"Semi-supervised learning",z:"半監督學習",m:"m2",d:"Learning from a mix of a few labeled and many unlabeled examples."},
+{t:"Reinforcement learning",z:"強化學習",m:"m2",d:"Learning a policy by interacting with an environment to maximise reward."},
+{t:"Classification",z:"分類",m:"m2",d:"Supervised prediction of discrete categories."},
+{t:"Regression",z:"迴歸",m:"m2",d:"Supervised prediction of continuous numeric values."},
+{t:"Clustering",z:"聚類",m:"m2",d:"Grouping similar data points without labels, e.g. k-means."},
+{t:"Train / validation / test split",z:"訓練／驗證／測試集劃分",m:"m2",d:"Partitioning data so models are evaluated on unseen examples."},
+{t:"Overfitting",z:"過擬合",m:"m2",d:"A model memorises training data and fails to generalise; high variance."},
+{t:"Underfitting",z:"欠擬合",m:"m2",d:"A model too simple to capture the real pattern; high bias."},
+{t:"Bias–variance trade-off",z:"偏差—方差權衡",m:"m2",d:"The tension between models too rigid (bias) and too sensitive to noise (variance)."},
+{t:"Regularisation",z:"正則化",m:"m2",d:"Techniques (L1/L2, dropout) that constrain models to reduce overfitting."},
+{t:"Cross-validation",z:"交叉驗證",m:"m2",d:"Rotating data folds to obtain reliable generalisation estimates."},
+{t:"Confusion matrix",z:"混淆矩陣",m:"m2",d:"A table of true/false positives and negatives for a classifier."},
+{t:"Precision",z:"精確率",m:"m2",d:"Of predicted positives, the fraction actually correct."},
+{t:"Recall",z:"召回率",m:"m2",d:"Of all real positives, the fraction correctly found."},
+{t:"F1 score",z:"F1 分數",m:"m2",d:"Harmonic mean of precision and recall."},
+{t:"Perceptron",z:"感知機",m:"m3",d:"The basic artificial neuron: weighted sum of inputs plus bias, passed through an activation."},
+{t:"Activation function",z:"激活函數",m:"m3",d:"A non-linear function (ReLU, sigmoid, softmax) applied to a neuron's output."},
+{t:"Weight",z:"權重",m:"m3",d:"A learned parameter scaling an input's contribution."},
+{t:"Bias term",z:"偏置",m:"m3",d:"An additive parameter shifting a neuron's activation threshold."},
+{t:"Hidden layer",z:"隱藏層",m:"m3",d:"A layer between input and output where representation is learned."},
+{t:"Feedforward network",z:"前饋網絡",m:"m3",d:"A multilayer perceptron where signals flow one direction only."},
+{t:"Forward propagation",z:"前向傳播",m:"m3",d:"Passing inputs through the network to produce an output."},
+{t:"Loss function",z:"損失函數",m:"m3",d:"A measure of prediction error the model minimises (MSE, cross-entropy)."},
+{t:"Backpropagation",z:"反向傳播",m:"m3",d:"Using the chain rule to compute gradients of the loss with respect to each weight."},
+{t:"Gradient descent",z:"梯度下降",m:"m3",d:"Iteratively moving weights in the direction that reduces loss."},
+{t:"Learning rate",z:"學習率",m:"m3",d:"The step size for each weight update during training."},
+{t:"Epoch",z:"訓練週期",m:"m3",d:"One complete pass over the training dataset."},
+{t:"Batch",z:"批次",m:"m3",d:"A subset of training examples processed together."},
+{t:"Dropout",z:"丟棄法",m:"m3",d:"Randomly deactivating neurons during training to reduce overfitting."},
+{t:"Vanishing gradient",z:"梯度消失",m:"m3",d:"Gradients shrinking in deep networks, blocking learning in early layers."},
+{t:"CNN",z:"卷積神經網絡",m:"m4",d:"A network using convolutional filters to exploit spatial structure, ideal for images."},
+{t:"Convolution",z:"卷積",m:"m4",d:"Sliding a filter over input to produce feature maps detecting local patterns."},
+{t:"Pooling",z:"池化",m:"m4",d:"Downsampling feature maps for efficiency and translation tolerance."},
+{t:"RNN",z:"循環神經網絡",m:"m4",d:"A network with a recurrent hidden state for sequential data."},
+{t:"LSTM",z:"長短期記憶網絡",m:"m4",d:"A gated RNN variant that retains long-range dependencies."},
+{t:"Transformer",z:"變換器",m:"m4",d:"An attention-based architecture that superseded recurrence; the basis of LLMs."},
+{t:"Self-attention",z:"自注意力",m:"m4",d:"Weighing every token against every other token to build context-aware representations."},
+{t:"GAN",z:"生成對抗網絡",m:"m4",d:"A generator and discriminator trained adversarially to produce realistic data."},
+{t:"VAE",z:"變分自編碼器",m:"m4",d:"An autoencoder learning a smooth latent space for generation."},
+{t:"Diffusion model",z:"擴散模型",m:"m4",d:"A generative model that learns to reverse progressive noise; powers modern image generators."},
+{t:"Transfer learning",z:"遷移學習",m:"m4",d:"Reusing a pre-trained model's knowledge for a new task via fine-tuning."},
+{t:"Foundation model",z:"基礎模型",m:"m4",d:"A large pre-trained model adaptable to many downstream tasks."},
+{t:"Large language model (LLM)",z:"大型語言模型",m:"m5",d:"A large Transformer trained to predict the next token in text."},
+{t:"Token",z:"詞元",m:"m5",d:"A chunk of text (word-piece) treated as a unit by a language model."},
+{t:"Embedding",z:"詞嵌入",m:"m5",d:"A vector representation of meaning, placing similar items nearby."},
+{t:"Context window",z:"上下文視窗",m:"m5",d:"The maximum number of tokens a model can attend to at once."},
+{t:"Pre-training",z:"預訓練",m:"m5",d:"Initial large-scale training on broad data to learn general patterns."},
+{t:"Fine-tuning",z:"微調",m:"m5",d:"Further training of a pre-trained model on task-specific data."},
+{t:"RLHF",z:"人類回饋強化學習",m:"m5",d:"Reinforcement Learning from Human Feedback; aligns models to human preferences."},
+{t:"Hallucination",z:"幻覺",m:"m5",d:"Confidently generated but false or fabricated output, including fake citations."},
+{t:"Prompt engineering",z:"提示工程",m:"m5",d:"Designing inputs (role, context, examples, constraints) to steer model output."},
+{t:"RAG",z:"檢索增強生成",m:"m5",d:"Retrieval-Augmented Generation: grounding generation in retrieved documents."},
+{t:"Multimodal model",z:"多模態模型",m:"m5",d:"A model handling multiple modalities such as text, images and audio."},
+{t:"Algorithmic bias",z:"演算法偏見",m:"m6",d:"Systematic unfairness arising from data, design or deployment."},
+{t:"Privacy",z:"私隱",m:"m6",d:"Protection of personal data from misuse, breach and unnecessary collection."},
+{t:"PDPO",z:"個人資料（私隱）條例",m:"m6",d:"Hong Kong's Personal Data (Privacy) Ordinance governing personal data."},
+{t:"Transparency",z:"透明度",m:"m6",d:"Openness about when and how AI is used."},
+{t:"Explainability (XAI)",z:"可解釋性",m:"m6",d:"Making a model's reasoning understandable to those affected."},
+{t:"Accountability",z:"問責",m:"m6",d:"Human responsibility for consequential AI-assisted decisions."},
+{t:"Human in the loop",z:"人類在環",m:"m6",d:"A design where a human reviews or approves AI decisions."},
+{t:"Deepfake",z:"深度偽造",m:"m6",d:"Synthetic media that convincingly imitates real people."},
+{t:"Academic integrity",z:"學術誠信",m:"m6",d:"Honest scholarship, including proper disclosure of AI assistance."},
+{t:"EU AI Act",z:"歐盟人工智能法案",m:"m6",d:"Risk-based EU regulation of AI systems by use case."},
+{t:"UNESCO AI Competency Framework",z:"聯合國教科文組織 AI 能力框架",m:"m6",d:"Global standards defining AI competences for students and teachers."},
+{t:"AIED",z:"人工智能教育",m:"m7",d:"The field studying AI applications in teaching and learning."},
+{t:"Intelligent Tutoring System",z:"智能導師系統",m:"m7",d:"An AI tutor that models the learner and adapts hints and pacing."},
+{t:"Adaptive learning",z:"適性學習",m:"m7",d:"Adjusting content and difficulty to a learner's performance."},
+{t:"Learning analytics",z:"學習分析",m:"m7",d:"Using learner data to understand and improve learning."},
+{t:"TPACK",z:"整合科技學科教學知識",m:"m7",d:"A framework uniting technological, pedagogical and content knowledge."},
+{t:"SAMR",z:"SAMR 模型",m:"m7",d:"A model of technology integration: Substitution, Augmentation, Modification, Redefinition."},
+{t:"Formative feedback",z:"形成性回饋",m:"m7",d:"Low-stakes, timely feedback that guides revision."},
+{t:"Digital divide",z:"數位鴻溝",m:"m7",d:"Unequal access to devices, connectivity and skills."},
+{t:"Personalised learning",z:"個人化學習",m:"m7",d:"Tailoring instruction to each learner's needs and pace."}
+];
+
+/* ---------- Quiz bank ---------- */
+const QUIZ = [
+{m:"m1",d:"core",q:"Which relationship between AI, machine learning and deep learning is correct?",
+ o:["They are three unrelated fields","Deep learning ⊂ machine learning ⊂ AI","Machine learning ⊂ deep learning ⊂ AI","AI ⊂ deep learning ⊂ machine learning"],
+ a:1,e:"Deep learning is a subset of machine learning, which is a subset of the broad field of AI."},
+{m:"m1",d:"core",q:"Which best describes 'narrow AI'?",
+ o:["A system that can reason about any topic","AI specialised on one task or domain","An AI that is less accurate than humans","A prototype that has not been released"],
+ a:1,e:"All AI deployed today is narrow — specialised on a specific task such as translation or recommendation."},
+{m:"m1",d:"core",q:"Which event is widely credited with coining the term 'artificial intelligence'?",
+ o:["Turing's 1950 paper","The 1956 Dartmouth workshop","Deep Blue beating Kasparov in 1997","AlexNet winning ImageNet in 2012"],
+ a:1,e:"The term 'AI' was coined at the 1956 Dartmouth Summer Research Project."},
+{m:"m1",d:"advanced",q:"Which statement about AI history is accurate?",
+ o:["Progress has been linear since 1956","'AI winters' followed over-promising, not the failure of core ideas","AI research stopped entirely in the 1980s","Deep learning was invented in 2022"],
+ a:1,e:"AI winters were funding and interest downturns caused by unrealistic expectations, while the underlying ideas matured."},
+{m:"m1",d:"core",q:"The four pillars of AI literacy are best summarised as:",
+ o:["Coding, maths, statistics, hardware","Know/understand, use/apply, evaluate/create, ethics","Reading, writing, speaking, listening","Data, algorithms, compute, storage"],
+ a:1,e:"AI literacy spans conceptual understanding, practical application, critical evaluation/creation, and ethics."},
+{m:"m2",d:"core",q:"Which paradigm uses labeled input-output pairs to train a model?",
+ o:["Unsupervised learning","Supervised learning","Reinforcement learning","Self-supervised learning"],
+ a:1,e:"Supervised learning learns from labeled examples mapping inputs to correct outputs."},
+{m:"m2",d:"core",q:"Clustering customers by behaviour without any labels is an example of:",
+ o:["Supervised learning","Reinforcement learning","Unsupervised learning","Transfer learning"],
+ a:2,e:"Clustering discovers structure in unlabeled data — a classic unsupervised task."},
+{m:"m2",d:"core",q:"A model scores 99% on training data but 62% on test data. This is:",
+ o:["Underfitting","Overfitting","Perfect generalisation","Data leakage"],
+ a:1,e:"A large train–test gap signals overfitting: the model memorised training noise."},
+{m:"m2",d:"core",q:"In a reinforcement-learning setup, the agent learns a policy in order to:",
+ o:["Minimise the number of actions","Maximise cumulative reward","Label the training set","Compress the data"],
+ a:1,e:"RL learns a policy that maximises cumulative reward obtained from the environment."},
+{m:"m2",d:"advanced",q:"On a dataset where only 1% of cases are positive, why can accuracy be misleading?",
+ o:["Accuracy cannot be computed","A model predicting 'negative' always scores 99%","Accuracy ignores false negatives entirely","Accuracy requires balanced classes by definition"],
+ a:1,e:"With severe imbalance, a trivial all-negative classifier looks highly accurate yet is useless. Prefer precision, recall and F1."},
+{m:"m2",d:"core",q:"Which metric answers 'of all the real positives, how many did we find?'",
+ o:["Precision","Recall","Accuracy","F1"],
+ a:1,e:"Recall = TP/(TP+FN), i.e. the share of actual positives that were detected."},
+{m:"m2",d:"advanced",q:"Which techniques help reduce overfitting?",
+ o:["Adding more layers without more data","Regularisation, dropout and early stopping","Removing the validation set","Increasing the learning rate indefinitely"],
+ a:1,e:"Regularisation, dropout, early stopping, more data and simpler models all combat overfitting."},
+{m:"m3",d:"core",q:"An artificial neuron computes a weighted sum of inputs plus a bias, then applies:",
+ o:["A loss function","An activation function","A confusion matrix","A tokeniser"],
+ a:1,e:"The activation function (ReLU, sigmoid, etc.) introduces non-linearity to the neuron's output."},
+{m:"m3",d:"core",q:"Why do deep networks need non-linear activation functions?",
+ o:["To reduce file size","Without them the whole network collapses to a single linear function","To increase the learning rate","To store more data"],
+ a:1,e:"Composing linear functions gives another linear function; non-linearity is what lets depth model complex patterns."},
+{m:"m3",d:"core",q:"Backpropagation is used to:",
+ o:["Generate training data","Compute gradients of the loss with respect to weights","Shuffle the batches","Convert tokens to embeddings"],
+ a:1,e:"Backprop applies the chain rule to find how each weight contributed to the error, enabling gradient descent."},
+{m:"m3",d:"advanced",q:"Which activation is now the default for hidden layers in most networks?",
+ o:["Sigmoid","Tanh","ReLU","Softmax"],
+ a:2,e:"ReLU is fast, sparse and largely avoids the vanishing-gradient problem of sigmoid/tanh."},
+{m:"m3",d:"advanced",q:"In deep sigmoid networks, gradients can shrink toward zero as they propagate backwards. This is called:",
+ o:["Exploding gradient","Vanishing gradient","Overfitting","Regularisation"],
+ a:1,e:"The vanishing-gradient problem prevents early layers from learning; ReLU and gating mitigate it."},
+{m:"m3",d:"core",q:"Cross-entropy loss is most commonly used for:",
+ o:["Regression tasks","Classification tasks","Clustering","Data cleaning"],
+ a:1,e:"Cross-entropy measures the difference between predicted class probabilities and true labels."},
+{m:"m3",d:"advanced",q:"Setting the learning rate too high typically causes:",
+ o:["Slower but stable convergence","Training to diverge or oscillate","Perfect generalisation","Fewer parameters"],
+ a:1,e:"An oversized step can overshoot minima and cause divergence; too small a rate stalls training."},
+{m:"m4",d:"core",q:"Convolutional neural networks are especially suited to:",
+ o:["Tabular data","Grid-like data such as images","Single scalar values","Sorting lists"],
+ a:1,e:"Convolution exploits spatial locality, making CNNs ideal for images and similar grids."},
+{m:"m4",d:"core",q:"The core mechanism that lets Transformers model relationships between all tokens at once is:",
+ o:["Recurrence","Self-attention","Pooling","Dropout"],
+ a:1,e:"Self-attention computes attention weights between every pair of tokens, enabling parallel context modelling."},
+{m:"m4",d:"advanced",q:"Why did Transformers largely replace RNNs for language modelling?",
+ o:["They use less memory at all scales","Attention is parallelisable and better at long-range dependencies","They require no training data","They cannot generate text"],
+ a:1,e:"Transformers process all positions in parallel and capture long-range dependencies, unlike sequential RNNs."},
+{m:"m4",d:"advanced",q:"A GAN trains two networks that:",
+ o:["Both classify images","Compete: a generator creates data, a discriminator critiques it","Encrypt and decrypt data","Label unlabeled data"],
+ a:1,e:"GANs use an adversarial game between generator and discriminator to produce realistic outputs."},
+{m:"m4",d:"core",q:"Transfer learning means:",
+ o:["Moving data between servers","Reusing a pre-trained model's knowledge for a new task","Transferring weights to a CPU","Copying labels"],
+ a:1,e:"Transfer learning fine-tunes or prompts a pre-trained model, saving data and compute."},
+{m:"m5",d:"core",q:"A large language model is fundamentally trained to:",
+ o:["Search a fact database","Predict the next token given prior tokens","Encrypt text","Translate only between two fixed languages"],
+ a:1,e:"LLMs are next-token predictors; fluency emerges from that objective."},
+{m:"m5",d:"core",q:"A 'hallucination' in generative AI is:",
+ o:["A rendering glitch","Confidently generated false or fabricated output","A slow response","A privacy breach"],
+ a:1,e:"Hallucinations include invented facts and citations; they must be verified against sources."},
+{m:"m5",d:"advanced",q:"Which technique grounds an LLM in your own documents to reduce hallucination?",
+ o:["Fine-tuning on unrelated data","RAG (Retrieval-Augmented Generation)","Increasing temperature","Reducing the context window"],
+ a:1,e:"RAG retrieves relevant passages from a knowledge base and supplies them to the model before generation."},
+{m:"m5",d:"core",q:"Adding worked examples of the desired output to a prompt is called:",
+ o:["Zero-shot prompting","Few-shot prompting","Chain-of-thought","RLHF"],
+ a:1,e:"Few-shot prompting provides example input-output pairs to steer the model."},
+{m:"m5",d:"advanced",q:"A model's 'knowledge cut-off' implies that it:",
+ o:["Cannot generate text after a date","Has no knowledge of events after its training data date","Forgets earlier turns in a conversation","Cannot translate"],
+ a:1,e:"Without retrieval or tools, an LLM cannot know events after its training cutoff."},
+{m:"m6",d:"core",q:"Which is a genuine source of algorithmic bias?",
+ o:["Using too much RAM","Training data reflecting historical discrimination","Using a GPU instead of a CPU","Writing code in Python"],
+ a:1,e:"Historical, sampling, measurement and deployment biases all enter through data and design choices."},
+{m:"m6",d:"core",q:"Why should you avoid pasting confidential personal data into a public AI tool?",
+ o:["It slows the model","The data may be stored and used for training, breaching privacy","It is illegal to type numbers","It increases the token count"],
+ a:1,e:"Public tools may retain and reuse inputs. Hong Kong's PDPO governs personal data protection."},
+{m:"m6",d:"core",q:"Which practice best preserves academic integrity when using generative AI?",
+ o:["Submitting AI output as your own writing","Disclosing AI use and verifying all facts and citations","Asking AI to write your exam answers","Never reading the output"],
+ a:1,e:"Transparency and verification are core: disclose use, verify claims, and do your own analysis."},
+{m:"m6",d:"advanced",q:"'Explainability' in AI refers to:",
+ o:["Making the source code public","Making a model's reasoning understandable to those affected","Running the model faster","Reducing model size"],
+ a:1,e:"XAI techniques aim to open the black box so decisions can be understood and challenged."},
+{m:"m6",d:"advanced",q:"Which framework provides risk-based regulation of AI systems in the EU?",
+ o:["PDPO","EU AI Act","SAMR","TPACK"],
+ a:1,e:"The EU AI Act regulates AI by risk category; PDPO is Hong Kong's privacy ordinance."},
+{m:"m7",d:"core",q:"An Intelligent Tutoring System primarily aims to:",
+ o:["Replace teachers entirely","Model the learner and adapt hints and pacing","Grade exams without human input","Generate school budgets"],
+ a:1,e:"ITS model the learner's knowledge state to deliver adaptive support."},
+{m:"m7",d:"core",q:"TPACK argues that effective technology integration requires knowledge of:",
+ o:["Only the technology","Technology, pedagogy and content together","Only the subject content","Only assessment design"],
+ a:1,e:"TPACK is the intersection of technological, pedagogical and content knowledge."},
+{m:"m7",d:"advanced",q:"In the SAMR model, using AI for a task that was previously inconceivable is called:",
+ o:["Substitution","Augmentation","Modification","Redefinition"],
+ a:3,e:"Redefinition is the highest level: technology enables new kinds of tasks."},
+{m:"m7",d:"advanced",q:"Which is a genuine equity concern in AI education?",
+ o:["Too many students own laptops","Unequal access to devices, connectivity and paid tools","AI is too slow to grade","Models are too small"],
+ a:1,e:"The digital divide — access to devices, bandwidth and paid features — can widen opportunity gaps."}
+];
+
+/* ---------- Flashcards ---------- */
+const CARDS = [
+{front:"Artificial Intelligence",zh:"人工智能",m:"m1",back:"Systems that perform tasks normally requiring human intelligence: perceiving, reasoning, learning, deciding and generating."},
+{front:"Narrow AI",zh:"窄／專用人工智能",m:"m1",back:"AI specialised on one task or domain. Every deployed system today is narrow AI."},
+{front:"General AI (AGI)",zh:"通用人工智能",m:"m1",back:"A hypothetical system matching human ability across many domains. Not yet achieved."},
+{front:"Turing Test",zh:"圖靈測試",m:"m1",back:"A 1950 test of machine intelligence by conversational behaviour indistinguishable from a human."},
+{front:"AI winter",zh:"人工智能寒冬",m:"m1",back:"Periods of reduced funding and interest after over-promising — e.g. the 1970s and late 1980s."},
+{front:"AI literacy — four pillars",zh:"人工智能素養四大支柱",m:"m1",back:"Know & understand · Use & apply · Evaluate & create · Ethics & safety."},
+{front:"Machine learning",zh:"機器學習",m:"m2",back:"Systems that improve at a task through experience (data) instead of explicit programming."},
+{front:"Supervised learning",zh:"監督學習",m:"m2",back:"Learning from labeled input-output pairs. Splits into classification and regression."},
+{front:"Unsupervised learning",zh:"非監督學習",m:"m2",back:"Learning structure from unlabeled data, e.g. clustering and dimensionality reduction."},
+{front:"Reinforcement learning",zh:"強化學習",m:"m2",back:"An agent learns a policy by acting in an environment to maximise cumulative reward."},
+{front:"Overfitting",zh:"過擬合",m:"m2",back:"The model memorises training data and fails to generalise — high variance. Fix with more data, regularisation, dropout."},
+{front:"Underfitting",zh:"欠擬合",m:"m2",back:"The model is too simple to capture real patterns — high bias. Poor on training and test data."},
+{front:"Precision vs Recall",zh:"精確率與召回率",m:"m2",back:"Precision = TP/(TP+FP): of predicted positives, how many are correct. Recall = TP/(TP+FN): of real positives, how many were found."},
+{front:"Cross-validation",zh:"交叉驗證",m:"m2",back:"Rotating data folds (train/test) to obtain a reliable generalisation estimate."},
+{front:"Perceptron",zh:"感知機",m:"m3",back:"The basic artificial neuron: weighted sum of inputs plus bias, passed through an activation function."},
+{front:"Activation function",zh:"激活函數",m:"m3",back:"A non-linear function (ReLU, sigmoid, tanh, softmax) applied to a neuron's output — without it, depth is meaningless."},
+{front:"Backpropagation",zh:"反向傳播",m:"m3",back:"Using the chain rule to compute the gradient of the loss with respect to every weight in the network."},
+{front:"Gradient descent",zh:"梯度下降",m:"m3",back:"Iteratively moving weights a small step (the learning rate) in the direction that reduces loss."},
+{front:"Vanishing gradient",zh:"梯度消失",m:"m3",back:"Gradients shrink toward zero in deep sigmoid/tanh networks, so early layers barely learn. ReLU mitigates it."},
+{front:"Learning rate",zh:"學習率",m:"m3",back:"The step size for each weight update. Too high → divergence; too low → very slow training."},
+{front:"CNN",zh:"卷積神經網絡",m:"m4",back:"Convolutional Neural Network: slides learned filters over grid data to build feature maps. Ideal for images."},
+{front:"Self-attention",zh:"自注意力",m:"m4",back:"Every token attends to every other token, computing weighted context. The heart of the Transformer."},
+{front:"Transformer",zh:"變換器",m:"m4",back:"A 2017 attention-based architecture that replaced recurrence; the backbone of modern large language models."},
+{front:"GAN",zh:"生成對抗網絡",m:"m4",back:"Generative Adversarial Network: a generator creates data while a discriminator critiques it, in an adversarial game."},
+{front:"Transfer learning",zh:"遷移學習",m:"m4",back:"Reusing a pre-trained model's knowledge for a new task by fine-tuning or prompting, saving data and compute."},
+{front:"Foundation model",zh:"基礎模型",m:"m4",back:"A very large pre-trained model adaptable to many downstream tasks (e.g. GPT, Claude, Llama)."},
+{front:"Large language model",zh:"大型語言模型",m:"m5",back:"A large Transformer trained to predict the next token; fluency emerges from that single objective."},
+{front:"Token",zh:"詞元",m:"m5",back:"A chunk of text (roughly a word-piece) treated as one unit by a language model."},
+{front:"Hallucination",zh:"幻覺",m:"m5",back:"Confidently generated but false output — including invented facts and fake citations. Always verify."},
+{front:"Prompt engineering",zh:"提示工程",m:"m5",back:"Designing inputs — role, context, examples, constraints — to steer model output."},
+{front:"RAG",zh:"檢索增強生成",m:"m5",back:"Retrieval-Augmented Generation: retrieving relevant documents and grounding the model's answer in them."},
+{front:"RLHF",zh:"人類回饋強化學習",m:"m5",back:"Reinforcement Learning from Human Feedback: aligning a model to be helpful, harmless and honest."},
+{front:"Algorithmic bias",zh:"演算法偏見",m:"m6",back:"Systematic unfairness entering through data (historical/sampling), design (measurement) or deployment."},
+{front:"Explainability (XAI)",zh:"可解釋性",m:"m6",back:"Techniques making a model's reasoning understandable to the people affected by its decisions."},
+{front:"Academic integrity & AI",zh:"學術誠信與AI",m:"m6",back:"Disclose AI use, verify every fact and citation, and do your own analysis — never submit AI output as your own writing."},
+{front:"PDPO",zh:"個人資料（私隱）條例",m:"m6",back:"Hong Kong's Personal Data (Privacy) Ordinance, governing how personal data may be collected and used."},
+{front:"Intelligent Tutoring System",zh:"智能導師系統",m:"m7",back:"An AI tutor that models the learner's knowledge and adapts hints, pacing and difficulty."},
+{front:"TPACK",zh:"整合科技學科教學知識",m:"m7",back:"Effective technology integration needs Technological, Pedagogical and Content knowledge together."},
+{front:"SAMR",zh:"SAMR 模型",m:"m7",back:"Substitution → Augmentation → Modification → Redefinition: levels of technology integration in teaching."},
+{front:"Digital divide",zh:"數位鴻溝",m:"m7",back:"Unequal access to devices, connectivity and skills — a core equity concern for AI in education."}
+];
+
+/* ---------- Resources ---------- */
+const RESOURCES = {
+  readings:[
+    {t:"Further readings (Elite)",d:"Extended reading set for advanced study of AI concepts.",ic:"📘",u:"https://agile.eduhk.hk/ai-innohub-materials/users/c79a32f9-f9a9-4590-891f-7cf385fa9083/chat/library-1797490832234-Further_readings__Elite_.pdf"},
+    {t:"Lecture 2 supplementary (Advanced)",d:"Supplementary notes supporting the second lecture.",ic:"📗",u:"https://agile.eduhk.hk/ai-innohub-materials/users/c79a32f9-f9a9-4590-891f-7cf385fa9083/chat/library-1797490832211-Lecture_2_supplementary__Advanced_.pdf"},
+    {t:"Introduction to Deep Learning (Updated 2627B)",d:"Core lecture slides on neural networks and deep learning.",ic:"📙",u:"https://agile.eduhk.hk/ai-innohub-materials/users/c79a32f9-f9a9-4590-891f-7cf385fa9083/chat/library-1797490832501-_Updated_2627B__Introduction_to_Deep_Learning.pdf"},
+    {t:"深度學習導論 (Updated 2627B)",d:"Chinese-language introduction to deep learning.",ic:"📕",u:"https://agile.eduhk.hk/ai-innohub-materials/users/c79a32f9-f9a9-4590-891f-7cf385fa9083/chat/library-1797490832344-_Updated_2627B________.pdf"}
+  ],
+  frameworks:[
+    {t:"EDB — Information Literacy for Hong Kong Students",d:"The learning framework guiding ethical and effective use of information and technology.",ic:"🏛️",u:"https://www.edb.gov.hk/en/edu-system/primary-secondary/applicable-to-primary-secondary/it-in-edu/Information-Literacy/index.html"},
+    {t:"EDB — Guidelines on the Use of Generative AI in Schools",d:"Hong Kong guidance on responsible classroom use of generative AI.",ic:"🇭🇰",u:"https://www.edb.gov.hk/en/edu-system/primary-secondary/applicable-to-primary-secondary/it-in-edu/Generative-AI/index.html"},
+    {t:"UNESCO — AI Competency Framework for Students",d:"Global competence standards for learners in an AI world.",ic:"🌍",u:"https://www.unesco.org/en/digital-education/ai-future-learning"}
+  ]
+};
+
+/* ============================================================
+   Application
+   ============================================================ */
+const LS_KEY = "itc1009.state.v1";
+const state = { theme:"light", lang:"en", reviewed:{}, quizBest:0, quizAttempts:0, quizHist:[], known:{}, wrongByModule:{} };
+const fc = { filter:"all", order:[], i:0, flipped:false };
+let qz = null;
+
+/* ---------- storage ---------- */
+function loadState(){
+  try{ const raw = localStorage.getItem(LS_KEY); if(raw){ const o = JSON.parse(raw);
+    ["theme","lang","reviewed","quizBest","quizAttempts","quizHist","known","wrongByModule"].forEach(k=>{ if(k in o) state[k]=o[k]; });
+  } }catch(e){}
+}
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function stripTags(h){ return String(h).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(); }
+function byId(id){ return MODULES.find(m=>m.id===id); }
+function pick(en,zh){ return state.lang==="zh" ? zh : en; }
+function other(en,zh){ return state.lang==="zh" ? en : zh; }
+function modPct(m){ const t=m.sections.length; let c=0; m.sections.forEach((_,i)=>{ if(state.reviewed[m.id+":"+i]) c++; }); return t?Math.round(c/t*100):0; }
+function modDone(m){ return modPct(m)===100; }
+function overallPct(){ let t=0,c=0; MODULES.forEach(m=>{ t+=m.sections.length; m.sections.forEach((_,i)=>{ if(state.reviewed[m.id+":"+i]) c++; }); }); return t?Math.round(c/t*100):0; }
+function cardsKnown(){ return Object.keys(state.known).length; }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function toast(msg){
+  const box = document.getElementById("toast");
+  const el = document.createElement("div"); el.className="toast"; el.textContent=msg;
+  box.appendChild(el); requestAnimationFrame(()=>el.classList.add("show"));
+  setTimeout(()=>{ el.classList.remove("show"); setTimeout(()=>el.remove(),320); }, 2200);
+}
+
+/* ---------- theme / lang ---------- */
+function applyTheme(){ document.documentElement.dataset.theme = state.theme;
+  const b=document.getElementById("themeBtn"); if(b) b.textContent = state.theme==="dark" ? "☀️" : "🌙"; }
+function applyLang(){ const b=document.getElementById("langBtn"); if(b) b.textContent = state.lang==="zh" ? "EN" : "中文"; }
+
+function toggleTheme(){ state.theme = state.theme==="dark" ? "light":"dark"; applyTheme(); saveState(); }
+function toggleLang(){ state.lang = state.lang==="zh" ? "en":"zh"; applyLang(); saveState(); renderNav(); render(); }
+
+/* ---------- navigation ---------- */
+const NAV = [
+  {group:"overview", items:[{r:"#/", k:"home", ic:"🏠"}]},
+  {group:"modules", items:MODULES.map(m=>({r:"#/m/"+m.id, k:m.id, ic:m.icon, mod:m}))},
+  {group:"prac", items:[{r:"#/cards",k:"cards",ic:"🃏"},{r:"#/quiz",k:"quiz",ic:"✅"}]},
+  {group:"ref", items:[{r:"#/glossary",k:"glossary",ic:"📖"},{r:"#/resources",k:"resources",ic:"📚"},{r:"#/progress",k:"progress",ic:"📈"}]}
+];
+function renderNav(){
+  const route = currentRoute();
+  let html = "";
+  NAV.forEach(g=>{
+    html += `<div class="navgroup">${esc(I18N[state.lang][g.group])}</div><ul class="navlist">`;
+    g.items.forEach(it=>{
+      let label, badge="", done="";
+      if(it.mod){ label = pick(it.mod.title, it.mod.titleZh); }
+      else { label = I18N[state.lang][it.k]; }
+      if(it.mod){ if(modDone(it.mod)) done = `<span class="done">✓</span>`; }
+      if(it.k==="cards") badge = `<span class="badge">${cardsKnown()}/${CARDS.length}</span>`;
+      if(it.k==="quiz") badge = state.quizBest? `<span class="badge">${state.quizBest}/${QUIZ.length}</span>`:"";
+      if(it.k==="glossary") badge = `<span class="badge">${GLOSSARY.length}</span>`;
+      const active = route.path===it.r ? " class=\"active\"" : "";
+      html += `<li><a href="${it.r}"${active}><span class="ic">${it.ic}</span><span>${esc(label)}</span>${badge}${done}</a></li>`;
+    });
+    html += `</ul>`;
+  });
+  document.getElementById("navRoot").innerHTML = html;
+  const p = overallPct();
+  document.getElementById("sideBar").style.width = p+"%";
+  document.getElementById("sideText").textContent = MODULES.filter(modDone).length + " of " + MODULES.length + " modules · " + p + "%";
+}
+
+function currentRoute(){
+  let h = location.hash || "#/";
+  if(!h.startsWith("#/")) h = "#/"+h.slice(1);
+  const [path, query] = h.split("?");
+  const params = {};
+  if(query) query.split("&").forEach(kv=>{ const [k,v]=kv.split("="); params[decodeURIComponent(k)]=decodeURIComponent(v||""); });
+  return { path, params };
+}
+
+/* ---------- render dispatcher ---------- */
+function render(){
+  const r = currentRoute();
+  const view = document.getElementById("view");
+  let html = "";
+  try {
+    if(r.path === "#/" ) html = pageHome();
+    else if(r.path.startsWith("#/m/")) html = pageModule(r.path.slice(4), r.params);
+    else if(r.path === "#/glossary") html = pageGlossary(r.params);
+    else if(r.path === "#/cards") html = pageCards();
+    else if(r.path === "#/quiz") html = pageQuiz();
+    else if(r.path === "#/resources") html = pageResources();
+    else if(r.path === "#/progress") html = pageProgress();
+    else html = pageHome();
+  } catch(err){
+    html = `<div class="card"><h3>Something went wrong rendering this page.</h3><p class="sub">${esc(err.message)}</p><a class="btn" href="#/">Back to home</a></div>`;
+  }
+  view.innerHTML = html;
+  afterRender(r);
+}
+
+/* ---------- HOME ---------- */
+function pageHome(){
+  const p = overallPct();
+  const cards = MODULES.map(m=>`
+    <a class="card hoverable modcard${modDone(m)?" done":""}" href="#/m/${m.id}">
+      <div class="meta"><span>Module ${m.n} · ${esc(m.reading)}</span><span>${modPct(m)}%</span></div>
+      <div class="num">${m.icon}</div>
+      <h3>${esc(pick(m.title,m.titleZh))}</h3>
+      <p class="sub">${esc(m.summary)}</p>
+      <div class="miniprog"><i style="width:${modPct(m)}%"></i></div>
+    </a>`).join("");
+  const cont = MODULES.find(m=>!modDone(m)) || MODULES[0];
+  return `
+  <div class="wrap">
+    <section class="hero">
+      <span class="tag">🎓 ITC1009 · Artificial Intelligence Literacy</span>
+      <h1>${pick("Artificial Intelligence Literacy — Review Hub","人工智能素養 — 複習中心")}</h1>
+      <p>${pick("A guided revision workspace for ITC1009: seven modules, an interactive glossary, flashcards, a question bank and progress tracking — all aligned with Hong Kong's information- and AI-literacy expectations.",
+        "ITC1009 的導向複習平台：七個單元、互動術語表、閃卡、題庫與進度追蹤，切合香港資訊素養與人工智能素養的課程要求。")}</p>
+      <div class="cta">
+        <a class="btn" href="#/m/${cont.id}">${modDone(cont)?"Start again":"Continue studying"} →</a>
+        <a class="btn ghost" href="#/quiz">Take the quiz</a>
+        <a class="btn ghost" href="#/cards">Flashcards</a>
+      </div>
+    </section>
+
+    <div class="grid cols-4" style="margin-top:1.2rem">
+      <div class="stat"><b>${MODULES.length}</b><span>modules</span></div>
+      <div class="stat"><b>${p}%</b><span>reviewed</span></div>
+      <div class="stat"><b>${state.quizBest || 0}</b><span>best quiz score</span></div>
+      <div class="stat"><b>${cardsKnown()}</b><span>cards mastered</span></div>
+    </div>
+
+    <div class="section-title"><h2>Course modules</h2><div class="line"></div></div>
+    <div class="grid cols-2">${cards}</div>
+
+    <div class="section-title"><h2>How to use this hub</h2><div class="line"></div></div>
+    <div class="grid cols-3">
+      <div class="card"><h3>1 · Read a module</h3><p class="sub">Work through the sections and tick each one you have reviewed. Progress saves automatically in your browser.</p></div>
+      <div class="card"><h3>2 · Test yourself</h3><p class="sub">Use flashcards for recall, then the quiz for exam-style questions with worked explanations.</p></div>
+      <div class="card"><h3>3 · Close the gaps</h3><p class="sub">The progress page highlights weak areas based on your quiz results and recommends what to revise next.</p></div>
+    </div>
+
+    <div class="section-title"><h2>Learning outcomes</h2><div class="line"></div></div>
+    <div class="card">
+      <ul class="learning-outcomes">
+        <li>Explain the concepts, capabilities and limitations of AI, machine learning and deep learning.</li>
+        <li>Interpret how models are trained, evaluated and deployed, including overfitting and key metrics.</li>
+        <li>Describe major deep-learning architectures and the role of attention and foundation models.</li>
+        <li>Use generative AI tools critically and responsibly, with sound prompt engineering.</li>
+        <li>Evaluate ethical, privacy and academic-integrity implications of AI in Hong Kong contexts.</li>
+        <li>Plan AI-integrated teaching with TPACK and SAMR, and recognise equity challenges.</li>
+      </ul>
+    </div>
+
+    <div class="callout key" style="margin-top:1.4rem"><span class="ci">⌨️</span><div><b>Tip:</b> press <code>Ctrl/⌘ + K</code> anywhere to search across modules, glossary terms and quiz questions.</div></div>
+  </div>`;
+}
+
+/* ---------- MODULE ---------- */
+function pageModule(id, params){
+  const m = byId(id);
+  if(!m) return `<div class="wrap"><div class="card"><h3>Module not found.</h3><a class="btn" href="#/">Back home</a></div></div>`;
+  const idx = MODULES.indexOf(m);
+  const prev = MODULES[idx-1], next = MODULES[idx+1];
+  const secs = m.sections.map((s,i)=>{
+    const key = m.id+":"+i; const done = !!state.reviewed[key];
+    const primary = state.lang==="zh" ? s.hz : s.h;
+    const secondary = state.lang==="zh" ? s.h : s.hz;
+    return `
+    <section class="sec${done?" done":""}" id="sec-${m.id}-${i}">
+      <div class="sechead">
+        <h3>${esc(primary)} <span class="zh">${esc(secondary)}</span></h3>
+        <label class="checkline"><input type="checkbox" data-sec="${key}" ${done?"checked":""}/> Reviewed</label>
+      </div>
+      ${s.html}
+    </section>`;
+  }).join("");
+  return `
+  <div class="wrap">
+    <div class="crumb"><a href="#/">${esc(I18N[state.lang].home)}</a> › <span>${esc(I18N[state.lang].modules)}</span> › <span>Module ${m.n}</span></div>
+    <div class="modhead">
+      <div class="kicker">Module ${m.n} · ${esc(m.reading)}</div>
+      <h1>${m.icon} ${esc(pick(m.title,m.titleZh))}</h1>
+      <div class="zh-title">${esc(other(m.title,m.titleZh))}</div>
+      <ul>${m.objectives.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>
+    </div>
+    <div class="btnrow" style="margin-bottom:.6rem">
+      <button class="btn ghost sm" id="markAll">Mark all reviewed</button>
+      <button class="btn ghost sm" id="clearAll">Clear</button>
+      <button class="btn ghost sm" id="printBtn">🖨 Print</button>
+      <span class="checkline" style="margin-left:auto">${modPct(m)}% complete</span>
+    </div>
+    ${secs}
+    <div class="btnrow" style="margin-top:1.4rem;justify-content:space-between">
+      ${prev? `<a class="btn ghost" href="#/m/${prev.id}">← Module ${prev.n}</a>`:`<span></span>`}
+      ${next? `<a class="btn" href="#/m/${next.id}">Module ${next.n} →</a>`: `<a class="btn" href="#/quiz">Go to quiz →</a>`}
+    </div>
+  </div>`;
+}
+
+/* ---------- GLOSSARY ---------- */
+function pageGlossary(params){
+  const q = (params.q||"").toLowerCase();
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const list = GLOSSARY.filter(g =>
+    (!q || g.t.toLowerCase().includes(q) || g.d.toLowerCase().includes(q) || (g.z||"").includes(q)) &&
+    (!params.letter || g.t.toUpperCase().startsWith(params.letter))
+  ).sort((a,b)=>a.t.localeCompare(b.t));
+  const items = list.length ? list.map(g=>`
+    <dl class="gitem">
+      <dt>${esc(g.t)} <span class="zh">${esc(g.z)}</span></dt>
+      <dd>${esc(g.d)}</dd>
+      <span class="modtag" data-goto="#/m/${g.m}">Module ${byId(g.m)?byId(g.m).n:"?"}</span>
+    </dl>`).join("") : `<div class="empty">No matching terms.</div>`;
+  return `
+  <div class="wrap">
+    <div class="crumb"><a href="#/">${esc(I18N[state.lang].home)}</a> › <span>${esc(I18N[state.lang].glossary)}</span></div>
+    <div class="section-title"><h2>📖 Glossary</h2><div class="line"></div></div>
+    <p class="sub" style="color:var(--muted)">${GLOSSARY.length} key terms across all seven modules — English and 中文.</p>
+    <div class="glossbar">
+      <input id="gsearch" type="search" placeholder="Filter terms…" value="${esc(params.q||"")}" />
+      <button class="btn ghost sm" id="gclear">Clear</button>
+    </div>
+    <div class="alpha">
+      <button data-letter="" class="${!params.letter?"on":""}">All</button>
+      ${letters.map(L=>`<button data-letter="${L}" class="${params.letter===L?"on":""}">${L}</button>`).join("")}
+    </div>
+    <div class="grid" style="gap:.7rem">${items}</div>
+  </div>`;
+}
+
+/* ---------- FLASHCARDS ---------- */
+function pageCards(){
+  return `
+  <div class="wrap">
+    <div class="crumb"><a href="#/">${esc(I18N[state.lang].home)}</a> › <span>${esc(I18N[state.lang].cards)}</span></div>
+    <div class="section-title"><h2>🃏 Flashcards</h2><div class="line"></div></div>
+    <p class="sub" style="color:var(--muted)">Click the card to flip. Mark cards you know to track mastery. Use ← → to navigate, Space to flip.</p>
+    <div class="chips" id="fcChips">
+      <button class="chip ${fc.filter==="all"?"on":""}" data-f="all">All modules</button>
+      ${MODULES.map(m=>`<button class="chip ${fc.filter===m.id?"on":""}" data-f="${m.id}">${m.icon} M${m.n}</button>`).join("")}
+      <button class="chip" id="fcShuffle">🔀 Shuffle</button>
+    </div>
+    <div id="fcStage"></div>
+    <div class="fcnav">
+      <button class="btn ghost sm" id="fcPrev">← Prev</button>
+      <button class="btn sm" id="fcFlip">Flip</button>
+      <button class="btn ghost sm" id="fcNext">Next →</button>
+    </div>
+    <div class="btnrow" style="justify-content:center;margin-top:.6rem">
+      <button class="btn success sm" id="fcKnown">✓ I know this</button>
+      <button class="btn warn sm" id="fcUnknown">↻ Review again</button>
+    </div>
+    <div class="fcstats">
+      <span><b id="fcP">1</b> / <span id="fcT">1</span></span>
+      <span>Mastered: <b id="fcM">${cardsKnown()}</b></span>
+    </div>
+  </div>`;
+}
+
+/* ---------- QUIZ ---------- */
+function pageQuiz(){
+  if(!qz){ return quizStartHTML(); }
+  if(qz.done){ return quizResultHTML(); }
+  return quizQuestionHTML();
+}
+function quizStartHTML(){
+  return `
+  <div class="wrap">
+    <div class="crumb"><a href="#/">${esc(I18N[state.lang].home)}</a> › <span>${esc(I18N[state.lang].quiz)}</span></div>
+    <div class="section-title"><h2>✅ Practice Quiz</h2><div class="line"></div></div>
+    <div class="card" style="max-width:620px">
+      <h3>Build your quiz</h3>
+      <p class="sub">${QUIZ.length} questions across all modules, with worked explanations for every answer.</p>
+      <label class="checkline" style="display:block;margin:.8rem 0 .3rem;font-weight:700">Scope</label>
+      <select id="qzScope" class="btn ghost" style="width:100%;padding:.6rem">
+        <option value="all">All modules (${QUIZ.length} questions)</option>
+        ${MODULES.map(m=>`<option value="${m.id}">Module ${m.n}: ${esc(m.title)}</option>`).join("")}
+      </select>
+      <label class="checkline" style="display:block;margin:.9rem 0 .3rem;font-weight:700">Difficulty</label>
+      <select id="qzDiff" class="btn ghost" style="width:100%;padding:.6rem">
+        <option value="all">Core + advanced</option>
+        <option value="core">Core only</option>
+        <option value="advanced">Advanced only</option>
+      </select>
+      <label class="checkline" style="display:block;margin:.9rem 0 .3rem;font-weight:700">Length</label>
+      <select id="qzLen" class="btn ghost" style="width:100%;padding:.6rem">
+        <option value="10">10 questions</option>
+        <option value="20">20 questions</option>
+        <option value="0">All matching</option>
+      </select>
+      <div class="btnrow" style="margin-top:1.1rem">
+        <button class="btn" id="qzStart">Start quiz</button>
+        ${state.quizBest? `<span class="checkline">Best score: ${state.quizBest}/${QUIZ.length}</span>`:""}
+      </div>
+    </div>
+  </div>`;
+}
+function quizQuestionHTML(){
+  const item = qz.list[qz.i];
+  const optLetters = ["A","B","C","D","E"];
+  const opts = item.o.map((o,k)=>`
+    <button class="opt" data-opt="${k}"><span class="k">${optLetters[k]}</span><span>${esc(o)}</span></button>`).join("");
+  const chosen = qz.answers[qz.i];
+  const answered = chosen !== undefined;
+  const dots = qz.list.map((_,k)=>{
+    let cls = "";
+    if(qz.answers[k] !== undefined) cls = qz.answers[k]===qz.list[k].a ? "ok" : "bad";
+    if(k===qz.i) cls += " now";
+    return `<button class="dot ${cls}" data-jump="${k}">${k+1}</button>`;
+  }).join("");
+  const mod = byId(item.m);
+  return `
+  <div class="wrap">
+    <div class="crumb"><a href="#/">${esc(I18N[state.lang].home)}</a> › <span>${esc(I18N[state.lang].quiz)}</span></div>
+    <div class="qprog"><i style="width:${(qz.i)/qz.list.length*100}%"></i></div>
+    <div class="qcard">
+      <div class="qmeta">
+        <span class="pill">Question ${qz.i+1} / ${qz.list.length}</span>
+        <span class="pill">${mod?mod.icon:""} ${esc(mod?pick(mod.title,mod.titleZh):"")}</span>
+        <span class="pill">${esc(item.d)}</span>
+      </div>
+      <div class="qtext">${esc(item.q)}</div>
+      <ul class="opts" id="qzOpts">${opts}</ul>
+      <div class="explain" id="qzExp"></div>
+      <div class="btnrow" style="margin-top:1.1rem">
+        <button class="btn ghost sm" id="qzPrev" ${qz.i===0?"disabled":""}>← Prev</button>
+        <button class="btn" id="qzNext" style="margin-left:auto">${qz.i===qz.list.length-1?"Finish →":"Next →"}</button>
+        <button class="btn ghost sm" id="qzQuit">Quit</button>
+      </div>
+      <div class="dots">${dots}</div>
+    </div>
+  </div>`;
+}
+function quizResultHTML(){
+  const total = qz.list.length;
+  const score = qz.list.reduce((s,it,k)=> s + (qz.answers[k]===it.a?1:0), 0);
+  const pct = Math.round(score/total*100);
+  const byMod = {};
+  qz.list.forEach((it,k)=>{ byMod[it.m] = byMod[it.m]||{c:0,t:0}; byMod[it.m].t++; if(qz.answers[k]===it.a) byMod[it.m].c++; });
+  const modRows = Object.keys(byMod).sort().map(mid=>{
+    const m = byId(mid); const b = byMod[mid]; const p = Math.round(b.c/b.t*100);
+    return `<div class="listbar"><span style="min-width:150px;font-weight:600">${m?m.icon+" M"+m.n:mid}</span><div class="bar"><i style="width:${p}%"></i></div><span style="font-weight:700;min-width:52px;text-align:right">${b.c}/${b.t}</span></div>`;
+  }).join("");
+  const wrong = qz.list.map((it,k)=>({it,k})).filter(x=>qz.answers[x.k]!==x.it.a);
+  const review = wrong.map(x=>`
+    <div class="card" style="margin-top:.6rem">
+      <div class="qmeta"><span class="pill">Q${x.k+1}</span><span class="pill">${esc(byId(x.it.m)?byId(x.it.m).icon:"")} ${esc(x.it.m)}</span></div>
+      <div style="font-weight:700;margin:.3rem 0 .5rem">${esc(x.it.q)}</div>
+      <div style="color:var(--danger);font-size:.9rem">Your answer: ${esc(x.it.o[qz.answers[x.k]]||"—")}</div>
+      <div style="color:var(--success);font-size:.9rem">Correct: ${esc(x.it.o[x.it.a])}</div>
+      <div class="explain show">${esc(x.it.e)}</div>
+    </div>`).join("");
+  const verdict = pct>=80? "Excellent — you are exam-ready on this material." : pct>=60? "Good progress — review the gaps below and retake." : "Keep going — work through the modules, then retry.";
+  return `
+  <div class="wrap">
+    <div class="crumb"><a href="#/">Home</a> › <span>Quiz results</span></div>
+    <div class="card result-hero">
+      <div class="score">${pct}%</div>
+      <p style="font-weight:700;margin:.2rem 0 0">${score} / ${total} correct</p>
+      <p class="sub" style="color:var(--muted);max-width:46ch;margin:.6rem auto 0">${verdict}</p>
+      <div class="btnrow" style="justify-content:center;margin-top:1rem">
+        <button class="btn" id="qzRetry">Retake quiz</button>
+        <a class="btn ghost" href="#/progress">View progress</a>
+        <button class="btn ghost" id="qzNew">New setup</button>
+      </div>
+    </div>
+    <div class="section-title"><h2>Performance by module</h2><div class="line"></div></div>
+    <div class="card">${modRows}</div>
+    ${wrong.length? `<div class="section-title"><h2>Review your ${wrong.length} incorrect answer${wrong.length>1?"s":""}</h2><div class="line"></div></div>${review}` : `<div class="callout tip" style="margin-top:1rem"><span class="ci">🎉</span><div>Perfect score — every answer correct!</div></div>`}
+  </div>`;
+}
+
+/* ---------- RESOURCES ---------- */
+function pageResources(){
+  const r = RESOURCES.readings.map(x=>resLink(x)).join("");
+  const f = RESOURCES.frameworks.map(x=>resLink(x)).join("");
+  return `
+  <div class="wrap">
+    <div class="crumb"><a href="#/">${esc(I18N[state.lang].home)}</a> › <span>${esc(I18N[state.lang].resources)}</span></div>
+    <div class="section-title"><h2>📚 Course readings</h2><div class="line"></div></div>
+    <ul class="reslist">${r}</ul>
+    <div class="section-title"><h2>🏛️ Frameworks &amp; guidelines</h2><div class="line"></div></div>
+    <ul class="reslist">${f}</ul>
+    <div class="section-title"><h2>Study strategies</h2><div class="line"></div></div>
+    <div class="grid cols-3">
+      <div class="card"><h3>Active recall</h3><p class="sub">Use flashcards and close the book before checking answers — retrieval beats re-reading.</p></div>
+      <div class="card"><h3>Spaced practice</h3><p class="sub">Revisit modules across several days rather than cramming once.</p></div>
+      <div class="card"><h3>Explain it</h3><p class="sub">Teach a concept aloud or to a peer; gaps in your understanding surface fast.</p></div>
+    </div>
+    <div class="callout key" style="margin-top:1.2rem"><span class="ci">🤖</span><div><b>Using AI to study:</b> ask a chatbot to quiz you and explain mistakes — but always verify against the course readings above, and never paste confidential data into a public tool.</div></div>
+  </div>`;
+}
+function resLink(x){
+  const external = /^https?:/.test(x.u);
+  return `<li><a class="reslink" href="${esc(x.u)}" ${external?'target="_blank" rel="noopener"':''}>
+    <span class="ic">${x.ic}</span><span><span class="t">${esc(x.t)}</span><span class="d">${esc(x.d)}</span></span></a></li>`;
+}
+
+/* ---------- PROGRESS ---------- */
+function pageProgress(){
+  const p = overallPct();
+  const rows = MODULES.map(m=>{
+    const mp = modPct(m);
+    return `<div class="listbar"><span style="min-width:170px;font-weight:600">${m.icon} M${m.n} ${esc(pick(m.title,m.titleZh))}</span><div class="bar"><i style="width:${mp}%"></i></div><span style="font-weight:700;min-width:46px;text-align:right">${mp}%</span></div>`;
+  }).join("");
+  const weak = Object.keys(state.wrongByModule).filter(k=>state.wrongByModule[k]>0).sort((a,b)=>state.wrongByModule[b]-state.wrongByModule[a]);
+  let coach = "";
+  if(weak.length){
+    const m = byId(weak[0]);
+    coach = `<div class="callout warn"><span class="ci">🎯</span><div><b>Study coach:</b> your quiz answers suggest revising <b>Module ${m.n} — ${esc(m.title)}</b> first (${state.wrongByModule[weak[0]]} missed). <a href="#/m/${m.id}">Open module →</a></div></div>`;
+  } else if(p>=100){
+    coach = `<div class="callout tip"><span class="ci">🏆</span><div><b>Study coach:</b> every module reviewed. Take the full quiz to confirm mastery.</div></div>`;
+  } else {
+    const nm = MODULES.find(m=>!modDone(m));
+    coach = `<div class="callout key"><span class="ci">🎯</span><div><b>Study coach:</b> continue with <b>Module ${nm.n} — ${esc(nm.title)}</b>. <a href="#/m/${nm.id}">Open module →</a></div></div>`;
+  }
+  const hist = state.quizHist.slice(-6).reverse().map(h=>`<div class="listbar"><span style="min-width:120px">${esc(h.date)}</span><div class="bar"><i style="width:${h.pct}%"></i></div><span style="font-weight:700;min-width:60px;text-align:right">${h.score}/${h.total}</span></div>`).join("") || `<div class="empty">No quiz attempts yet. <a href="#/quiz">Take the quiz →</a></div>`;
+  return `
+  <div class="wrap">
+    <div class="crumb"><a href="#/">${esc(I18N[state.lang].home)}</a> › <span>${esc(I18N[state.lang].progress)}</span></div>
+    <div class="section-title"><h2>📈 My Progress</h2><div class="line"></div></div>
+    <div class="grid cols-2">
+      <div class="card" style="text-align:center">
+        <div class="ringwrap"><div class="ring" style="--p:${p}"></div><div class="val">${p}%</div></div>
+        <p style="font-weight:700;margin:0">Overall module completion</p>
+        <p class="sub" style="color:var(--muted)">${MODULES.filter(modDone).length} of ${MODULES.length} modules fully reviewed</p>
+      </div>
+      <div class="card">
+        <h3>Quick facts</h3>
+        <div class="listbar"><span>Best quiz score</span><b>${state.quizBest||0} / ${QUIZ.length}</b></div>
+        <div class="listbar"><span>Quiz attempts</span><b>${state.quizAttempts}</b></div>
+        <div class="listbar"><span>Flashcards mastered</span><b>${cardsKnown()} / ${CARDS.length}</b></div>
+        <div class="listbar"><span>Glossary terms</span><b>${GLOSSARY.length}</b></div>
+      </div>
+    </div>
+    ${coach}
+    <div class="section-title"><h2>Module completion</h2><div class="line"></div></div>
+    <div class="card">${rows}</div>
+    <div class="section-title"><h2>Recent quiz attempts</h2><div class="line"></div></div>
+    <div class="card">${hist}</div>
+    <div class="btnrow" style="margin-top:1.6rem">
+      <button class="btn ghost" id="resetProgress">Reset all progress</button>
+      <span class="sub" style="color:var(--muted)">Progress is stored only in this browser.</span>
+    </div>
+  </div>`;
+}
+
+/* ---------- after render wiring ---------- */
+function afterRender(r){
+  // module page
+  const markAll = document.getElementById("markAll");
+  if(markAll){
+    const m = byId(r.path.slice(4));
+    markAll.addEventListener("click", ()=>{ m.sections.forEach((_,i)=> state.reviewed[m.id+":"+i]=true); saveState(); renderNav(); render(); toast("Module marked reviewed ✓"); });
+    const clr = document.getElementById("clearAll");
+    clr.addEventListener("click", ()=>{ m.sections.forEach((_,i)=> delete state.reviewed[m.id+":"+i]); saveState(); renderNav(); render(); toast("Module cleared"); });
+    document.getElementById("printBtn").addEventListener("click", ()=>window.print());
+    document.querySelectorAll("[data-sec]").forEach(cb=>{
+      cb.addEventListener("change", ()=>{
+        const key = cb.dataset.sec;
+        if(cb.checked) state.reviewed[key]=true; else delete state.reviewed[key];
+        saveState();
+        cb.closest(".sec").classList.toggle("done", cb.checked);
+        renderNav();
+        toast(cb.checked? "Section reviewed ✓":"Section unmarked");
+      });
+    });
+  }
+  // glossary
+  const gs = document.getElementById("gsearch");
+  if(gs){
+    let t;
+    gs.addEventListener("input", ()=>{ clearTimeout(t); t=setTimeout(()=>{ location.hash = "#/glossary?q="+encodeURIComponent(gs.value); }, 220); });
+    document.getElementById("gclear").addEventListener("click", ()=>{ location.hash="#/glossary"; });
+    document.querySelectorAll("[data-letter]").forEach(b=> b.addEventListener("click", ()=> location.hash = "#/glossary"+(b.dataset.letter?("?letter="+b.dataset.letter):"")));
+    document.querySelectorAll("[data-goto]").forEach(el=> el.addEventListener("click", ()=> location.hash = el.dataset.goto));
+  }
+  // term tooltips
+  document.querySelectorAll(".term[data-term]").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      const g = GLOSSARY.find(x=>x.t===el.dataset.term);
+      if(g) openModal(esc(g.t)+" · "+esc(g.z), `<p>${esc(g.d)}</p><p><a href="#/m/${g.m}">Open ${esc(byId(g.m)?byId(g.m).title:"module")} →</a></p>`);
+    });
+  });
+  // flashcards
+  if(document.getElementById("fcStage")) wireFlashcards();
+  // quiz
+  if(document.getElementById("qzStart")) wireQuizStart();
+  if(document.getElementById("qzOpts")) wireQuizQuestion();
+  if(document.getElementById("qzRetry")) wireQuizResult();
+  // progress reset
+  const rp = document.getElementById("resetProgress");
+  if(rp) rp.addEventListener("click", ()=>{
+    if(confirm("Reset all progress, quiz scores and flashcard mastery?")){
+      state.reviewed={}; state.quizBest=0; state.quizAttempts=0; state.quizHist=[]; state.known={}; state.wrongByModule={};
+      saveState(); renderNav(); render(); toast("Progress reset");
+    }
+  });
+}
+
+/* ---------- flashcards logic ---------- */
+function fcList(){ return CARDS.map((c,i)=>({c,i})).filter(x=> fc.filter==="all" || x.c.m===fc.filter); }
+function fcRender(){
+  const list = fcList();
+  if(fc.i >= list.length) fc.i = Math.max(0, list.length-1);
+  const stage = document.getElementById("fcStage");
+  if(!list.length){ stage.innerHTML = `<div class="empty">No cards in this filter.</div>`; return; }
+  const {c, i} = list[fc.i];
+  const known = !!state.known[i];
+  stage.innerHTML = `
+    <div class="fcstage">
+      <div class="flipcard${fc.flipped?" flipped":""}" id="fcCard">
+        <div class="fcface front">
+          <span class="fcside">Term</span>
+          <h3>${esc(c.front)}</h3>
+          <div class="zh">${esc(c.zh)}</div>
+          ${known? `<div style="color:var(--success);font-weight:700;font-size:.8rem">✓ mastered</div>`:""}
+          <span class="hint">click to flip</span>
+        </div>
+        <div class="fcface fcback">
+          <span class="fcside">Definition</span>
+          <div class="body">${esc(c.back)}</div>
+          <div class="zh" style="margin-top:.6rem">${esc(byId(c.m)? "Module "+byId(c.m).n : "")}</div>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById("fcCard").addEventListener("click", ()=>{ fc.flipped=!fc.flipped; document.getElementById("fcCard").classList.toggle("flipped", fc.flipped); });
+  document.getElementById("fcP").textContent = fc.i+1;
+  document.getElementById("fcT").textContent = list.length;
+  document.getElementById("fcM").textContent = cardsKnown();
+}
+function wireFlashcards(){
+  fcRender();
+  document.getElementById("fcChips").addEventListener("click", e=>{
+    const b = e.target.closest("[data-f]"); if(!b) return;
+    fc.filter = b.dataset.f; fc.i=0; fc.flipped=false;
+    document.querySelectorAll("#fcChips .chip[data-f]").forEach(x=>x.classList.toggle("on", x.dataset.f===fc.filter));
+    fcRender();
+  });
+  document.getElementById("fcShuffle").addEventListener("click", ()=>{ const n=fcList().length; fc.i=n?Math.floor(Math.random()*n):0; fc.flipped=false; fcRender(); toast("Jumped to a random card"); });
+  document.getElementById("fcPrev").addEventListener("click", ()=>{ fc.i=Math.max(0,fc.i-1); fc.flipped=false; fcRender(); });
+  document.getElementById("fcNext").addEventListener("click", ()=>{ const n=fcList().length; fc.i=Math.min(n-1,fc.i+1); fc.flipped=false; fcRender(); });
+  document.getElementById("fcFlip").addEventListener("click", ()=>{ fc.flipped=!fc.flipped; document.getElementById("fcCard").classList.toggle("flipped", fc.flipped); });
+  document.getElementById("fcKnown").addEventListener("click", ()=>{ const l=fcList(); if(l[fc.i]){ state.known[l[fc.i].i]=true; saveState(); } fc.i=Math.min(fcList().length-1, fc.i+1); fc.flipped=false; fcRender(); renderNav(); toast("Marked as known ✓"); });
+  document.getElementById("fcUnknown").addEventListener("click", ()=>{ const l=fcList(); if(l[fc.i]){ delete state.known[l[fc.i].i]; saveState(); } fc.flipped=false; fcRender(); renderNav(); toast("Will review again"); });
+}
+
+/* ---------- quiz logic ---------- */
+function wireQuizStart(){
+  document.getElementById("qzStart").addEventListener("click", ()=>{
+    const scope = document.getElementById("qzScope").value;
+    const diff = document.getElementById("qzDiff").value;
+    const len = parseInt(document.getElementById("qzLen").value,10);
+    let pool = QUIZ.map((q,i)=>({q,i})).filter(x=>(scope==="all"||x.q.m===scope)&&(diff==="all"||x.q.d===diff));
+    if(!pool.length){ toast("No questions match that filter"); return; }
+    pool = shuffle(pool);
+    if(len>0) pool = pool.slice(0,len);
+    qz = { list: pool.map(x=>x.q), answers: {}, i:0, done:false };
+    render();
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+}
+function wireQuizQuestion(){
+  const item = qz.list[qz.i];
+  const optEls = Array.from(document.querySelectorAll("#qzOpts .opt"));
+  const exp = document.getElementById("qzExp");
+  function showState(){
+    const chosen = qz.answers[qz.i];
+    optEls.forEach((el,k)=>{
+      el.classList.remove("correct","wrong","dim"); el.disabled = chosen!==undefined;
+      if(chosen!==undefined){
+        if(k===item.a) el.classList.add("correct");
+        else if(k===chosen) el.classList.add("wrong");
+        else el.classList.add("dim");
+      }
+    });
+    if(chosen!==undefined){ exp.classList.add("show"); exp.innerHTML = `<b>${chosen===item.a?"✓ Correct":"✗ Not quite"}</b> — ${esc(item.e)}`; }
+    else exp.classList.remove("show");
+  }
+  showState();
+  optEls.forEach(el=> el.addEventListener("click", ()=>{
+    if(qz.answers[qz.i]!==undefined) return;
+    qz.answers[qz.i] = parseInt(el.dataset.opt,10);
+    showState();
+    // update dot immediately
+    const dots = document.querySelectorAll(".dot");
+    const d = dots[qz.i]; if(d){ d.className = "dot " + (qz.answers[qz.i]===item.a?"ok":"bad") + " now"; }
+  }));
+  document.getElementById("qzPrev").addEventListener("click", ()=>{ qz.i--; render(); window.scrollTo({top:0,behavior:"smooth"}); });
+  document.getElementById("qzNext").addEventListener("click", ()=>{
+    if(qz.answers[qz.i]===undefined){ toast("Choose an answer first"); return; }
+    if(qz.i===qz.list.length-1){ finishQuiz(); } else { qz.i++; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+  });
+  document.getElementById("qzQuit").addEventListener("click", ()=>{ if(confirm("Quit this quiz? Progress for this attempt will be lost.")){ qz=null; render(); } });
+  document.querySelectorAll(".dot[data-jump]").forEach(d=> d.addEventListener("click", ()=>{ qz.i=parseInt(d.dataset.jump,10); render(); window.scrollTo({top:0,behavior:"smooth"}); }));
+}
+function finishQuiz(){
+  const total = qz.list.length;
+  let score = 0; const wrongByModule = {};
+  qz.list.forEach((it,k)=>{ if(qz.answers[k]===it.a) score++; else wrongByModule[it.m]=(wrongByModule[it.m]||0)+1; });
+  const pct = Math.round(score/total*100);
+  Object.keys(wrongByModule).forEach(m=>{ state.wrongByModule[m]=(state.wrongByModule[m]||0)+wrongByModule[m]; });
+  state.quizAttempts++; if(score>state.quizBest) state.quizBest=score;
+  const d = new Date();
+  state.quizHist.push({date:d.toLocaleDateString(), score, total, pct});
+  if(state.quizHist.length>20) state.quizHist.shift();
+  saveState();
+  qz.done = true;
+  qz.summary = {score, total, pct};
+  render(); renderNav(); window.scrollTo({top:0,behavior:"smooth"});
+  toast(pct>=80? "Great work! 🎉" : "Quiz complete");
+}
+function wireQuizResult(){
+  document.getElementById("qzRetry").addEventListener("click", ()=>{
+    const list = qz.list;
+    qz = { list: shuffle(list.slice()), answers:{}, i:0, done:false };
+    render(); window.scrollTo({top:0,behavior:"smooth"});
+  });
+  document.getElementById("qzNew").addEventListener("click", ()=>{ qz=null; render(); });
+}
+
+/* ---------- search ---------- */
+let SEARCH_INDEX = [];
+function buildSearchIndex(){
+  SEARCH_INDEX = [];
+  MODULES.forEach(m=>{
+    SEARCH_INDEX.push({type:"Module", title:m.title, zh:m.titleZh, route:"#/m/"+m.id, text: m.title+" "+m.summary+" "+m.objectives.join(" ")});
+    m.sections.forEach((s,i)=>{
+      SEARCH_INDEX.push({type:"Topic", title:s.h, zh:s.hz, route:"#/m/"+m.id+"?sec="+i, sec:i, text: s.h+" "+stripTags(s.html)});
+    });
+  });
+  GLOSSARY.forEach(g=> SEARCH_INDEX.push({type:"Term", title:g.t, zh:g.z, route:"#/glossary?q="+encodeURIComponent(g.t), text: g.t+" "+g.z+" "+g.d}));
+  QUIZ.forEach((q,i)=> SEARCH_INDEX.push({type:"Question", title:q.q, zh:"", route:"#/quiz", text: q.q+" "+(q.o||[]).join(" ")}));
+}
+function runSearch(q){
+  const box = document.getElementById("searchResults");
+  const query = q.trim().toLowerCase();
+  if(!query){ box.innerHTML = `<div class="empty">Type to search ${SEARCH_INDEX.length} items across modules, glossary and the quiz.</div>`; return; }
+  const terms = query.split(/\s+/);
+  const hits = SEARCH_INDEX.map(e=>{
+    const hay = (e.title+" "+e.zh+" "+e.text).toLowerCase();
+    let sc = 0; terms.forEach(t=>{ if(hay.includes(t)) sc++; if(e.title.toLowerCase().includes(t)) sc+=2; });
+    return {e, sc};
+  }).filter(x=> x.sc>0 && terms.every(t=> (x.e.title+" "+x.e.zh+" "+x.e.text).toLowerCase().includes(t)))
+    .sort((a,b)=>b.sc-a.sc).slice(0,30);
+  if(!hits.length){ box.innerHTML = `<div class="empty">No results for “${esc(q)}”.</div>`; return; }
+  box.innerHTML = hits.map(({e})=>{
+    const snip = e.text.replace(/\s+/g," ").slice(0,110);
+    return `<a class="resitem" href="${e.route}" data-route="${e.route}" data-sec="${e.sec!==undefined?e.sec:""}">
+      <div class="t"><span class="pill">${e.type}</span><span>${esc(e.title)}</span>${e.zh?`<span class="zh">${esc(e.zh)}</span>`:""}</div>
+      <div class="d">${esc(snip)}…</div>
+    </a>`;
+  }).join("");
+  box.querySelectorAll(".resitem").forEach(el=> el.addEventListener("click", ()=> closeSearch()));
+}
+function openSearch(){ document.getElementById("searchModal").classList.add("open"); const inp=document.getElementById("searchInput"); inp.value=""; runSearch(""); setTimeout(()=>inp.focus(),50); }
+function closeSearch(){ document.getElementById("searchModal").classList.remove("open"); }
+
+/* ---------- modal ---------- */
+function openModal(title, body){
+  document.getElementById("modalTitle").textContent = "";
+  document.getElementById("modalTitle").innerHTML = title;
+  document.getElementById("modalBody").innerHTML = body;
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+
+/* ---------- nav toggle ---------- */
+function closeNav(){ document.body.classList.remove("nav-open"); }
+
+/* ---------- boot ---------- */
+function boot(){
+  loadState();
+  applyTheme(); applyLang();
+  buildSearchIndex();
+  renderNav();
+  render();
+
+  // initial flashcard order
+  fc.order = CARDS.map((_,i)=>i);
+
+  // top bar buttons
+  document.getElementById("themeBtn").addEventListener("click", toggleTheme);
+  document.getElementById("langBtn").addEventListener("click", toggleLang);
+  document.getElementById("searchBtn").addEventListener("click", openSearch);
+  document.getElementById("menuBtn").addEventListener("click", ()=> document.body.classList.add("nav-open"));
+  document.getElementById("closeNav").addEventListener("click", closeNav);
+  document.getElementById("overlay").addEventListener("click", closeNav);
+
+  // nav clicks close drawer on mobile
+  document.getElementById("navRoot").addEventListener("click", e=>{ if(e.target.closest("a")) closeNav(); });
+
+  // modals
+  document.querySelectorAll("#searchModal [data-close], #modal [data-close]").forEach(el=> el.addEventListener("click", ()=>{ closeSearch(); closeModal(); }));
+  const si = document.getElementById("searchInput");
+  si.addEventListener("input", ()=> runSearch(si.value));
+
+  // routing
+  window.addEventListener("hashchange", ()=>{
+    closeNav();
+    render();
+    scrollToDeepLink();
+  });
+
+  // readbar
+  window.addEventListener("scroll", ()=>{
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const pct = max>0 ? (h.scrollTop/max*100) : 0;
+    document.getElementById("readbar").style.width = pct+"%";
+  }, {passive:true});
+
+  // keyboard
+  document.addEventListener("keydown", e=>{
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openSearch(); return; }
+    if(e.key==="Escape"){ closeSearch(); closeModal(); closeNav(); return; }
+    const ae = document.activeElement;
+    if(ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return;
+    const onCards = document.getElementById("fcStage");
+    if(onCards){
+      if(e.key==="ArrowRight"){ const n=fcList().length; fc.i=Math.min(n-1,fc.i+1); fc.flipped=false; fcRender(); }
+      if(e.key==="ArrowLeft"){ fc.i=Math.max(0,fc.i-1); fc.flipped=false; fcRender(); }
+      if(e.key===" "){ e.preventDefault(); const c=document.getElementById("fcCard"); if(c){ fc.flipped=!fc.flipped; c.classList.toggle("flipped", fc.flipped); } }
+    }
+  });
+
+  // handle section deep-link after render
+  scrollToDeepLink();
+}
+function scrollToDeepLink(){
+  const r = currentRoute();
+  if(r.path.startsWith("#/m/") && r.params.sec!==undefined){
+    const el = document.getElementById("sec-"+r.path.slice(4)+"-"+r.params.sec);
+    if(el){ setTimeout(()=> el.scrollIntoView({behavior:"smooth", block:"start"}), 180); return; }
+  }
+  window.scrollTo({top:0,behavior:"auto"});
+}
+window.addEventListener("DOMContentLoaded", boot);
+</script>
 </body>
 </html>
