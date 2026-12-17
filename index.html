@@ -1,16 +1,1505 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Basic HTML Project</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Literacy · Interactive Review Hub</title>
+<meta name="description" content="An interactive, Hong Kong curriculum-aligned review site for AI Literacy — modules, flashcards, quizzes, a prompt coach and a bias simulator." />
+<style>
+/* ============================ Design tokens ============================ */
+:root{
+  --bg:#f6f7fb; --bg-soft:#eef1f8;
+  --surface:#ffffff; --surface-2:#f4f6fc; --surface-3:#e9edf7;
+  --text:#151823; --muted:#5a6377; --faint:#8b93a7;
+  --border:#e2e6f0; --border-strong:#cdd4e5;
+  --primary:#4f46e5; --primary-2:#7c3aed; --primary-soft:#eceafe;
+  --accent:#0891b2; --accent-soft:#e0f6fb;
+  --success:#15803d; --success-soft:#e4f7ec;
+  --warn:#b45309; --warn-soft:#fdf1dd;
+  --danger:#be123c; --danger-soft:#fdeaf0;
+  --shadow-sm:0 1px 2px rgba(16,24,48,.06),0 1px 3px rgba(16,24,48,.05);
+  --shadow:0 6px 20px rgba(16,24,48,.08),0 2px 6px rgba(16,24,48,.05);
+  --shadow-lg:0 20px 50px rgba(16,24,48,.16);
+  --radius:16px; --radius-sm:10px; --radius-lg:24px;
+  --maxw:1120px;
+  --grad:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#0891b2 120%);
+}
+[data-theme="dark"]{
+  --bg:#080b16; --bg-soft:#0d1120;
+  --surface:#121729; --surface-2:#18203a; --surface-3:#1f2a4a;
+  --text:#e9edf9; --muted:#9ba6c2; --faint:#6f7b99;
+  --border:#232d4d; --border-strong:#334066;
+  --primary:#8b8bff; --primary-2:#b18cff; --primary-soft:#1d2350;
+  --accent:#38d3ef; --accent-soft:#0c2b38;
+  --success:#4ade80; --success-soft:#0e2c1d;
+  --warn:#fbbf24; --warn-soft:#33260a;
+  --danger:#fb7185; --danger-soft:#3a1220;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 60px rgba(0,0,0,.6);
+  --grad:linear-gradient(135deg,#6366f1 0%,#a855f7 55%,#22d3ee 120%);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans TC","PingFang HK",Arial,sans-serif;
+  line-height:1.65; -webkit-font-smoothing:antialiased;
+  transition:background .3s ease,color .3s ease;
+}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .4em;letter-spacing:-.015em;font-weight:750}
+h1{font-size:clamp(1.9rem,4vw,3rem)}
+h2{font-size:clamp(1.4rem,2.6vw,2rem)}
+h3{font-size:1.18rem}
+p{margin:0 0 1em}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%}
+button{font-family:inherit}
+::selection{background:var(--primary);color:#fff}
+
+/* ============================ Layout ============================ */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+main{min-height:60vh;padding-bottom:72px}
+.section{padding:34px 0}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-size:.76rem;font-weight:750;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--primary);
+  background:var(--primary-soft);padding:6px 13px;border-radius:999px;margin-bottom:16px;
+}
+.lede{font-size:1.08rem;color:var(--muted);max-width:64ch}
+
+/* ============================ Header / nav ============================ */
+header.site{
+  position:sticky;top:0;z-index:50;
+  background:color-mix(in srgb,var(--surface) 82%,transparent);
+  backdrop-filter:saturate(160%) blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.nav{display:flex;align-items:center;gap:14px;height:66px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.04rem;color:var(--text);white-space:nowrap}
+.brand:hover{text-decoration:none}
+.brand .logo{
+  width:36px;height:36px;border-radius:11px;background:var(--grad);
+  display:grid;place-items:center;color:#fff;font-size:1.05rem;box-shadow:var(--shadow-sm);
+}
+.brand small{display:block;font-size:.66rem;font-weight:600;color:var(--faint);letter-spacing:.05em;text-transform:uppercase;margin-top:-3px}
+.nav-links{display:flex;gap:2px;margin-left:auto;align-items:center}
+.nav-links a{
+  padding:9px 13px;border-radius:10px;color:var(--muted);font-weight:600;font-size:.92rem;
+  transition:background .18s,color .18s;
+}
+.nav-links a:hover{background:var(--surface-2);color:var(--text);text-decoration:none}
+.nav-links a.active{background:var(--primary-soft);color:var(--primary)}
+.nav-tools{display:flex;align-items:center;gap:8px;margin-left:6px}
+.icon-btn{
+  width:40px;height:40px;border-radius:11px;border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:.18s;font-size:1.05rem;
+}
+.icon-btn:hover{color:var(--text);border-color:var(--border-strong);background:var(--surface-2)}
+.menu-toggle{display:none}
+.search-wrap{position:relative}
+.search-input{
+  width:190px;height:40px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2);
+  color:var(--text);padding:0 12px 0 34px;font-size:.9rem;transition:.2s;
+}
+.search-input:focus{outline:none;border-color:var(--primary);background:var(--surface);width:230px;box-shadow:0 0 0 3px var(--primary-soft)}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
+.search-results{
+  position:absolute;top:48px;right:0;width:380px;max-width:88vw;max-height:66vh;overflow:auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);
+  padding:8px;display:none;z-index:60;
+}
+.search-results.open{display:block}
+.sr-item{display:block;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--text)}
+.sr-item:hover,.sr-item.hl{background:var(--surface-2);text-decoration:none}
+.sr-item .t{font-weight:700;font-size:.92rem}
+.sr-item .d{font-size:.8rem;color:var(--muted)}
+.sr-item .k{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--primary);font-weight:750}
+.sr-empty{padding:18px;text-align:center;color:var(--muted);font-size:.9rem}
+
+/* ============================ Buttons ============================ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 20px;border-radius:12px;border:1px solid transparent;cursor:pointer;
+  font-weight:700;font-size:.94rem;transition:.18s;background:var(--surface-2);color:var(--text);
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--grad);color:#fff;box-shadow:var(--shadow-sm)}
+.btn.primary:hover{box-shadow:var(--shadow)}
+.btn.ghost{background:transparent;border-color:var(--border-strong)}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.soft{background:var(--primary-soft);color:var(--primary)}
+.btn.sm{padding:8px 14px;font-size:.86rem;border-radius:10px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ============================ Cards & grid ============================ */
+.grid{display:grid;gap:18px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow-sm);transition:.22s;
+}
+.card.hoverable{cursor:pointer}
+.card.hoverable:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .ico{font-size:1.7rem;line-height:1;margin-bottom:12px}
+.card h3{margin-bottom:.3em}
+.card p{color:var(--muted);font-size:.93rem;margin-bottom:0}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:700;
+  padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted);border:1px solid var(--border);
+}
+.chip.done{background:var(--success-soft);color:var(--success);border-color:transparent}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.chip.p{background:var(--primary-soft);color:var(--primary);border-color:transparent}
+.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* ============================ Hero ============================ */
+.hero{
+  position:relative;overflow:hidden;border-radius:var(--radius-lg);margin-top:26px;
+  background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);
+  padding:clamp(28px,5vw,56px);
+}
+.hero::before{
+  content:"";position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;border-radius:50%;
+  background:var(--grad);opacity:.14;filter:blur(20px);
+}
+.hero::after{
+  content:"";position:absolute;bottom:-120px;left:-60px;width:320px;height:320px;border-radius:50%;
+  background:var(--accent);opacity:.1;filter:blur(10px);
+}
+.hero-inner{position:relative;z-index:1;max-width:720px}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:32px;position:relative;z-index:1}
+.hero-stats .s{display:flex;flex-direction:column}
+.hero-stats .n{font-size:1.7rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-stats .l{font-size:.8rem;color:var(--muted);font-weight:600}
+
+/* ============================ Progress ============================ */
+.progress-track{height:9px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.progress-track > i{display:block;height:100%;background:var(--grad);border-radius:999px;transition:width .6s cubic-bezier(.2,.7,.3,1)}
+.ring{--val:0;width:132px;height:132px;position:relative;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .val b{font-size:1.9rem;font-weight:800;line-height:1}
+.ring .val small{display:block;font-size:.7rem;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.stat-tile{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px}
+.stat-tile .n{font-size:1.5rem;font-weight:800}
+.stat-tile .l{font-size:.82rem;color:var(--muted);font-weight:600}
+
+/* ============================ Module page ============================ */
+.crumb{font-size:.86rem;color:var(--muted);margin:22px 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.crumb a{color:var(--muted)}
+.module-head{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.module-head .big-ico{
+  width:72px;height:72px;border-radius:20px;background:var(--primary-soft);display:grid;place-items:center;
+  font-size:2.2rem;flex:none;
+}
+.obj-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.obj-list li{display:flex;gap:10px;align-items:flex-start;font-size:.95rem}
+.obj-list li::before{content:"✓";color:var(--success);font-weight:800;flex:none}
+.content-sec{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-sm)}
+.content-sec h3{display:flex;align-items:center;gap:10px}
+.callout{
+  border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:16px 18px;margin:18px 0;font-size:.94rem;
+}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.tip{border-color:var(--accent);background:var(--accent-soft)}
+.callout strong{display:block;margin-bottom:3px}
+.aside-layout{display:grid;grid-template-columns:1fr 300px;gap:26px;align-items:start}
+@media(max-width:900px){.aside-layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:84px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-sm)}
+.toc h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin-bottom:10px}
+.toc a{display:block;padding:7px 10px;border-radius:8px;color:var(--muted);font-size:.88rem;font-weight:600}
+.toc a:hover{background:var(--surface-2);color:var(--text);text-decoration:none}
+.term-pill{
+  display:inline-block;font-weight:700;color:var(--primary);border-bottom:2px dotted var(--primary);
+  cursor:help;background:none;border-top:none;border-left:none;border-right:none;padding:0;font-size:inherit;font-family:inherit;
+}
+.pager{display:flex;justify-content:space-between;gap:14px;margin-top:30px;flex-wrap:wrap}
+.pager a{flex:1;min-width:200px}
+
+/* ============================ Flashcards ============================ */
+.fc-stage{perspective:1400px;max-width:640px;margin:0 auto}
+.fc{
+  position:relative;width:100%;min-height:290px;cursor:pointer;
+  transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,.2,.2,1);
+}
+.fc.flipped{transform:rotateY(180deg)}
+.fc-face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:var(--radius-lg);padding:32px;display:flex;flex-direction:column;justify-content:center;
+  border:1px solid var(--border);box-shadow:var(--shadow);text-align:center;
+}
+.fc-front{background:var(--surface)}
+.fc-back{background:var(--grad);color:#fff;transform:rotateY(180deg)}
+.fc-back p{color:rgba(255,255,255,.94)}
+.fc-face .tag{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800;opacity:.7;margin-bottom:14px}
+.fc-face .term{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:800}
+.fc-face .hint{position:absolute;bottom:18px;left:0;right:0;font-size:.76rem;color:var(--muted);font-weight:600}
+.fc-back .hint{color:rgba(255,255,255,.8)}
+.fc-controls{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.fc-count{text-align:center;color:var(--muted);font-size:.88rem;font-weight:600;margin-top:14px}
+
+/* ============================ Quiz ============================ */
+.q-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.q-dots{display:flex;flex-wrap:wrap;gap:7px}
+.q-dot{
+  width:30px;height:30px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);
+  color:var(--muted);font-weight:700;font-size:.8rem;cursor:pointer;transition:.15s;
+}
+.q-dot:hover{border-color:var(--border-strong)}
+.q-dot.cur{outline:2px solid var(--primary);outline-offset:1px;color:var(--text)}
+.q-dot.ok{background:var(--success-soft);color:var(--success);border-color:transparent}
+.q-dot.no{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.option{
+  display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:var(--surface-2);cursor:pointer;transition:.16s;margin-bottom:10px;
+}
+.option:hover{border-color:var(--border-strong);background:var(--surface)}
+.option.sel{border-color:var(--primary);background:var(--primary-soft)}
+.option.correct{border-color:var(--success);background:var(--success-soft)}
+.option.wrong{border-color:var(--danger);background:var(--danger-soft)}
+.option .key{
+  width:26px;height:26px;border-radius:8px;background:var(--surface);border:1px solid var(--border);
+  display:grid;place-items:center;font-weight:800;font-size:.82rem;flex:none;
+}
+.option.sel .key{background:var(--primary);color:#fff;border-color:transparent}
+.option.correct .key{background:var(--success);color:#fff;border-color:transparent}
+.option.wrong .key{background:var(--danger);color:#fff;border-color:transparent}
+.explain{margin-top:14px;font-size:.92rem}
+.score-hero{text-align:center;padding:14px 0 6px}
+.score-hero .big{font-size:4rem;font-weight:800;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ============================ Glossary ============================ */
+.glossary-item{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);overflow:hidden}
+.glossary-item summary{
+  cursor:pointer;padding:15px 18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;
+}
+.glossary-item summary::-webkit-details-marker{display:none}
+.glossary-item summary::after{content:"+";font-size:1.3rem;color:var(--muted);font-weight:400}
+.glossary-item[open] summary::after{content:"–"}
+.glossary-item .body{padding:0 18px 18px;color:var(--muted);font-size:.93rem}
+.glossary-item[open]{border-color:var(--primary);box-shadow:var(--shadow-sm)}
+
+/* ============================ Modal ============================ */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(8,12,26,.6);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:20px;z-index:100;
+}
+.modal-backdrop.open{display:flex;animation:fade .2s ease}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  max-width:560px;width:100%;max-height:86vh;overflow:auto;box-shadow:var(--shadow-lg);animation:pop .25s cubic-bezier(.2,.8,.3,1.1);
+}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:22px 24px 0}
+.modal-body{padding:16px 24px 24px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ============================ Simulators ============================ */
+.sim{background:var(--surface-2);border:1px dashed var(--border-strong);border-radius:var(--radius);padding:22px;margin-top:8px}
+.sim h4{margin-bottom:6px}
+.slider-row{display:flex;align-items:center;gap:14px;margin:16px 0;flex-wrap:wrap}
+input[type=range]{flex:1;min-width:180px;accent-color:var(--primary)}
+.bars{display:grid;gap:12px;margin-top:8px}
+.bar-row{display:grid;grid-template-columns:120px 1fr 56px;gap:12px;align-items:center;font-size:.86rem;font-weight:600}
+.bar-row .b{height:20px;border-radius:6px;background:var(--surface-3);overflow:hidden}
+.bar-row .b > i{display:block;height:100%;border-radius:6px;transition:width .5s}
+textarea{
+  width:100%;min-height:110px;border-radius:var(--radius-sm);border:1px solid var(--border);
+  background:var(--surface);color:var(--text);padding:13px;font-family:inherit;font-size:.92rem;resize:vertical;
+}
+textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.check-list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.check-list li{display:flex;gap:10px;align-items:center;font-size:.9rem;color:var(--muted)}
+.check-list li .mk{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:.8rem;font-weight:800;flex:none;background:var(--surface-3);color:var(--faint)}
+.check-list li.met{color:var(--text)}
+.check-list li.met .mk{background:var(--success-soft);color:var(--success)}
+.nn-svg{width:100%;height:auto;max-height:260px}
+.nn-node{fill:var(--surface);stroke:var(--border-strong);stroke-width:1.5;transition:fill .3s,stroke .3s}
+.nn-node.active{fill:var(--primary);stroke:var(--primary)}
+.nn-edge{stroke:var(--border);stroke-width:1.4;transition:stroke .3s,opacity .3s}
+.nn-edge.active{stroke:var(--primary);stroke-width:2.2}
+
+/* ============================ Misc ============================ */
+.divider{height:1px;background:var(--border);margin:30px 0}
+.pill-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.pill-nav button{
+  padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);font-weight:700;font-size:.86rem;cursor:pointer;transition:.16s;
+}
+.pill-nav button:hover{border-color:var(--border-strong);color:var(--text)}
+.pill-nav button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:760px){.two-col{grid-template-columns:1fr}}
+footer.site{border-top:1px solid var(--border);background:var(--surface);padding:36px 0;color:var(--muted);font-size:.88rem}
+footer .foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:26px}
+@media(max-width:700px){footer .foot-grid{grid-template-columns:1fr}}
+footer h4{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin-bottom:10px}
+footer a{display:block;color:var(--muted);padding:3px 0}
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--text);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;font-size:.9rem;
+  box-shadow:var(--shadow-lg);z-index:200;transition:transform .35s cubic-bezier(.2,.8,.3,1.1);opacity:0;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.skip-link{position:absolute;left:-999px;top:0;background:var(--primary);color:#fff;padding:10px 16px;border-radius:0 0 10px 0;z-index:300}
+.skip-link:focus{left:0}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+
+@media(max-width:860px){
+  .nav-links{
+    position:fixed;top:66px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--border);
+    flex-direction:column;align-items:stretch;padding:12px;gap:4px;box-shadow:var(--shadow);
+    transform:translateY(-130%);transition:transform .3s ease;margin-left:0;
+  }
+  .nav-links.open{transform:none}
+  .nav-links a{padding:13px 14px}
+  .menu-toggle{display:grid}
+  .search-input{width:44px;padding-left:34px}
+  .search-input:focus{width:200px}
+  .aside-layout{grid-template-columns:1fr}
+  .toc{position:static;order:-1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>Hello World!</h1>
-    <p>Welcome to your new project.</p>
+<a class="skip-link" href="#app">Skip to content</a>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#/" data-link>
+      <span class="logo" aria-hidden="true">✦</span>
+      <span>AI Literacy<small>Review Hub</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="#/" data-link>Home</a>
+      <a href="#/modules" data-link>Modules</a>
+      <a href="#/flashcards" data-link>Flashcards</a>
+      <a href="#/quiz" data-link>Quiz</a>
+      <a href="#/glossary" data-link>Glossary</a>
+      <a href="#/ethics" data-link>Ethics</a>
+      <a href="#/progress" data-link>My Progress</a>
+    </nav>
+    <div class="nav-tools">
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input class="search-input" id="searchInput" type="search" placeholder="Search…" aria-label="Search the site" autocomplete="off" />
+        <div class="search-results" id="searchResults" role="listbox" aria-label="Search results"></div>
+      </div>
+      <button class="icon-btn" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
   </div>
-  <script src="script.js"></script>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="site">
+  <div class="wrap foot-grid">
+    <div>
+      <div class="brand" style="margin-bottom:10px"><span class="logo" aria-hidden="true">✦</span><span>AI Literacy<small>Review Hub</small></span></div>
+      <p style="max-width:44ch">An interactive review companion for the AI &amp; Digital Educational Technology specialised course, aligned with the Hong Kong EDB Technology Education KLA and the Information Literacy Framework for Hong Kong Students.</p>
+    </div>
+    <div>
+      <h4>Learn</h4>
+      <a href="#/modules" data-link>All Modules</a>
+      <a href="#/flashcards" data-link>Flashcards</a>
+      <a href="#/quiz" data-link>Practice Quiz</a>
+      <a href="#/glossary" data-link>Glossary</a>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <a href="#/ethics" data-link>Responsible AI</a>
+      <a href="#/progress" data-link>My Progress</a>
+      <a href="#/modules" data-link>Curriculum Map</a>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--border);font-size:.8rem">
+    Built for classroom use · Progress is saved locally in your browser · No data leaves your device.
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   AI LITERACY — single-file interactive review site
+   ============================================================ */
+
+/* ----------------------- Content data ----------------------- */
+const MODULES = [
+  {
+    id:"foundations", num:1, icon:"🧠",
+    title:"Foundations of AI",
+    tagline:"What artificial intelligence is, how it evolved, and where you meet it every day in Hong Kong.",
+    mins:12, strand:"Conceptual",
+    objectives:[
+      "Define artificial intelligence and explain what makes a system 'intelligent'.",
+      "Distinguish AI, machine learning and deep learning.",
+      "Compare narrow (weak) AI with general (strong) AI.",
+      "Recognise AI systems already in use across Hong Kong daily life."
+    ],
+    sections:[
+      {id:"what", h:"What is Artificial Intelligence?", p:"Artificial intelligence (AI) is the branch of computer science that builds systems able to perform tasks that normally require human intelligence — recognising a face, understanding speech, translating a sentence, or recommending a video. Crucially, an AI system does not 'know' facts the way a person does; it finds patterns in data and uses those patterns to make predictions or decisions."},
+      {id:"levels", h:"AI, Machine Learning & Deep Learning", p:"These three terms are nested, not interchangeable. <b>AI</b> is the broad goal of making machines act intelligently. <b>Machine learning (ML)</b> is the most common way we achieve that today: instead of hand-writing rules, we let a program learn rules from examples. <b>Deep learning</b> is a type of ML that uses large 'neural networks' with many layers — the technology behind image recognition and chatbots. Think of it as three circles: deep learning sits inside machine learning, which sits inside AI."},
+      {id:"narrow", h:"Narrow AI vs General AI", p:"Every AI you have used is <b>narrow</b> (weak) AI — it is excellent at one task and useless outside it. A chess engine cannot write a poem; a translation model cannot drive a car. <b>General</b> (strong) AI — a system that can reason across any task like a human — does not yet exist and remains a research goal. Being precise about this prevents the common mistake of treating today's tools as all-knowing."},
+      {id:"hk", h:"AI in Hong Kong life", p:"You already rely on narrow AI: the Octopus app's fraud detection, MTR crowd-flow analytics, Google Maps' traffic prediction on the Cross-Harbour Tunnel, YouTube's recommendations, and the spam filter in your school email. The Hong Kong government's AI policy and the EDB's junior-secondary AI curriculum both aim to help students move from being <i>passive users</i> to <i>informed, critical users and creators</i>."}
+    ],
+    keyTerms:["AI","Machine Learning","Deep Learning","Narrow AI"],
+    tryIt:null,
+    reflection:"Name one AI system you used today. What task is it good at, and what would it fail at?"
+  },
+  {
+    id:"learning", num:2, icon:"📈",
+    title:"How Machines Learn",
+    tagline:"Data, training, models and the three main learning styles — with a simulator you control.",
+    mins:14, strand:"Technical",
+    objectives:[
+      "Describe the training loop: data → model → prediction → feedback.",
+      "Explain the difference between training and inference.",
+      "Compare supervised, unsupervised and reinforcement learning.",
+      "Interpret a simple 'data balance' simulation."
+    ],
+    sections:[
+      {id:"loop", h:"The learning loop", p:"Machine learning follows a cycle. First we gather <b>data</b> (images, text, numbers). Then we choose a <b>model</b> — a mathematical function with adjustable numbers called <b>parameters</b>. During <b>training</b>, the model makes predictions on labelled examples, measures its error, and nudges its parameters to reduce that error. Repeat millions of times and the parameters settle into a useful pattern."},
+      {id:"traininfer", h:"Training vs inference", p:"<b>Training</b> is the expensive, one-time phase where the model learns; it can take days on specialised hardware. <b>Inference</b> is what happens afterwards, when you actually use the model — asking a chatbot a question, or a camera spotting a face. Inference is cheap and fast, which is why your phone can run AI without a data centre."},
+      {id:"styles", h:"Three ways to learn", p:"<b>Supervised learning</b> uses labelled examples ('this photo is a cat'), and is used for spam filters and exam-score prediction. <b>Unsupervised learning</b> finds structure in unlabelled data — for example, grouping customers by shopping habits. <b>Reinforcement learning</b> learns by trial and error with rewards, the way AlphaGo mastered Go."},
+      {id:"gigo", h:"Garbage in, garbage out", p:"A model can only be as good as its training data. If the examples are few, outdated or unrepresentative, the model inherits those flaws. This is why the quality, size and fairness of a dataset matter as much as the cleverness of the algorithm."}
+    ],
+    keyTerms:["Training Data","Model","Supervised Learning","Reinforcement Learning","Inference"],
+    tryIt:"bias",
+    reflection:"Your class wants to build a model that predicts whether a student will pass a test. What data would you collect, and what could go wrong?"
+  },
+  {
+    id:"neural", num:3, icon:"🕸️",
+    title:"Neural Networks & Deep Learning",
+    tagline:"How layers of simple units combine to see images, hear speech and understand language.",
+    mins:13, strand:"Technical",
+    objectives:[
+      "Describe a neuron as a weighted sum plus an activation function.",
+      "Explain what 'deep' means in deep learning.",
+      "Connect neural networks to computer vision and natural language processing."
+    ],
+    sections:[
+      {id:"neuron", h:"The artificial neuron", p:"A neural network is built from tiny units called <b>neurons</b> (or nodes). Each neuron takes several inputs, multiplies each by a <b>weight</b>, adds them up, and passes the result through an <b>activation function</b> that decides how strongly to 'fire'. A single neuron can only draw a straight dividing line — but combine thousands and you can model almost anything."},
+      {id:"layers", h:"Layers and depth", p:"Neurons are arranged in <b>layers</b>: an input layer receives the data, hidden layers extract increasingly abstract features, and an output layer gives the answer. 'Deep' learning simply means many hidden layers. In an image model, early layers detect edges, middle layers detect shapes, and later layers detect whole objects like a face or a traffic light."},
+      {id:"apps", h:"Where it powers real tools", p:"<b>Computer vision</b> uses deep networks for face unlock, medical scans and autonomous vehicles. <b>Natural language processing (NLP)</b> uses them for translation, voice assistants and chatbots. Both rely on the same core idea — lots of neurons, lots of data, lots of training."}
+    ],
+    keyTerms:["Neural Network","Deep Learning","Computer Vision","NLP"],
+    tryIt:"nn",
+    reflection:"Why does adding more layers let a network recognise more complex things? What is the trade-off?"
+  },
+  {
+    id:"generative", num:4, icon:"✨",
+    title:"Generative AI & Large Language Models",
+    tagline:"Tokens, next-word prediction, prompting skills, and the hallucination trap.",
+    mins:16, strand:"Applied",
+    objectives:[
+      "Explain how a large language model generates text token by token.",
+      "Write a stronger prompt using role, task, context, format and constraints.",
+      "Identify hallucinations and describe how to verify AI output."
+    ],
+    sections:[
+      {id:"tokens", h:"Tokens and next-word prediction", p:"A large language model (LLM) breaks text into <b>tokens</b> — chunks of characters or words. It has learned, from billions of sentences, which token is likely to come next given everything before it. When you chat with it, it is not looking up an answer; it is generating the most plausible continuation, one token at a time, then feeding that back in to predict the next."},
+      {id:"transformers", h:"The transformer breakthrough", p:"Modern LLMs use the <b>transformer</b> architecture, whose 'attention' mechanism lets the model weigh which earlier words matter most for the current prediction. This is why a model can keep track of a pronoun from three paragraphs ago — and why it can sound fluent across long conversations."},
+      {id:"prompting", h:"Prompting is a skill", p:"Output quality depends heavily on input quality. A strong prompt usually includes five parts: <b>Role</b> (who should the AI be?), <b>Task</b> (what exactly do you want?), <b>Context</b> (background, audience, level), <b>Format</b> (table, bullets, steps), and <b>Constraints</b> (length, tone, what to avoid). Vague prompts get vague answers."},
+      {id:"halluc", h:"The hallucination trap", p:"LLMs can produce <b>hallucinations</b> — confident, fluent statements that are simply false, from invented citations to wrong dates. The model has no built-in fact-checker; it optimises for plausibility, not truth. Always verify important claims against a reliable source, and never paste private or personal data into a public chatbot."}
+    ],
+    keyTerms:["Token","LLM","Transformer","Prompt","Hallucination"],
+    tryIt:"prompt",
+    reflection:"Rewrite this weak prompt to make it strong: 'Tell me about AI.' Apply all five prompt parts."
+  },
+  {
+    id:"bias", num:5, icon:"⚖️",
+    title:"Data, Bias & Fairness",
+    tagline:"Why AI systems can be unfair, and how to spot and reduce bias.",
+    mins:12, strand:"Ethical",
+    objectives:[
+      "Explain how bias enters an AI system through its data.",
+      "Identify common types of bias: sampling, historical and labelling bias.",
+      "Describe practical steps to make a model fairer."
+    ],
+    sections:[
+      {id:"sources", h:"Where bias comes from", p:"Bias is not a bug the programmer types in; it leaks in through data. <b>Sampling bias</b> happens when the training data over-represents one group. <b>Historical bias</b> happens when the data reflects past unfairness — e.g. a hiring model trained on decades of male-dominated hires learns to prefer male candidates. <b>Labelling bias</b> happens when the humans who labelled the data carried their own assumptions."},
+      {id:"impact", h:"Why it matters", p:"When AI decides who gets a loan, a job interview or a medical referral, biased output causes real harm and can break anti-discrimination law. Fairness is not only a technical issue; it is a design and governance issue that requires diverse teams and careful testing."},
+      {id:"fix", h:"Making models fairer", p:"Practical steps include: collect more representative data; audit performance separately for different groups; document the dataset and its limits (a 'datasheet'); keep a human in the loop for high-stakes decisions; and be transparent with users about how the system works."}
+    ],
+    keyTerms:["Bias","Dataset","Algorithmic Fairness","Explainable AI"],
+    tryIt:"bias",
+    reflection:"A school app predicts which students need extra support. What biases could it carry, and how would you check for them?"
+  },
+  {
+    id:"ethics", num:6, icon:"🛡️",
+    title:"AI Ethics & Responsible Use",
+    tagline:"Privacy, academic integrity, misinformation and staying in control — aligned to Hong Kong's information literacy framework.",
+    mins:14, strand:"Ethical",
+    objectives:[
+      "Apply privacy and consent principles when using AI tools.",
+      "Use AI honestly in schoolwork and cite AI assistance appropriately.",
+      "Detect AI-generated misinformation and deepfakes.",
+      "Explain the principle of keeping humans accountable for AI decisions."
+    ],
+    sections:[
+      {id:"privacy", h:"Privacy and consent", p:"Every prompt you send may be stored and reviewed. Never share names, ID numbers, addresses, passwords or private photos of others. Before using an AI tool for school, check whether it is approved and what its data policy says. Consent matters: people have a right to know when their data — or their likeness — is being used."},
+      {id:"integrity", h:"Academic integrity", p:"Using AI to draft an essay and submitting it as your own is a form of academic dishonesty. Many Hong Kong schools now allow AI as a <i>study aid</i> — for brainstorming, explaining a concept, or checking grammar — but require you to declare how you used it. The rule of thumb: AI can support your thinking, but the thinking and the final work must be yours."},
+      {id:"misinfo", h:"Misinformation and deepfakes", p:"<b>Deepfakes</b> are AI-generated videos, images or voices of real people saying or doing things they never did. They spread quickly because they look and sound convincing. Before sharing, verify with a second trusted source, check the original context, and look for tells such as odd lighting, unnatural blinking or inconsistent audio."},
+      {id:"accountability", h:"Keep humans accountable", p:"A guiding principle of responsible AI is <b>human-in-the-loop</b>: for consequential decisions, a person must review and remain accountable. AI can recommend, but a human decides and answers for it. This is why the EDB's Information Literacy Framework stresses ethical use, information evaluation and IT security alongside technical skill."}
+    ],
+    keyTerms:["Deepfake","Data Privacy","Information Ethics"],
+    tryIt:null,
+    reflection:"Your friend shares a shocking video of a celebrity. List three steps you would take before believing or forwarding it."
+  }
+];
+
+const GLOSSARY = [
+  {t:"Artificial Intelligence (AI)", d:"The field of building computer systems that perform tasks normally requiring human intelligence, such as recognising images, understanding language or making decisions."},
+  {t:"Machine Learning (ML)", d:"A branch of AI where a program learns patterns from data instead of being given hand-written rules. The dominant approach to AI today."},
+  {t:"Deep Learning", d:"Machine learning using neural networks with many layers. Powers image recognition, speech recognition and modern language models."},
+  {t:"Narrow AI", d:"AI that is skilled at one specific task but cannot transfer that skill elsewhere. All AI in use today is narrow AI."},
+  {t:"General AI", d:"A hypothetical AI that could reason and learn across any task like a human. Does not yet exist."},
+  {t:"Algorithm", d:"A step-by-step set of instructions a computer follows to solve a problem or complete a task."},
+  {t:"Training Data", d:"The examples a model learns from. Its quality, size and fairness largely determine how well — and how fairly — the model behaves."},
+  {t:"Dataset", d:"An organised collection of data used for training or testing a model. Should be documented, including its limitations."},
+  {t:"Model", d:"The mathematical structure, with adjustable parameters, that a machine-learning system learns and then uses to make predictions."},
+  {t:"Parameter", d:"A number inside a model that is adjusted during training to reduce error. Large language models have billions of them."},
+  {t:"Training", d:"The phase where a model learns from data by repeatedly predicting, measuring error and adjusting its parameters."},
+  {t:"Inference", d:"Using a trained model to make a prediction or generate output. Fast and cheap compared with training."},
+  {t:"Supervised Learning", d:"Learning from labelled examples (input paired with the correct answer), e.g. spam vs not-spam."},
+  {t:"Unsupervised Learning", d:"Learning structure from unlabelled data, e.g. grouping customers by behaviour."},
+  {t:"Reinforcement Learning", d:"Learning by trial and error, guided by rewards and penalties. Used to master games and control robots."},
+  {t:"Neural Network", d:"A computing structure of connected 'neurons' arranged in layers that learn by adjusting the strength (weight) of connections."},
+  {t:"Computer Vision", d:"The field of teaching computers to interpret images and video, e.g. face unlock, medical imaging, self-driving cars."},
+  {t:"Natural Language Processing (NLP)", d:"The field of teaching computers to understand and generate human language, e.g. translation and chatbots."},
+  {t:"Large Language Model (LLM)", d:"A very large neural network trained on huge amounts of text to predict the next token, enabling it to generate fluent language."},
+  {t:"Token", d:"A chunk of text — roughly a word or part of a word — that a language model processes as a unit."},
+  {t:"Transformer", d:"The neural-network architecture behind modern LLMs, using 'attention' to weigh which words matter most."},
+  {t:"Prompt", d:"The instruction or question you give an AI model. Its clarity strongly affects the quality of the output."},
+  {t:"Hallucination", d:"Confident but false output from an AI model — invented facts, citations or events. Must be verified."},
+  {t:"Bias", d:"A systematic unfairness in a model's output, usually inherited from unrepresentative or historically skewed training data."},
+  {t:"Algorithmic Fairness", d:"The goal of ensuring AI systems do not disadvantage particular groups, and the methods used to measure and improve this."},
+  {t:"Explainable AI", d:"AI designed so that humans can understand how it reached a decision — important for trust and accountability."},
+  {t:"Deepfake", d:"AI-generated video, image or audio that convincingly depicts a real person saying or doing something they never did."},
+  {t:"Data Privacy", d:"Protecting personal information from unauthorised collection, use or sharing — a core responsibility when using AI tools."},
+  {t:"Information Ethics", d:"The principles of using information and technology honestly, fairly and with respect for others' rights."},
+  {t:"Human-in-the-loop", d:"A design principle where a person reviews and remains accountable for consequential AI decisions."},
+  {t:"Turing Test", d:"A classic test proposed by Alan Turing: if a machine's responses are indistinguishable from a human's, it can be said to 'think'."}
+];
+
+const QUIZ = [
+  {q:"Which statement best describes the relationship between AI, machine learning and deep learning?",
+   o:["They are three unrelated technologies.","Deep learning is a type of machine learning, which is a type of AI.","AI is a type of machine learning.","Machine learning and AI are exactly the same thing."],
+   a:1, e:"They are nested: deep learning ⊂ machine learning ⊂ AI. Deep learning is one (very successful) way to do machine learning."},
+  {q:"A model that is superb at translating languages but cannot drive a car is an example of:",
+   o:["General AI","Narrow AI","Supervised AI","Strong AI"], a:1,
+   e:"It is skilled at one task only — the definition of narrow (weak) AI. General AI does not yet exist."},
+  {q:"What is the correct order of the machine-learning cycle?",
+   o:["Model → data → prediction → training","Data → model → training → inference","Training → data → inference → model","Inference → training → data → model"], a:1,
+   e:"You gather data, choose a model, train it, then use it for inference."},
+  {q:"Grouping customers into segments without any pre-labelled categories is an example of:",
+   o:["Supervised learning","Reinforcement learning","Unsupervised learning","Transfer learning"], a:2,
+   e:"No labels are provided, so the model must find structure on its own — unsupervised learning."},
+  {q:"In a neural network, what does a 'weight' represent?",
+   o:["The colour of the node","How strongly one neuron's output affects the next","The number of layers","The size of the training set"], a:1,
+   e:"Weights are the adjustable numbers that scale the influence of each connection; training tunes them."},
+  {q:"'Deep' in deep learning refers to:",
+   o:["The difficulty of the task","Many hidden layers in the network","The depth of the training data","The size of the dataset"], a:1,
+   e:"Depth = number of hidden layers. More layers let the network learn more abstract features."},
+  {q:"A large language model generates a reply by:",
+   o:["Searching a database of correct answers","Predicting the most likely next token, repeatedly","Copying whole sentences from the internet","Running a calculator"], a:1,
+   e:"It predicts one token at a time based on probabilities learned from text — it is not looking up stored answers."},
+  {q:"Which prompt is strongest?",
+   o:["Tell me about AI.","AI?","Act as a teacher. Explain in 5 bullet points, for a Form 3 student, how machine learning differs from traditional programming.","Write something interesting."], a:2,
+   e:"It includes a role, a clear task, a target audience, a format and a length constraint — the five prompt parts."},
+  {q:"An AI confidently states a fake statistic with a real-looking source. This is called:",
+   o:["A bug report","A hallucination","A deepfake","Overfitting"], a:1,
+   e:"Hallucinations are fluent but false outputs. Always verify important claims against reliable sources."},
+  {q:"A hiring model trained only on past male hires learns to prefer male applicants. This is mainly:",
+   o:["Labelling bias","Sampling and historical bias","A hardware fault","Random chance"], a:1,
+   e:"The training data under-represented women and encoded past unfairness — sampling plus historical bias."},
+  {q:"Which is the BEST practice before submitting schoolwork that used an AI tool?",
+   o:["Hide that you used AI","Declare how you used AI and ensure the final work is your own","Submit the AI output word-for-word","Ask the AI to write a cover note saying you didn't use it"], a:1,
+   e:"Honest declaration plus genuine personal work is the standard in Hong Kong schools' academic-integrity guidance."},
+  {q:"'Human-in-the-loop' means:",
+   o:["Humans are removed from the process","A person reviews and stays accountable for consequential AI decisions","Only humans may train models","AI makes the final decision alone"], a:1,
+   e:"For high-stakes decisions, a human must review and answer for the outcome."}
+];
+
+const FLASHCARDS = [
+  {t:"Artificial Intelligence", d:"Computer systems that perform tasks normally requiring human intelligence."},
+  {t:"Machine Learning", d:"Learning patterns from data rather than following hand-written rules."},
+  {t:"Deep Learning", d:"Machine learning with many-layered neural networks."},
+  {t:"Narrow AI", d:"AI that excels at one task only — all AI today is narrow."},
+  {t:"General AI", d:"A hypothetical AI that could reason across any task. Does not exist yet."},
+  {t:"Training Data", d:"The examples a model learns from; determines quality and fairness."},
+  {t:"Model", d:"The mathematical structure, with parameters, that is learned and used to predict."},
+  {t:"Parameter", d:"An adjustable number inside a model, tuned during training."},
+  {t:"Training", d:"The learning phase: predict, measure error, adjust parameters, repeat."},
+  {t:"Inference", d:"Using a trained model to produce output. Fast and cheap."},
+  {t:"Supervised Learning", d:"Learning from labelled examples (input + correct answer)."},
+  {t:"Unsupervised Learning", d:"Finding structure in data that has no labels."},
+  {t:"Reinforcement Learning", d:"Learning by trial and error, guided by rewards."},
+  {t:"Neural Network", d:"Layers of connected neurons that learn by adjusting connection weights."},
+  {t:"Activation Function", d:"Decides how strongly a neuron 'fires' given its weighted inputs."},
+  {t:"Computer Vision", d:"Teaching computers to interpret images and video."},
+  {t:"NLP", d:"Natural Language Processing — computers understanding and generating language."},
+  {t:"Token", d:"A chunk of text (≈ a word or part of one) processed by a language model."},
+  {t:"Transformer", d:"The architecture behind modern LLMs, using attention to weigh words."},
+  {t:"LLM", d:"Large Language Model — a big network trained to predict the next token."},
+  {t:"Prompt", d:"The instruction you give an AI; clarity drives output quality."},
+  {t:"Hallucination", d:"Confident but false AI output. Always verify."},
+  {t:"Bias", d:"Systematic unfairness inherited from skewed or unrepresentative data."},
+  {t:"Deepfake", d:"AI-generated media of a real person doing/saying something they never did."},
+  {t:"Human-in-the-loop", d:"A person reviews and stays accountable for AI decisions."},
+  {t:"Explainable AI", d:"AI designed so humans can understand how it reached a decision."}
+];
+
+const PROMPT_CHECKS = [
+  {k:"role", label:"Assigns a role (e.g. “Act as a science teacher…”)", test:s=>/\b(act as|you are|assume the role|as an? (expert|teacher|tutor|editor|coach))\b/i.test(s)},
+  {k:"task", label:"States a clear action verb (explain, summarise, compare, create…)", test:s=>/\b(explain|summari[sz]e|compare|create|write|list|describe|generate|analyse|analyze|design|outline|evaluate|translate)\b/i.test(s)},
+  {k:"context", label:"Gives context — audience, level or background", test:s=>/\b(form \d|grade \d|secondary|primary|beginner|audience|student|for a|who is|context|level|background|hkdse|dse)\b/i.test(s)},
+  {k:"format", label:"Specifies an output format (bullets, table, steps…)", test:s=>/\b(bullet|table|list|steps?|numbered|paragraph|json|columns?|headings?|sections?)\b/i.test(s)},
+  {k:"constraints", label:"Adds a constraint — length, tone or what to avoid", test:s=>/\b(\d+\s*(words?|points?|bullets?|sentences?|items?)|tone|concise|brief|formal|simple|avoid|do not|no more than|at least|max)\b/i.test(s)},
+  {k:"detail", label:"Provides enough detail (roughly 120+ characters)", test:s=>s.trim().length>=120}
+];
+
+/* ----------------------- State & storage ----------------------- */
+const STORE_KEY="ai-literacy-progress-v1";
+const defaultState=()=>({modules:{},cards:{},quizBest:0,quizAttempts:0,reflections:{},lastScore:null});
+let state=load();
+function load(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    return raw?Object.assign(defaultState(),JSON.parse(raw)):defaultState();
+  }catch(e){return defaultState();}
+}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){}}
+
+function moduleProgress(){
+  const done=MODULES.filter(m=>state.modules[m.id]).length;
+  return Math.round((done/MODULES.length)*100);
+}
+function cardsMastered(){return FLASHCARDS.filter(c=>state.cards[cardKey(c)]).length;}
+function cardKey(c){return c.t;}
+function overallProgress(){
+  const mp=moduleProgress()/100, cp=cardsMastered()/FLASHCARDS.length, qp=(state.quizBest/QUIZ.length);
+  return Math.round(((mp+cp+qp)/3)*100);
+}
+
+/* ----------------------- Utilities ----------------------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function termify(html){
+  // Wrap the first occurrence of each glossary term with a hoverable pill
+  const terms=GLOSSARY.map(g=>g.t).sort((a,b)=>b.length-a.length);
+  let out=html;
+  const used=new Set();
+  terms.forEach(t=>{
+    if(used.has(t.toLowerCase()))return;
+    const safe=t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const re=new RegExp('\\b('+safe+')\\b');
+    if(re.test(out)){
+      out=out.replace(re,m=>`<button class="term-pill" data-term="${esc(t)}" title="See glossary">${m}</button>`);
+      used.add(t.toLowerCase());
+    }
+  });
+  return out;
+}
+let toastTimer;
+function toast(msg){
+  const el=$("#toast"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),1900);
+}
+function openModal(html){
+  $("#modalBox").innerHTML=html;
+  $("#modalBackdrop").classList.add("open");
+  document.body.style.overflow="hidden";
+  const btn=$("#modalBox [data-close]"); if(btn)btn.focus();
+}
+function closeModal(){
+  $("#modalBackdrop").classList.remove("open");
+  document.body.style.overflow="";
+}
+document.addEventListener("click",e=>{
+  if(e.target.id==="modalBackdrop"||e.target.closest("[data-close]"))closeModal();
+  const tp=e.target.closest(".term-pill");
+  if(tp){
+    const term=tp.dataset.term;
+    const g=GLOSSARY.find(x=>x.t===term);
+    if(g)openModal(`<div class="modal-head"><h3 style="margin:0">${esc(g.t)}</h3><button class="icon-btn" data-close aria-label="Close">✕</button></div><div class="modal-body"><p style="margin:0">${esc(g.d)}</p><p style="margin:14px 0 0"><a href="#/glossary" data-link data-close>Open the full glossary →</a></p></div>`);
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+
+/* ----------------------- Theme ----------------------- */
+function initTheme(){
+  const saved=localStorage.getItem("ai-lit-theme");
+  const prefersDark=window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches;
+  const theme=saved||(prefersDark?"dark":"light");
+  applyTheme(theme);
+}
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme",t);
+  const b=$("#themeToggle"); if(b)b.textContent=t==="dark"?"☀️":"🌙";
+}
+$("#themeToggle").addEventListener("click",()=>{
+  const cur=document.documentElement.getAttribute("data-theme");
+  const next=cur==="dark"?"light":"dark";
+  applyTheme(next); localStorage.setItem("ai-lit-theme",next);
+});
+
+/* ----------------------- Views ----------------------- */
+function viewHome(){
+  const p=overallProgress();
+  const next=MODULES.find(m=>!state.modules[m.id])||MODULES[0];
+  return `
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-inner">
+        <span class="eyebrow">✦ AI &amp; Digital Educational Technology</span>
+        <h1>Understand the machines <span>shaping your world.</span></h1>
+        <p class="lede">A guided, interactive review hub for <b>AI Literacy</b> — six modules, flashcards, a practice quiz, a prompt coach and a bias simulator. Everything is aligned with the Hong Kong EDB Technology Education KLA and the Information Literacy Framework.</p>
+        <div class="cta">
+          <a class="btn primary" href="#/module/${next.id}" data-link>${p>0?"Continue learning":"Start Module 1"} →</a>
+          <a class="btn ghost" href="#/quiz" data-link>Take the quiz</a>
+          <a class="btn ghost" href="#/flashcards" data-link>Flashcards</a>
+        </div>
+        <div class="hero-stats">
+          <div class="s"><span class="n">6</span><span class="l">Modules</span></div>
+          <div class="s"><span class="n">${FLASHCARDS.length}</span><span class="l">Flashcards</span></div>
+          <div class="s"><span class="n">${QUIZ.length}</span><span class="l">Quiz questions</span></div>
+          <div class="s"><span class="n">${GLOSSARY.length}</span><span class="l">Glossary terms</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="card" style="display:flex;gap:26px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+        <div style="flex:1;min-width:240px">
+          <span class="eyebrow">Your progress</span>
+          <h2 style="margin-bottom:.2em">${p}% complete</h2>
+          <p style="color:var(--muted);margin-bottom:14px">Modules read, flashcards mastered and your best quiz score — combined. Saved automatically in this browser.</p>
+          <div class="progress-track"><i style="width:${p}%"></i></div>
+        </div>
+        ${ringSVG(p)}
+      </div>
+    </section>
+
+    <section class="section">
+      <span class="eyebrow">Course map</span>
+      <h2>Six modules, one clear path</h2>
+      <p class="lede" style="margin-bottom:24px">From core concepts to responsible use. Work through them in order, or jump to what you need to revise.</p>
+      <div class="grid c3">
+        ${MODULES.map(m=>moduleCard(m)).join("")}
+      </div>
+    </section>
+
+    <section class="section">
+      <span class="eyebrow">Curriculum alignment</span>
+      <h2>Mapped to Hong Kong standards</h2>
+      <div class="grid c2" style="margin-top:6px">
+        <div class="card">
+          <div class="ico">🏫</div>
+          <h3>EDB Technology Education KLA</h3>
+          <p>Covers the junior-secondary AI curriculum strands: AI concepts, data and machine learning, computer vision, natural language processing, generative AI, and AI ethics — revisited here as a review sequence.</p>
+        </div>
+        <div class="card">
+          <div class="ico">📚</div>
+          <h3>Information Literacy Framework</h3>
+          <p>Builds the eight information-literacy capabilities, with emphasis on information evaluation, ethics, IT security and responsible creation — the focus of Module 6.</p>
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+function ringSVG(pct){
+  const r=54, c=2*Math.PI*r, off=c*(1-pct/100);
+  return `<div class="ring" aria-hidden="true">
+    <svg width="132" height="132" viewBox="0 0 132 132">
+      <circle cx="66" cy="66" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="12"/>
+      <circle cx="66" cy="66" r="${r}" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round"
+        stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+      <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#0891b2"/>
+      </linearGradient></defs>
+    </svg>
+    <div class="val"><b>${pct}%</b><small>Overall</small></div>
+  </div>`;
+}
+
+function moduleCard(m){
+  const done=!!state.modules[m.id];
+  return `<article class="card hoverable" data-goto="#/module/${m.id}" tabindex="0" role="link">
+    <div class="ico">${m.icon}</div>
+    <div class="chip ${done?'done':''}">${done?"✓ Completed":"Module "+m.num}</div>
+    <h3 style="margin-top:12px">${esc(m.title)}</h3>
+    <p>${esc(m.tagline)}</p>
+    <div class="meta-row">
+      <span class="chip">⏱ ${m.mins} min</span>
+      <span class="chip p">${esc(m.strand)}</span>
+    </div>
+  </article>`;
+}
+
+function viewModules(){
+  return `
+  <div class="wrap">
+    <div class="section">
+      <span class="eyebrow">Modules</span>
+      <h1>AI Literacy modules</h1>
+      <p class="lede">Six modules taking you from “what is AI?” to using it responsibly. Your reading progress is tracked automatically when you reach the end of a module.</p>
+      <div class="grid c3" style="margin-top:26px">
+        ${MODULES.map(m=>moduleCard(m)).join("")}
+      </div>
+    </div>
+  </div>`;
+}
+
+function viewModule(id){
+  const m=MODULES.find(x=>x.id===id);
+  if(!m)return notFound();
+  const idx=MODULES.indexOf(m);
+  const prev=MODULES[idx-1], next=MODULES[idx+1];
+  const done=!!state.modules[m.id];
+  return `
+  <div class="wrap">
+    <div class="crumb"><a href="#/modules" data-link>Modules</a> <span>›</span> <span>Module ${m.num}</span></div>
+    <div class="module-head">
+      <div class="big-ico">${m.icon}</div>
+      <div style="flex:1;min-width:260px">
+        <span class="chip p">${esc(m.strand)} · ⏱ ${m.mins} min</span>
+        <h1 style="margin:10px 0 .15em">${esc(m.title)}</h1>
+        <p class="lede">${esc(m.tagline)}</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="aside-layout">
+      <div>
+        <div class="content-sec" style="margin-bottom:22px">
+          <h3>🎯 Learning objectives</h3>
+          <ul class="obj-list">${m.objectives.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>
+        </div>
+
+        ${m.sections.map((s,i)=>`
+          <div class="content-sec" id="sec-${s.id}" style="margin-bottom:18px">
+            <h3>${i+1}. ${esc(s.h)}</h3>
+            <p style="margin-bottom:0">${termify(s.p)}</p>
+          </div>`).join("")}
+
+        ${renderTryIt(m)}
+
+        <div class="content-sec" style="margin-top:18px">
+          <h3>💭 Reflect</h3>
+          <p style="color:var(--muted)">${esc(m.reflection)}</p>
+          <textarea id="reflection" placeholder="Type your thoughts here — saved to this browser…">${esc(state.reflections[m.id]||"")}</textarea>
+          <div style="margin-top:10px"><button class="btn sm soft" id="saveReflection">Save reflection</button></div>
+        </div>
+
+        <div class="card" style="margin-top:22px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+          <div>
+            <h3 style="margin-bottom:.2em">${done?"✓ Module completed":"Mark this module as complete"}</h3>
+            <p style="color:var(--muted);margin:0;font-size:.92rem">${done?"Great work — it counts towards your overall progress.":"Finished reading? Tick it off to update your progress."}</p>
+          </div>
+          <button class="btn ${done?'ghost':'primary'}" id="toggleDone" data-mod="${m.id}">${done?"Mark as not done":"Mark complete"}</button>
+        </div>
+
+        <div class="pager">
+          ${prev?`<a class="btn ghost" href="#/module/${prev.id}" data-link>← ${esc(prev.title)}</a>`:`<span></span>`}
+          ${next?`<a class="btn primary" href="#/module/${next.id}" data-link>${esc(next.title)} →</a>`:`<a class="btn primary" href="#/quiz" data-link>Take the quiz →</a>`}
+        </div>
+      </div>
+
+      <aside>
+        <div class="toc">
+          <h4>On this page</h4>
+          <a href="#sec-objectives" data-scroll>Learning objectives</a>
+          ${m.sections.map((s,i)=>`<a href="#sec-${s.id}" data-scroll>${i+1}. ${esc(s.h)}</a>`).join("")}
+          ${m.tryIt?`<a href="#sec-tryit" data-scroll>Try it yourself</a>`:""}
+          <a href="#sec-reflect" data-scroll>Reflect</a>
+          <h4 style="margin-top:16px">Key terms</h4>
+          ${m.keyTerms.map(t=>`<a href="#" data-term="${esc(t)}">${esc(t)}</a>`).join("")}
+        </div>
+      </aside>
+    </div>
+  </div>`;
+}
+
+function renderTryIt(m){
+  if(!m.tryIt)return "";
+  if(m.tryIt==="prompt")return `
+    <div class="content-sec" id="sec-tryit" style="margin-top:18px">
+      <h3>🧪 Try it: the prompt coach</h3>
+      <p style="color:var(--muted)">Type a prompt and watch the checklist. Strong prompts include all five parts: role, task, context, format and constraints.</p>
+      <div class="sim">
+        <textarea id="promptInput" placeholder="e.g. Act as a Form 3 science teacher. Explain photosynthesis in 5 bullet points for a beginner, using simple language and avoiding jargon."></textarea>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn primary sm" id="runPrompt">Analyse prompt</button>
+          <button class="btn ghost sm" id="loadExample">Load a strong example</button>
+        </div>
+        <ul class="check-list" id="promptChecks">${PROMPT_CHECKS.map(c=>`<li data-k="${c.k}"><span class="mk">•</span>${esc(c.label)}</li>`).join("")}</ul>
+        <div id="promptVerdict" style="margin-top:14px;font-weight:700"></div>
+      </div>
+    </div>`;
+  if(m.tryIt==="bias")return `
+    <div class="content-sec" id="sec-tryit" style="margin-top:18px">
+      <h3>🧪 Try it: the data-balance simulator</h3>
+      <p style="color:var(--muted)">A model is only as balanced as its training data. Drag the slider to change how much of the training data comes from Group A, and see how accuracy splits between the two groups.</p>
+      <div class="sim">
+        <div class="slider-row">
+          <label for="biasSlider" style="font-weight:700;font-size:.9rem">Group A share of training data</label>
+          <input type="range" id="biasSlider" min="10" max="90" value="50" step="1" />
+          <b id="biasVal">50%</b>
+        </div>
+        <div class="bars" id="biasBars"></div>
+        <div class="callout tip" style="margin-top:16px"><strong>What to notice</strong>When the data is balanced, both groups get similar accuracy. As it skews, the under-represented group's accuracy collapses — even though the code is identical. Bias lives in the data.</div>
+      </div>
+    </div>`;
+  if(m.tryIt==="nn")return `
+    <div class="content-sec" id="sec-tryit" style="margin-top:18px">
+      <h3>🧪 Try it: forward pass in a neural network</h3>
+      <p style="color:var(--muted)">Press “Run” to send a signal through the network. The input layer receives data, hidden layers extract features, and the output layer produces a prediction.</p>
+      <div class="sim">
+        ${nnSVG()}
+        <div style="text-align:center;margin-top:14px"><button class="btn primary sm" id="runNN">Run forward pass</button></div>
+        <p style="text-align:center;color:var(--muted);font-size:.86rem;margin-top:12px" id="nnCaption">A signal enters, gets transformed layer by layer, and a decision emerges.</p>
+      </div>
+    </div>`;
+  return "";
+}
+
+function nnSVG(){
+  const layers=[3,4,4,2];
+  const W=560,H=250,pad=60;
+  const xs=layers.map((_,i)=>pad+i*((W-2*pad)/(layers.length-1)));
+  let edges="",nodes="";
+  for(let l=0;l<layers.length-1;l++){
+    const a=layers[l],b=layers[l+1];
+    for(let i=0;i<a;i++)for(let j=0;j<b;j++){
+      const y1=H/2+(i-(a-1)/2)*46, y2=H/2+(j-(b-1)/2)*46;
+      edges+=`<line class="nn-edge" data-l="${l}" x1="${xs[l].toFixed(1)}" y1="${y1}" x2="${xs[l+1].toFixed(1)}" y2="${y2}"/>`;
+    }
+  }
+  layers.forEach((n,l)=>{
+    for(let i=0;i<n;i++){
+      const y=H/2+(i-(n-1)/2)*46;
+      nodes+=`<circle class="nn-node" data-l="${l}" cx="${xs[l].toFixed(1)}" cy="${y}" r="15"/>`;
+    }
+  });
+  return `<svg class="nn-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="A neural network with an input layer, two hidden layers and an output layer">
+    <g>${edges}</g><g>${nodes}</g>
+    <text x="${pad}" y="${H-14}" text-anchor="middle" font-size="12" fill="var(--muted)">Input</text>
+    <text x="${xs[1]}" y="${H-14}" text-anchor="middle" font-size="12" fill="var(--muted)">Hidden</text>
+    <text x="${xs[2]}" y="${H-14}" text-anchor="middle" font-size="12" fill="var(--muted)">Hidden</text>
+    <text x="${xs[3]}" y="${H-14}" text-anchor="middle" font-size="12" fill="var(--muted)">Output</text>
+  </svg>`;
+}
+
+function viewFlashcards(){
+  const mastered=cardsMastered();
+  return `
+  <div class="wrap">
+    <div class="section">
+      <span class="eyebrow">Flashcards</span>
+      <h1>Key terms, one flip at a time</h1>
+      <p class="lede">Click a card to reveal the definition. Mark cards you know to track mastery. ${mastered}/${FLASHCARDS.length} mastered so far.</p>
+      <div class="progress-track" style="margin:16px 0 30px"><i style="width:${Math.round(mastered/FLASHCARDS.length*100)}%"></i></div>
+
+      <div class="fc-stage">
+        <div class="fc" id="fcCard" role="button" tabindex="0" aria-label="Flashcard, click to flip">
+          <div class="fc-face fc-front">
+            <div class="tag">Term</div>
+            <div class="term" id="fcTerm">—</div>
+            <div class="hint">Click to reveal definition</div>
+          </div>
+          <div class="fc-face fc-back">
+            <div class="tag">Definition</div>
+            <p id="fcDef" style="font-size:1.05rem;margin:0"></p>
+            <div class="hint">Click to flip back</div>
+          </div>
+        </div>
+      </div>
+      <div class="fc-controls">
+        <button class="btn ghost sm" id="fcPrev">← Prev</button>
+        <button class="btn primary sm" id="fcFlip">Flip</button>
+        <button class="btn soft sm" id="fcKnown">✓ I know this</button>
+        <button class="btn ghost sm" id="fcNext">Next →</button>
+        <button class="btn ghost sm" id="fcShuffle">🔀 Shuffle</button>
+      </div>
+      <div class="fc-count" id="fcCount"></div>
+    </div>
+  </div>`;
+}
+
+function viewQuiz(){
+  return `
+  <div class="wrap">
+    <div class="section">
+      <span class="eyebrow">Practice quiz</span>
+      <h1>Check your understanding</h1>
+      <p class="lede">${QUIZ.length} multiple-choice questions across all six modules. Answer at your own pace — you get feedback and an explanation for each. Best score: <b>${state.quizBest}/${QUIZ.length}</b>.</p>
+      <div class="divider"></div>
+      <div id="quizArea"></div>
+    </div>
+  </div>`;
+}
+
+function viewGlossary(){
+  return `
+  <div class="wrap">
+    <div class="section">
+      <span class="eyebrow">Glossary</span>
+      <h1>${GLOSSARY.length} terms to know</h1>
+      <p class="lede">Every key term in one place. Click any term to expand its definition.</p>
+      <div class="search-wrap" style="max-width:420px;margin:20px 0 24px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--faint)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input class="search-input" id="glossFilter" type="search" placeholder="Filter terms…" style="width:100%;padding-left:36px" aria-label="Filter glossary" />
+      </div>
+      <div class="grid" style="gap:10px" id="glossList">
+        ${GLOSSARY.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(g=>`
+          <details class="glossary-item" data-term="${esc(g.t.toLowerCase())}">
+            <summary>${esc(g.t)}</summary>
+            <div class="body">${esc(g.d)}</div>
+          </details>`).join("")}
+      </div>
+      <p id="glossEmpty" class="empty" style="display:none">No terms match your filter.</p>
+    </div>
+  </div>`;
+}
+
+function viewEthics(){
+  return `
+  <div class="wrap">
+    <div class="section">
+      <span class="eyebrow">Responsible AI</span>
+      <h1>Using AI well, and honestly</h1>
+      <p class="lede">A focused review of the ethical and practical rules that sit alongside the technology — aligned with the EDB Information Literacy Framework for Hong Kong Students.</p>
+    </div>
+
+    <div class="grid c2" style="margin-bottom:22px">
+      <div class="card"><div class="ico">🔒</div><h3>Protect privacy</h3><p>Never type names, ID numbers, addresses, passwords or private photos of yourself or others into a public AI tool. Assume anything you send may be stored and reviewed. Check that a tool is school-approved before use.</p></div>
+      <div class="card"><div class="ico">✍️</div><h3>Work with integrity</h3><p>Use AI to brainstorm, explain or check — not to write work you submit as your own. Declare how you used it. The thinking and the final piece must be yours.</p></div>
+      <div class="card"><div class="ico">🔎</div><h3>Verify before you share</h3><p>AI can hallucinate and deepfakes look real. Confirm claims with a second trusted source, find the original context, and check for signs of manipulation before forwarding.</p></div>
+      <div class="card"><div class="ico">⚖️</div><h3>Watch for bias</h3><p>Ask who is represented in the data and who might be disadvantaged. For decisions about people, insist on fair testing and a human who stays accountable.</p></div>
+      <div class="card"><div class="ico">🙋</div><h3>Keep humans in charge</h3><p>AI should advise, not overrule. For high-stakes choices — grades, discipline, medical matters — a responsible person must review and answer for the outcome.</p></div>
+      <div class="card"><div class="ico">🌏</div><h3>Consider the wider cost</h3><p>Training large models uses significant energy and water. Using AI thoughtfully — not wastefully — is part of being a responsible digital citizen.</p></div>
+    </div>
+
+    <div class="content-sec">
+      <h3>📚 Aligned with the Information Literacy Framework</h3>
+      <p>The framework describes capabilities every Hong Kong student should develop. This site targets four of them directly:</p>
+      <ul class="obj-list">
+        <li><b>Information Evaluation</b> — judging whether AI output is accurate, current and trustworthy (Module 4).</li>
+        <li><b>Information Ethics</b> — using AI honestly and respecting others' rights (Modules 5–6).</li>
+        <li><b>IT Security</b> — protecting personal data when using online tools (Module 6).</li>
+        <li><b>Information Creation</b> — using AI as a responsible creative and study partner (Modules 4 &amp; 6).</li>
+      </ul>
+      <div class="callout" style="margin-top:18px"><strong>Classroom rule of thumb</strong>Before you use any AI tool for schoolwork, ask three questions: Is it approved? Am I sharing private data? Will I declare how I used it?</div>
+    </div>
+  </div>`;
+}
+
+function viewProgress(){
+  const mp=moduleProgress(), cm=cardsMastered(), qp=state.quizBest, ov=overallProgress();
+  return `
+  <div class="wrap">
+    <div class="section">
+      <span class="eyebrow">My progress</span>
+      <h1>Your learning dashboard</h1>
+      <p class="lede">Everything below is stored privately in this browser. Clearing your browser data will reset it.</p>
+
+      <div class="card" style="display:flex;gap:26px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-top:22px">
+        <div style="flex:1;min-width:240px">
+          <h2 style="margin-bottom:.2em">${ov}% overall</h2>
+          <p style="color:var(--muted);margin-bottom:0">The average of your module, flashcard and quiz progress.</p>
+        </div>
+        ${ringSVG(ov)}
+      </div>
+
+      <div class="grid c3" style="margin-top:18px">
+        <div class="stat-tile"><div class="n">${MODULES.filter(m=>state.modules[m.id]).length}/${MODULES.length}</div><div class="l">Modules completed</div></div>
+        <div class="stat-tile"><div class="n">${cm}/${FLASHCARDS.length}</div><div class="l">Flashcards mastered</div></div>
+        <div class="stat-tile"><div class="n">${qp}/${QUIZ.length}</div><div class="l">Best quiz score</div></div>
+        <div class="stat-tile"><div class="n">${state.quizAttempts}</div><div class="l">Quiz attempts</div></div>
+      </div>
+
+      <h2 style="margin-top:34px">Module checklist</h2>
+      <div class="grid" style="gap:10px">
+        ${MODULES.map(m=>`
+          <div class="card" style="display:flex;align-items:center;gap:14px;padding:15px 18px">
+            <span style="font-size:1.4rem">${m.icon}</span>
+            <div style="flex:1;min-width:140px">
+              <a href="#/module/${m.id}" data-link style="font-weight:700;color:var(--text)">${esc(m.title)}</a>
+              <div style="font-size:.82rem;color:var(--muted)">${esc(m.strand)} · ${m.mins} min</div>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.88rem;color:var(--muted)">
+              <input type="checkbox" data-mod="${m.id}" ${state.modules[m.id]?"checked":""} style="width:18px;height:18px;accent-color:var(--primary)" /> done
+            </label>
+          </div>`).join("")}
+      </div>
+
+      <div style="margin-top:30px;display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn primary" href="#/quiz" data-link>Practice quiz</a>
+        <a class="btn ghost" href="#/flashcards" data-link>Review flashcards</a>
+        <button class="btn ghost" id="resetProgress">Reset all progress</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function notFound(){
+  return `<div class="wrap"><div class="section empty">
+    <h1>Page not found</h1>
+    <p>That page doesn't exist. Try the <a href="#/modules" data-link>modules</a>.</p>
+  </div></div>`;
+}
+
+/* ----------------------- Quiz engine ----------------------- */
+const quizRuntime={answers:{},index:0,finished:false};
+function renderQuiz(){
+  const area=$("#quizArea"); if(!area)return;
+  if(quizRuntime.finished){area.innerHTML=quizResult();bindQuizResult();return;}
+  const i=quizRuntime.index, q=QUIZ[i], sel=quizRuntime.answers[i];
+  const dots=QUIZ.map((_,k)=>{
+    let cls="q-dot";
+    if(k===i)cls+=" cur";
+    const a=quizRuntime.answers[k];
+    if(a!==undefined)cls+= a===QUIZ[k].a?" ok":" no";
+    return `<button class="${cls}" data-q="${k}" aria-label="Question ${k+1}">${k+1}</button>`;
+  }).join("");
+  area.innerHTML=`
+    <div class="q-head">
+      <div class="q-dots">${dots}</div>
+      <span class="chip p">Question ${i+1} of ${QUIZ.length}</span>
+    </div>
+    <div class="card">
+      <h3 style="font-size:1.15rem">${esc(q.q)}</h3>
+      <div id="qOptions" style="margin-top:16px">
+        ${q.o.map((o,k)=>{
+          let cls="option";
+          if(sel!==undefined){
+            if(k===q.a)cls+=" correct";
+            else if(k===sel)cls+=" wrong";
+          }
+          return `<div class="${cls}" data-opt="${k}" role="button" tabindex="0"><span class="key">${"ABCD"[k]}</span><span>${esc(o)}</span></div>`;
+        }).join("")}
+      </div>
+      ${sel!==undefined?`<div class="explain callout ${sel===q.a?'tip':''}" style="margin-top:6px"><strong>${sel===q.a?"✓ Correct":"✗ Not quite"}</strong>${esc(q.e)}</div>`:""}
+      <div style="display:flex;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="qPrev" ${i===0?"disabled":""}>← Previous</button>
+        ${i<QUIZ.length-1
+          ? `<button class="btn primary sm" id="qNext" ${sel===undefined?"disabled":""}>Next →</button>`
+          : `<button class="btn primary sm" id="qFinish" ${sel===undefined?"disabled":""}>Finish & see score</button>`}
+      </div>
+    </div>`;
+  bindQuiz();
+}
+function bindQuiz(){
+  const i=quizRuntime.index,q=QUIZ[i],sel=quizRuntime.answers[i];
+  $$("#qOptions .option").forEach(el=>{
+    const pick=()=>{ if(quizRuntime.answers[i]!==undefined)return; quizRuntime.answers[i]=+el.dataset.opt; renderQuiz(); };
+    el.addEventListener("click",pick);
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+  });
+  $$(".q-dot").forEach(d=>d.addEventListener("click",()=>{quizRuntime.index=+d.dataset.q;renderQuiz();}));
+  const prev=$("#qPrev"); if(prev)prev.addEventListener("click",()=>{quizRuntime.index=Math.max(0,i-1);renderQuiz();});
+  const next=$("#qNext"); if(next)next.addEventListener("click",()=>{quizRuntime.index=Math.min(QUIZ.length-1,i+1);renderQuiz();});
+  const fin=$("#qFinish"); if(fin)fin.addEventListener("click",()=>{
+    const score=QUIZ.reduce((s,qq,k)=>s+(quizRuntime.answers[k]===qq.a?1:0),0);
+    state.quizAttempts++; if(score>state.quizBest)state.quizBest=score; state.lastScore=score; save();
+    quizRuntime.finished=true; renderQuiz();
+  });
+}
+function quizResult(){
+  const score=QUIZ.reduce((s,q,k)=>s+(quizRuntime.answers[k]===q.a?1:0),0);
+  const pct=Math.round(score/QUIZ.length*100);
+  const msg=pct>=90?"Outstanding — you have a strong grasp of AI literacy.":pct>=70?"Solid work! Review the missed items and you'll be exam-ready.":pct>=50?"A good start. Revisit the modules for the topics you missed.":"Keep going — work through the modules and try again.";
+  return `
+    <div class="card">
+      <div class="score-hero">
+        <div class="big">${score}/${QUIZ.length}</div>
+        <p style="font-size:1.1rem;font-weight:700;margin-top:8px">${pct}%</p>
+        <p style="color:var(--muted);max-width:44ch;margin:0 auto">${msg}</p>
+      </div>
+      <div class="divider" style="margin:22px 0"></div>
+      <h3>Review your answers</h3>
+      ${QUIZ.map((q,k)=>{
+        const a=quizRuntime.answers[k], ok=a===q.a;
+        return `<div class="card" style="box-shadow:none;margin-bottom:12px;border-left:4px solid ${ok?'var(--success)':'var(--danger)'}">
+          <div class="chip ${ok?'done':''}" style="background:${ok?'var(--success-soft)':'var(--danger-soft)'};color:${ok?'var(--success)':'var(--danger)'}">${ok?"✓ Correct":"✗ Incorrect"}</div>
+          <p style="font-weight:700;margin:10px 0 6px">${k+1}. ${esc(q.q)}</p>
+          <p style="font-size:.9rem;color:var(--muted);margin:0">
+            Your answer: <b style="color:${ok?'var(--success)':'var(--danger)'}">${a!==undefined?esc(q.o[a]):"Not answered"}</b><br/>
+            ${ok?"":`Correct answer: <b style="color:var(--success)">${esc(q.o[q.a])}</b><br/>`}
+            ${esc(q.e)}
+          </p>
+        </div>`;
+      }).join("")}
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn primary" id="retryQuiz">Try again</button>
+        <a class="btn ghost" href="#/progress" data-link>See my progress</a>
+      </div>
+    </div>`;
+}
+function bindQuizResult(){
+  const r=$("#retryQuiz");
+  if(r)r.addEventListener("click",()=>{quizRuntime.answers={};quizRuntime.index=0;quizRuntime.finished=false;renderQuiz();});
+}
+
+/* ----------------------- Flashcard engine ----------------------- */
+const fcState={order:FLASHCARDS.map((_,i)=>i),pos:0,flipped:false};
+function renderFlashcard(){
+  const card=$("#fcCard"); if(!card)return;
+  const c=FLASHCARDS[fcState.order[fcState.pos]];
+  card.classList.toggle("flipped",fcState.flipped);
+  $("#fcTerm").textContent=c.t;
+  $("#fcDef").textContent=c.d;
+  $("#fcCount").textContent=`Card ${fcState.pos+1} of ${FLASHCARDS.length} · ${cardsMastered()} mastered`;
+  const known=$("#fcKnown");
+  if(state.cards[cardKey(c)]){known.textContent="✓ Known";known.classList.remove("soft");known.classList.add("primary");}
+  else{known.textContent="✓ I know this";known.classList.add("soft");known.classList.remove("primary");}
+}
+function bindFlashcards(){
+  const card=$("#fcCard"); if(!card)return;
+  const flip=()=>{fcState.flipped=!fcState.flipped;renderFlashcard();};
+  card.addEventListener("click",flip);
+  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip();}});
+  $("#fcFlip").addEventListener("click",flip);
+  $("#fcNext").addEventListener("click",()=>{fcState.pos=(fcState.pos+1)%FLASHCARDS.length;fcState.flipped=false;renderFlashcard();});
+  $("#fcPrev").addEventListener("click",()=>{fcState.pos=(fcState.pos-1+FLASHCARDS.length)%FLASHCARDS.length;fcState.flipped=false;renderFlashcard();});
+  $("#fcShuffle").addEventListener("click",()=>{
+    for(let i=fcState.order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fcState.order[i],fcState.order[j]]=[fcState.order[j],fcState.order[i]];}
+    fcState.pos=0;fcState.flipped=false;renderFlashcard();toast("Deck shuffled");
+  });
+  $("#fcKnown").addEventListener("click",()=>{
+    const c=FLASHCARDS[fcState.order[fcState.pos]];
+    state.cards[cardKey(c)]=!state.cards[cardKey(c)]; save(); renderFlashcard();
+    toast(state.cards[cardKey(c)]?"Marked as known":"Marked as not known");
+  });
+  renderFlashcard();
+}
+
+/* ----------------------- Simulators ----------------------- */
+function bindPromptCoach(){
+  const input=$("#promptInput"); if(!input)return;
+  const run=()=>{
+    const s=input.value;
+    let met=0;
+    PROMPT_CHECKS.forEach(c=>{
+      const ok=c.test(s);
+      if(ok)met++;
+      const li=$(`#promptChecks li[data-k="${c.k}"]`);
+      li.classList.toggle("met",ok);
+      li.querySelector(".mk").textContent=ok?"✓":"•";
+    });
+    const total=PROMPT_CHECKS.length;
+    const pct=Math.round(met/total*100);
+    const v=$("#promptVerdict");
+    let label,tone;
+    if(pct>=85){label="Excellent prompt — clear and complete.";tone="var(--success)";}
+    else if(pct>=50){label="Decent — add the missing parts to sharpen the output.";tone="var(--warn)";}
+    else{label="Vague — the AI will have to guess. Add role, task, context, format and constraints.";tone="var(--danger)";}
+    v.innerHTML=`<span style="color:${tone}">${label}</span> <span class="chip">${met}/${total} checks passed</span>`;
+  };
+  $("#runPrompt").addEventListener("click",run);
+  $("#loadExample").addEventListener("click",()=>{
+    input.value="Act as a Form 3 science teacher. Explain how photosynthesis works in 5 bullet points for a beginner student, using simple language and avoiding jargon.";
+    run();
+  });
+}
+function bindBiasSim(){
+  const slider=$("#biasSlider"); if(!slider)return;
+  const update=()=>{
+    const a=+slider.value, b=100-a;
+    $("#biasVal").textContent=a+"%";
+    // Illustrative: a group's accuracy rises with its share of training data
+    const accA=Math.round(60+40*Math.min(1,a/60));
+    const accB=Math.round(60+40*Math.min(1,b/60));
+    const bars=$("#biasBars");
+    bars.innerHTML=`
+      ${bar("Group A",accA,"var(--primary)")}
+      ${bar("Group B",accB,"var(--accent)")}
+      <div style="font-size:.82rem;color:var(--muted);margin-top:4px">Accuracy gap: <b style="color:${Math.abs(accA-accB)>8?'var(--danger)':'var(--success)'}">${Math.abs(accA-accB)} points</b> ${Math.abs(accA-accB)>8?"— a fairness problem":""}</div>`;
+  };
+  const bar=(label,val,color)=>`<div class="bar-row"><span>${label}</span><div class="b"><i style="width:${val}%;background:${color}"></i></div><span>${val}%</span></div>`;
+  slider.addEventListener("input",update);
+  update();
+}
+function bindNN(){
+  const btn=$("#runNN"); if(!btn)return;
+  btn.addEventListener("click",()=>{
+    const nodes=$$(".nn-node"), edges=$$(".nn-edge");
+    nodes.forEach(n=>n.classList.remove("active")); edges.forEach(e=>e.classList.remove("active"));
+    const cap=$("#nnCaption");
+    [0,1,2,3].forEach((layer,li)=>{
+      setTimeout(()=>{
+        nodes.forEach(n=>{if(+n.dataset.l===layer)n.classList.add("active");});
+        edges.forEach(e=>{if(+e.dataset.l===layer-1||+e.dataset.l===layer)e.classList.add("active");});
+        const msgs=["Input received","Hidden layer 1: extracting basic features","Hidden layer 2: combining into patterns","Output layer: prediction produced ✓"];
+        if(cap)cap.textContent=msgs[li];
+      },li*550);
+    });
+  });
+}
+
+/* ----------------------- Progress bindings ----------------------- */
+function bindModule(){
+  const btn=$("#toggleDone"); if(btn)btn.addEventListener("click",()=>{
+    const id=btn.dataset.mod; state.modules[id]=!state.modules[id]; save();
+    toast(state.modules[id]?"Module marked complete ✓":"Module unmarked");
+    route();
+  });
+  const saveRef=$("#saveReflection"); if(saveRef)saveRef.addEventListener("click",()=>{
+    const id=location.hash.split("/")[2]; const el=$("#reflection");
+    if(el){state.reflections[id]=el.value;save();toast("Reflection saved");}
+  });
+  $$("[data-term]").forEach(el=>{ if(el.classList.contains("term-pill"))return; el.addEventListener("click",e=>{
+    e.preventDefault(); const t=el.dataset.term; const g=GLOSSARY.find(x=>x.t.toLowerCase()===t.toLowerCase());
+    if(g)openModal(`<div class="modal-head"><h3 style="margin:0">${esc(g.t)}</h3><button class="icon-btn" data-close aria-label="Close">✕</button></div><div class="modal-body"><p style="margin:0">${esc(g.d)}</p></div>`);
+  });});
+  $$("[data-scroll]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const t=document.getElementById(a.getAttribute("href").slice(1));if(t)t.scrollIntoView({behavior:"smooth",block:"start"});}));
+  // reflection anchor target
+  const refl=$("#reflection"); if(refl)refl.closest(".content-sec").id="sec-reflect";
+  const obj=$(".obj-list"); if(obj)obj.closest(".content-sec").id="sec-objectives";
+}
+function bindGlossary(){
+  const f=$("#glossFilter"); if(!f)return;
+  f.addEventListener("input",()=>{
+    const q=f.value.toLowerCase().trim(); let shown=0;
+    $$(".glossary-item").forEach(el=>{
+      const match=el.dataset.term.includes(q);
+      el.style.display=match?"":"none"; if(match)shown++;
+    });
+    $("#glossEmpty").style.display=shown?"none":"block";
+  });
+}
+function bindProgress(){
+  $$('input[type=checkbox][data-mod]').forEach(cb=>cb.addEventListener("change",()=>{
+    state.modules[cb.dataset.mod]=cb.checked; save(); route();
+  }));
+  const r=$("#resetProgress"); if(r)r.addEventListener("click",()=>{
+    if(confirm("Reset all progress? This cannot be undone.")){
+      state=defaultState(); save(); toast("Progress reset"); route();
+    }
+  });
+}
+
+/* ----------------------- Router ----------------------- */
+function parseHash(){
+  const h=location.hash.replace(/^#/,"")||"/";
+  const parts=h.split("/").filter(Boolean);
+  return parts;
+}
+function route(){
+  const parts=parseHash();
+  const app=$("#app");
+  window.scrollTo({top:0,behavior:"instant" in window?"instant":"auto"});
+  let html;
+  if(parts.length===0)html=viewHome();
+  else if(parts[0]==="modules")html=viewModules();
+  else if(parts[0]==="module"&&parts[1])html=viewModule(parts[1]);
+  else if(parts[0]==="flashcards")html=viewFlashcards();
+  else if(parts[0]==="quiz")html=viewQuiz();
+  else if(parts[0]==="glossary")html=viewGlossary();
+  else if(parts[0]==="ethics")html=viewEthics();
+  else if(parts[0]==="progress")html=viewProgress();
+  else html=notFound();
+  app.innerHTML=html;
+
+  // Active nav
+  const nav=parts[0]||"";
+  $$("#navLinks a").forEach(a=>{
+    const target=a.getAttribute("href").replace("#/","").split("/")[0];
+    a.classList.toggle("active",target===nav||(nav===""&&target===""));
+  });
+
+  // Per-view bindings
+  if(parts[0]==="module"){bindModule();bindPromptCoach();bindBiasSim();bindNN();}
+  if(parts[0]==="flashcards")bindFlashcards();
+  if(parts[0]==="quiz"){quizRuntime.answers={};quizRuntime.index=0;quizRuntime.finished=false;renderQuiz();}
+  if(parts[0]==="glossary")bindGlossary();
+  if(parts[0]==="progress")bindProgress();
+  if(parts.length===0||parts[0]==="modules"){bindCardLinks();}
+
+  // close mobile menu
+  $("#navLinks").classList.remove("open");
+  $("#menuToggle").setAttribute("aria-expanded","false");
+}
+function bindCardLinks(){
+  $$("[data-goto]").forEach(el=>{
+    const go=()=>{location.hash=el.dataset.goto.replace(/^#/,"");};
+    el.addEventListener("click",go);
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+  });
+}
+window.addEventListener("hashchange",route);
+
+/* ----------------------- Search ----------------------- */
+function buildSearchIndex(){
+  const idx=[];
+  MODULES.forEach(m=>{
+    idx.push({t:m.title,d:m.tagline,k:"Module",go:"#/module/"+m.id});
+    m.sections.forEach(s=>idx.push({t:s.h,d:strip(s.p).slice(0,120)+"…",k:"Module · "+m.title,go:"#/module/"+m.id}));
+  });
+  FLASHCARDS.forEach(c=>idx.push({t:c.t,d:c.d,k:"Flashcard",go:"#/flashcards"}));
+  GLOSSARY.forEach(g=>idx.push({t:g.t,d:g.d,k:"Glossary",go:"#/glossary"}));
+  QUIZ.forEach((q,i)=>idx.push({t:strip(q.q),d:"Practice question "+(i+1),k:"Quiz",go:"#/quiz"}));
+  return idx;
+}
+function strip(html){const d=document.createElement("div");d.innerHTML=html;return d.textContent||"";}
+const SEARCH_INDEX=buildSearchIndex();
+function bindSearch(){
+  const input=$("#searchInput"), box=$("#searchResults");
+  const run=()=>{
+    const q=input.value.toLowerCase().trim();
+    if(!q){box.classList.remove("open");box.innerHTML="";return;}
+    const hits=SEARCH_INDEX.filter(x=>(x.t+" "+x.d+" "+x.k).toLowerCase().includes(q)).slice(0,12);
+    box.innerHTML=hits.length?hits.map((h,i)=>`<a class="sr-item" href="${h.go}" data-link><div class="k">${esc(h.k)}</div><div class="t">${esc(h.t)}</div><div class="d">${esc(h.d)}</div></a>`).join(""):`<div class="sr-empty">No results for “${esc(q)}”</div>`;
+    box.classList.add("open");
+  };
+  input.addEventListener("input",run);
+  input.addEventListener("focus",()=>{if(input.value.trim())run();});
+  document.addEventListener("click",e=>{if(!e.target.closest(".search-wrap"))box.classList.remove("open");});
+  input.addEventListener("keydown",e=>{if(e.key==="Escape"){input.value="";box.classList.remove("open");input.blur();}});
+  // delegate clicks inside results
+  box.addEventListener("click",e=>{
+    const a=e.target.closest(".sr-item"); if(a){input.value="";box.classList.remove("open");}
+  });
+}
+
+/* ----------------------- Global nav delegation ----------------------- */
+document.addEventListener("click",e=>{
+  const link=e.target.closest("a[data-link]");
+  if(!link)return;
+  // close menu & search
+  $("#navLinks").classList.remove("open");
+  $("#menuToggle").setAttribute("aria-expanded","false");
+});
+$("#menuToggle").addEventListener("click",()=>{
+  const open=$("#navLinks").classList.toggle("open");
+  $("#menuToggle").setAttribute("aria-expanded",open?"true":"false");
+});
+
+/* ----------------------- Boot ----------------------- */
+initTheme();
+bindSearch();
+route();
+</script>
 </body>
 </html>
