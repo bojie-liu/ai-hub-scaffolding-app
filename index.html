@@ -1,16 +1,2525 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Basic HTML Project</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="ITC1009 AI Literacy — Generative AI Tools for Everyday Creativity. A bilingual interactive revision companion for The Education University of Hong Kong: modules, toolbox, prompt lab, ethics, quiz, flashcards and progress tracking." />
+<meta name="theme-color" content="#4f46e5" />
+<title>ITC1009 · Generative AI Tools for Everyday Creativity — Revision Companion</title>
+<style>
+/* ============================================================
+   ITC1009 AI Literacy — Interactive Revision Companion
+   Design system: tokens, layout, components, responsive, print
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+
+:root{
+  --bg:#f5f6fb; --bg-2:#eaedf9; --surface:#ffffff; --surface-2:#f9fafd; --surface-3:#f1f3fa;
+  --text:#14162a; --text-2:#303650; --muted:#5a6076;
+  --border:#e2e5f1; --border-2:#cfd4e6;
+  --accent:#4f46e5; --accent-soft:#eef0ff; --accent-ink:#3730a3;
+  --accent-2:#0d9488; --accent-2-soft:#e6f7f4;
+  --ok:#157f3c; --ok-soft:#e6f6eb; --warn:#b45309; --warn-soft:#fdf3e2; --bad:#cf2a2a; --bad-soft:#fdecea;
+  --gold:#a16207;
+  --shadow-sm:0 1px 2px rgba(18,22,45,.06);
+  --shadow:0 2px 4px rgba(18,22,45,.06), 0 10px 28px rgba(18,22,45,.08);
+  --shadow-lg:0 18px 60px rgba(18,22,45,.18);
+  --radius:16px; --radius-sm:10px; --radius-lg:22px; --radius-pill:999px;
+  --maxw:1180px; --header-h:62px;
+  --font:"Segoe UI",system-ui,-apple-system,"Helvetica Neue","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans-zh:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+
+html[data-theme="dark"]{
+  --bg:#0a0b15; --bg-2:#0e1020; --surface:#141830; --surface-2:#1a1f3a; --surface-3:#20264a;
+  --text:#eaeefb; --text-2:#cbd2ea; --muted:#9aa3c2;
+  --border:#272d4b; --border-2:#39406a;
+  --accent:#918cf9; --accent-soft:#1e1f45; --accent-ink:#c3bfff;
+  --accent-2:#2dd4bf; --accent-2-soft:#12302e;
+  --ok:#4ade80; --ok-soft:#122a1d; --warn:#fbbf24; --warn-soft:#2d2410; --bad:#f87171; --bad-soft:#2e1717;
+  --gold:#f5c453;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+  --shadow:0 2px 6px rgba(0,0,0,.45), 0 14px 34px rgba(0,0,0,.5);
+  --shadow-lg:0 22px 70px rgba(0,0,0,.65);
+}
+
+/* ---------- base ---------- */
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text); font-family:var(--font);
+  font-size:16px; line-height:1.62; -webkit-font-smoothing:antialiased; overflow-wrap:break-word;
+}
+h1,h2,h3,h4{line-height:1.25; margin:0 0 .5em; font-weight:700; letter-spacing:-.01em; color:var(--text)}
+h1{font-size:clamp(1.7rem,3.6vw,2.6rem)}
+h2{font-size:clamp(1.32rem,2.3vw,1.72rem)}
+h3{font-size:1.1rem}
+h4{font-size:.98rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted)}
+p{margin:0 0 1em}
+a{color:var(--accent-ink); text-decoration:none}
+a:hover{text-decoration:underline}
+ul,ol{margin:0 0 1em; padding-left:1.25em}
+li{margin:.28em 0}
+code,kbd,pre{font-family:var(--mono); font-size:.88em}
+code{background:var(--surface-3); border:1px solid var(--border); border-radius:6px; padding:.12em .38em}
+kbd{background:var(--surface-2); border:1px solid var(--border-2); border-bottom-width:2px; border-radius:6px; padding:.1em .45em; font-size:.78rem}
+hr{border:0; border-top:1px solid var(--border); margin:1.6rem 0}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px; border-radius:6px}
+.zh{font-family:var(--sans-zh)}
+html[data-lang="en"] .zh{display:none!important}
+html[data-lang="zh"] .en{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- layout ---------- */
+.wrap{width:100%; max-width:var(--maxw); margin-inline:auto; padding:0 clamp(14px,3vw,28px)}
+.skip{position:absolute; left:-999px; top:0; z-index:999; background:var(--accent); color:#fff; padding:.6rem 1rem; border-radius:0 0 10px 0}
+.skip:focus{left:0}
+
+/* ---------- header / nav ---------- */
+header.site{
+  position:sticky; top:0; z-index:120;
+  background:var(--surface); background:color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter:saturate(180%) blur(14px); border-bottom:1px solid var(--border);
+}
+.bar{display:flex; align-items:center; gap:.75rem; height:var(--header-h)}
+.brand{display:flex; align-items:center; gap:.6rem; min-width:0; flex:0 0 auto}
+.brand .mark{
+  width:34px;height:34px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; font-weight:800; font-size:.82rem; letter-spacing:-.02em;
+}
+.brand .txt{display:flex; flex-direction:column; line-height:1.15; min-width:0}
+.brand b{font-size:.94rem}
+.brand small{font-size:.7rem; color:var(--muted); letter-spacing:.04em; text-transform:uppercase}
+nav.main{flex:1 1 auto; min-width:0; overflow:hidden}
+nav.main ul{
+  display:flex; gap:.1rem; list-style:none; margin:0; padding:0; overflow-x:auto; scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+nav.main ul::-webkit-scrollbar{display:none}
+nav.main a{
+  display:flex; align-items:center; gap:.34rem; padding:.42rem .58rem; border-radius:9px;
+  font-size:.83rem; font-weight:600; color:var(--muted); white-space:nowrap; border:1px solid transparent;
+}
+nav.main a:hover{background:var(--surface-3); color:var(--text); text-decoration:none}
+nav.main a.on{background:var(--accent-soft); color:var(--accent-ink); border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+nav.main a i{font-style:normal; font-size:.95rem}
+.tools{display:flex; align-items:center; gap:.4rem; flex:0 0 auto}
+.iconbtn{
+  width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--surface);
+  color:var(--text-2); cursor:pointer; display:grid; place-items:center; font-size:1rem; transition:.16s;
+}
+.iconbtn:hover{background:var(--surface-3); border-color:var(--border-2); color:var(--text)}
+.iconbtn.wide{width:auto; padding:0 .6rem; font-size:.8rem; font-weight:700; gap:.35rem; display:flex; align-items:center}
+#menuBtn{display:none}
+.mobile-menu{display:none; border-top:1px solid var(--border); background:var(--surface); padding:.5rem 0 .9rem}
+.mobile-menu.open{display:block}
+.mobile-menu ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.3rem}
+.mobile-menu a{display:flex;align-items:center;gap:.45rem;padding:.5rem .6rem;border-radius:9px;font-size:.88rem;font-weight:600;color:var(--text-2)}
+.mobile-menu a:hover,.mobile-menu a.on{background:var(--accent-soft);color:var(--accent-ink);text-decoration:none}
+@media (max-width:1080px){ nav.main{display:none} #menuBtn{display:grid} }
+@media (max-width:560px){ .brand small{display:none} .tools .wide span{display:none} }
+
+#progressBar{position:fixed;top:0;left:0;height:3px;width:0;z-index:200;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s linear}
+
+/* ---------- page shell ---------- */
+main{padding:clamp(1.2rem,3vw,2.2rem) 0 3rem; min-height:60vh}
+.page{display:none; animation:fade .28s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}html{scroll-behavior:auto}}
+
+.page-head{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between;margin-bottom:1.3rem}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);
+  padding:.28rem .6rem;border-radius:var(--radius-pill);margin-bottom:.55rem
+}
+.lede{font-size:1.02rem;color:var(--muted);max-width:70ch;margin:0}
+
+/* ---------- surfaces / cards ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:clamp(1rem,2.4vw,1.5rem);box-shadow:var(--shadow-sm)}
+.card.pad-lg{padding:clamp(1.3rem,3vw,2.2rem)}
+.card+.card{margin-top:1rem}
+.grid{display:grid;gap:1rem}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.span2{grid-column:span 2}
+@media (max-width:760px){.span2{grid-column:auto}}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;border-radius:var(--radius-lg);padding:clamp(1.4rem,4vw,3rem);
+  background:linear-gradient(150deg,var(--surface),var(--surface-2));
+  background:
+    radial-gradient(1100px 420px at 88% -10%, color-mix(in srgb,var(--accent-2) 26%,transparent), transparent 60%),
+    radial-gradient(900px 460px at 8% 110%, color-mix(in srgb,var(--accent) 30%,transparent), transparent 62%),
+    linear-gradient(150deg,var(--surface),var(--surface-2));
+  border:1px solid var(--border); box-shadow:var(--shadow);
+}
+.hero h1{margin-bottom:.4rem}
+.hero .sub{font-size:clamp(1rem,1.8vw,1.2rem);color:var(--text-2);max-width:60ch}
+.hero .zhsub{font-size:1rem;color:var(--muted);margin-top:-.2rem}
+.cta{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}
+
+.btn{
+  display:inline-flex;align-items:center;gap:.45rem;padding:.62rem 1.05rem;border-radius:11px;font-size:.9rem;font-weight:700;
+  border:1px solid var(--border-2);background:var(--surface);color:var(--text);cursor:pointer;transition:.16s;text-decoration:none
+}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm);text-decoration:none}
+.btn.primary{background:var(--accent);background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--accent-2)));border-color:transparent;color:#fff}
+.btn.ghost{background:transparent}
+.btn.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent-ink)}
+.btn.teal{background:var(--accent-2-soft);border-color:transparent;color:var(--accent-2)}
+.btn.danger{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
+.btn.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.btn.sm{padding:.4rem .7rem;font-size:.8rem;border-radius:9px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none!important}
+.btn-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+
+/* ---------- stat chips ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.7rem;margin-top:1.4rem}
+.stat{background:var(--surface);background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--border);border-radius:13px;padding:.7rem .8rem}
+.stat b{display:block;font-size:1.35rem;line-height:1.1;color:var(--accent-ink)}
+.stat span{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+
+/* ---------- feature / link cards ---------- */
+.linkcard{
+  display:flex;flex-direction:column;gap:.4rem;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1rem 1.1rem;box-shadow:var(--shadow-sm);transition:.18s;color:inherit;height:100%
+}
+.linkcard:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent);transform:translateY(-2px);box-shadow:var(--shadow);text-decoration:none}
+.linkcard .ic{font-size:1.5rem}
+.linkcard b{font-size:.98rem}
+.linkcard p{margin:0;font-size:.86rem;color:var(--muted)}
+.linkcard .go{margin-top:.35rem;font-size:.8rem;font-weight:800;color:var(--accent-ink)}
+
+/* ---------- timeline ---------- */
+.timeline{list-style:none;margin:0;padding:0;counter-reset:tl}
+.timeline li{position:relative;padding:.1rem 0 1.1rem 2.6rem;counter-increment:tl;border-left:2px dashed var(--border-2);margin-left:.85rem}
+.timeline li:last-child{border-left-color:transparent;padding-bottom:0}
+.timeline li::before{
+  content:"W" counter(tl);position:absolute;left:-1.05rem;top:.05rem;width:2.1rem;height:2.1rem;border-radius:50%;
+  display:grid;place-items:center;font-size:.72rem;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 0 0 4px var(--bg)
+}
+.timeline b{display:block}
+.timeline span{font-size:.87rem;color:var(--muted)}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:520px}
+caption{caption-side:top;text-align:left;font-size:.78rem;color:var(--muted);padding:.7rem .9rem 0}
+th,td{padding:.62rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+thead th{background:var(--surface-3);font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2);background:color-mix(in srgb,var(--accent) 5%,transparent)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+
+/* ---------- weights ---------- */
+.weight{display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem}
+.weight .lbl{flex:1 1 auto;font-size:.88rem;font-weight:600}
+.weight .pct{font-variant-numeric:tabular-nums;font-weight:800;color:var(--accent-ink);font-size:.88rem;width:3.4rem;text-align:right}
+.meter{height:8px;border-radius:99px;background:var(--surface-3);overflow:hidden;border:1px solid var(--border)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:99px}
+
+/* ---------- pills / tags ---------- */
+.pill{display:inline-flex;align-items:center;gap:.3rem;font-size:.74rem;font-weight:800;padding:.2rem .55rem;border-radius:var(--radius-pill);background:var(--surface-3);color:var(--muted);border:1px solid var(--border)}
+.pill.accent{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+.pill.teal{background:var(--accent-2-soft);color:var(--accent-2);border-color:transparent}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.pill.gold{background:var(--warn-soft);background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold);border-color:transparent}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem}
+
+/* ---------- accordion (modules) ---------- */
+.acc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+.acc+.acc{margin-top:.8rem}
+.acc>summary{
+  list-style:none;cursor:pointer;padding:1rem 1.1rem;display:flex;align-items:center;gap:.8rem;font-weight:700;
+}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary:hover{background:var(--surface-2)}
+.acc>summary .no{
+  flex:0 0 auto;width:2rem;height:2rem;border-radius:10px;display:grid;place-items:center;font-size:.85rem;
+  background:var(--accent-soft);color:var(--accent-ink)
+}
+.acc>summary .ttl{flex:1 1 auto;min-width:0}
+.acc>summary .ttl b{display:block;font-size:1rem}
+.acc>summary .ttl span{display:block;font-size:.83rem;font-weight:500;color:var(--muted)}
+.acc>summary .caret{transition:.2s;color:var(--muted);flex:0 0 auto}
+.acc[open]>summary .caret{transform:rotate(180deg)}
+.acc .body{padding:.2rem 1.1rem 1.2rem;border-top:1px solid var(--border);background:var(--surface-2)}
+.acc .body h4{margin-top:1.1rem}
+.subblock{border-left:3px solid var(--accent-2);background:var(--surface);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:.6rem .85rem;margin:.7rem 0;font-size:.88rem}
+.subblock b{color:var(--accent-2)}
+
+/* ---------- tool / glossary cards ---------- */
+.tool{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:.5rem}
+.tool .top{display:flex;align-items:center;gap:.6rem}
+.tool .top .ic{font-size:1.4rem}
+.tool .top b{font-size:.97rem;line-height:1.25}
+.tool p{margin:0;font-size:.86rem;color:var(--text-2)}
+.tool .watch{font-size:.83rem;color:var(--warn);background:var(--warn-soft);border-radius:9px;padding:.45rem .6rem}
+.tool .watch b{color:var(--warn)}
+.filters{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+.chip{
+  border:1px solid var(--border-2);background:var(--surface);color:var(--text-2);border-radius:var(--radius-pill);
+  padding:.34rem .75rem;font-size:.82rem;font-weight:700;cursor:pointer;transition:.16s
+}
+.chip:hover{background:var(--surface-3)}
+.chip.on{background:var(--accent);border-color:transparent;color:#fff}
+
+/* ---------- forms ---------- */
+label.fl{display:block;font-size:.8rem;font-weight:800;color:var(--muted);margin:.7rem 0 .25rem;letter-spacing:.02em}
+input[type=text],input[type=search],select,textarea{
+  width:100%;padding:.6rem .75rem;border-radius:11px;border:1px solid var(--border-2);background:var(--surface);
+  color:var(--text);font-family:inherit;font-size:.9rem;line-height:1.5
+}
+textarea{resize:vertical;min-height:76px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 30%,transparent);outline-offset:0}
+.hint{font-size:.79rem;color:var(--muted);margin:.25rem 0 0}
+pre.out{
+  background:var(--surface-3);border:1px dashed var(--border-2);border-radius:var(--radius-sm);padding:.85rem;
+  white-space:pre-wrap;word-break:break-word;font-size:.85rem;line-height:1.6;margin:.6rem 0;max-height:340px;overflow:auto
+}
+.scorebar{display:flex;align-items:center;gap:.7rem;margin:.7rem 0}
+.scorebar .num{font-size:1.5rem;font-weight:800;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.tips{list-style:none;margin:.4rem 0;padding:0;font-size:.85rem}
+.tips li{padding-left:1.5rem;position:relative}
+.tips li::before{position:absolute;left:0;top:0}
+.tips li.good::before{content:"✓";color:var(--ok);font-weight:900}
+.tips li.improve::before{content:"→";color:var(--warn);font-weight:900}
+
+/* ---------- scenarios ---------- */
+.scenario{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;box-shadow:var(--shadow-sm)}
+.scenario h3{display:flex;gap:.5rem;align-items:flex-start}
+.scenario h3 .ic{font-size:1.3rem;line-height:1}
+.optlist{display:grid;gap:.45rem;margin:.8rem 0 0}
+.opt{
+  text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:11px;
+  padding:.62rem .8rem;font-size:.88rem;cursor:pointer;transition:.16s;line-height:1.5
+}
+.opt:hover{background:var(--surface-3);border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.opt .fb{display:block;font-weight:500;font-size:.82rem;margin-top:.4rem;color:var(--text-2)}
+.opt[disabled]{cursor:default}
+
+/* ---------- checklist ---------- */
+.checklist{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.checklist li{
+  display:flex;gap:.7rem;align-items:flex-start;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:.7rem .85rem;transition:.16s
+}
+.checklist li.done{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.checklist input{width:20px;height:20px;accent-color:var(--accent);margin-top:.15rem;flex:0 0 auto;cursor:pointer}
+.checklist label{cursor:pointer;font-size:.9rem}
+
+/* ---------- quiz ---------- */
+.quizmeta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.qbar{height:7px;border-radius:99px;background:var(--surface-3);overflow:hidden;border:1px solid var(--border)}
+.qbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s}
+.qtext{font-size:1.06rem;font-weight:700;margin:.9rem 0 1rem}
+.qopts{display:grid;gap:.5rem}
+.qopt{
+  display:flex;gap:.7rem;align-items:flex-start;text-align:left;border:1px solid var(--border-2);background:var(--surface-2);
+  border-radius:12px;padding:.7rem .85rem;font-size:.9rem;cursor:pointer;transition:.16s;line-height:1.5;color:var(--text);width:100%
+}
+.qopt:hover:not([disabled]){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.qopt .key{
+  flex:0 0 auto;width:1.55rem;height:1.55rem;border-radius:7px;display:grid;place-items:center;font-size:.75rem;font-weight:800;
+  background:var(--surface-3);color:var(--muted);border:1px solid var(--border)
+}
+.qopt.correct{background:var(--ok-soft);border-color:var(--ok)}
+.qopt.correct .key{background:var(--ok);color:#fff;border-color:transparent}
+.qopt.incorrect{background:var(--bad-soft);border-color:var(--bad)}
+.qopt.incorrect .key{background:var(--bad);color:#fff;border-color:transparent}
+.explain{margin-top:.9rem;border-left:4px solid var(--accent);background:var(--surface-2);border-radius:0 12px 12px 0;padding:.7rem .9rem;font-size:.88rem}
+.explain b{color:var(--accent-ink)}
+.ring{width:130px;height:130px;flex:0 0 auto}
+.ring .bg{fill:none;stroke:var(--surface-3);stroke-width:11}
+.ring .fg{fill:none;stroke:url(#ringGrad);stroke-width:11;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset .6s ease}
+.ringwrap{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+.ringnum{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums}
+.topicbars{display:grid;gap:.5rem;margin-top:1rem}
+.topicbar{display:grid;grid-template-columns:1fr auto;gap:.3rem .8rem;align-items:center;font-size:.84rem}
+.topicbar .meter{grid-column:1/-1}
+
+/* ---------- flashcards ---------- */
+.deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.fcard{perspective:1200px;height:230px}
+.fcard .inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.fcard.flip .inner{transform:rotateY(180deg)}
+.fcard .face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--radius);
+  border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow-sm);padding:1.1rem;
+  display:flex;flex-direction:column;justify-content:space-between;overflow:auto
+}
+.fcard .back{transform:rotateY(180deg);background:linear-gradient(160deg,var(--surface),var(--accent-soft))}
+.fcard .term{font-size:1.08rem;font-weight:800}
+.fcard .deftxt{font-size:.86rem;color:var(--text-2);margin-top:.6rem;line-height:1.6}
+.fcard .foot{display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-top:.6rem}
+.fcard.mastered .face{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok), var(--shadow-sm)}
+.fcard.mastered .face.back{box-shadow:0 0 0 2px var(--ok), var(--shadow-sm)}
+.flashbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.fkeys{font-size:.78rem;color:var(--muted)}
+.fkeys kbd{margin:0 .15rem}
+
+/* ---------- glossary ---------- */
+.glist{display:grid;gap:.6rem}
+.gitem{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.8rem .95rem}
+.gitem h3{margin:0;font-size:.98rem;display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+.gitem p{margin:.35rem 0 0;font-size:.87rem;color:var(--text-2)}
+
+/* ---------- dashboard ---------- */
+.progrow{display:grid;gap:.4rem;margin-bottom:.85rem}
+.progrow .top{display:flex;justify-content:space-between;gap:1rem;font-size:.87rem;font-weight:700}
+.progrow .top span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}
+.badge{
+  border:1px dashed var(--border-2);border-radius:14px;padding:.8rem;text-align:center;opacity:.5;background:var(--surface-2)
+}
+.badge.on{opacity:1;border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+.badge .ic{font-size:1.6rem;display:block}
+.badge b{font-size:.86rem;display:block}
+.badge span{font-size:.75rem;color:var(--muted)}
+.badge.on span{color:var(--accent-ink)}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:300;display:none;align-items:flex-start;justify-content:center;padding:clamp(.6rem,4vh,4rem) 1rem}
+.modal.open{display:flex}
+.modal .scrim{position:absolute;inset:0;background:rgba(8,10,24,.55);backdrop-filter:blur(3px)}
+.modal .panel{
+  position:relative;z-index:1;width:100%;max-width:640px;max-height:84vh;overflow:auto;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:1.1rem
+}
+.modal .phead{display:flex;align-items:center;gap:.7rem;margin-bottom:.7rem}
+.modal .phead h2{margin:0;font-size:1.1rem;flex:1 1 auto}
+.sres{list-style:none;margin:.7rem 0 0;padding:0;display:grid;gap:.4rem}
+.sres li a{display:block;padding:.6rem .75rem;border:1px solid var(--border);border-radius:11px;color:inherit}
+.sres li a:hover{background:var(--surface-2);border-color:var(--accent);text-decoration:none}
+.sres b{font-size:.9rem;display:block}
+.sres small{color:var(--muted);font-size:.78rem;display:block;margin-top:.2rem}
+.sres mark{background:var(--accent-soft);background:color-mix(in srgb,var(--accent) 26%,transparent);color:inherit;border-radius:3px;padding:0 .1em}
+.empty{color:var(--muted);font-size:.88rem;text-align:center;padding:1.2rem}
+.kbdlist{display:grid;gap:.45rem;font-size:.88rem}
+.kbdlist div{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--border);padding-bottom:.4rem}
+
+/* ---------- toast ---------- */
+#toasts{position:fixed;right:1rem;bottom:1rem;z-index:400;display:flex;flex-direction:column;gap:.5rem;max-width:min(340px,90vw)}
+.toast{
+  background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;
+  box-shadow:var(--shadow);padding:.7rem .85rem;font-size:.86rem;animation:slide .3s ease
+}
+.toast b{display:block}
+.toast.ok{border-left-color:var(--ok)}
+.toast.gold{border-left-color:var(--gold)}
+@keyframes slide{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+
+/* ---------- misc ---------- */
+.pagefoot{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between;align-items:center;margin-top:1.6rem;border-top:1px solid var(--border);padding-top:1rem}
+.doneflag{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:.45rem}
+.doneflag.on{color:var(--ok);font-weight:700}
+.flashhit{animation:hit 1.6s ease}
+@keyframes hit{0%,100%{background:transparent}18%{background:color-mix(in srgb,var(--accent) 18%,transparent)}}
+.callout{border-left:4px solid var(--accent-2);background:var(--accent-2-soft);border-radius:0 12px 12px 0;padding:.75rem .95rem;font-size:.88rem}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.callout b{color:var(--text)}
+footer.site{border-top:1px solid var(--border);background:var(--surface);padding:1.6rem 0;margin-top:2rem}
+footer.site p{font-size:.84rem;color:var(--muted);margin:.3rem 0}
+footer.site .frow{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:flex-start}
+footer.site ul{list-style:none;margin:0;padding:0;font-size:.84rem;display:grid;gap:.25rem}
+
+@media print{
+  header.site,.tools,nav.main,.pagefoot,#toasts,.cta,.filters,.no-print{display:none!important}
+  .page{display:block!important}
+  body{background:#fff;font-size:11pt}
+  .card,.acc,.tablewrap{box-shadow:none;break-inside:avoid}
+}
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>Hello World!</h1>
-    <p>Welcome to your new project.</p>
+<a class="skip" href="#main">Skip to content</a>
+<div id="progressBar" role="presentation"></div>
+
+<header class="site">
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="#/home">
+        <span class="mark">AI</span>
+        <span class="txt">
+          <b>ITC1009 AI Literacy</b>
+          <small><span class="en">Revision Companion</span><span class="zh">學習夥伴</span></small>
+        </span>
+      </a>
+      <nav class="main" aria-label="Main">
+        <ul id="navList"></ul>
+      </nav>
+      <div class="tools">
+        <button class="iconbtn wide" id="searchBtn" type="button" title="Search (Ctrl+K)"><span aria-hidden="true">🔍</span><span class="en">Search</span><span class="zh">搜尋</span></button>
+        <button class="iconbtn wide" id="langBtn" type="button" title="Switch language"><span aria-hidden="true">🌐</span><span id="langLabel">中文</span></button>
+        <button class="iconbtn" id="themeBtn" type="button" title="Toggle dark mode" aria-pressed="false"><span id="themeIcon" aria-hidden="true">🌙</span></button>
+        <button class="iconbtn" id="helpBtn" type="button" title="Keyboard shortcuts"><span aria-hidden="true">⌨️</span></button>
+        <button class="iconbtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" title="Menu"><span aria-hidden="true">☰</span></button>
+      </div>
+    </div>
   </div>
-  <script src="script.js"></script>
+  <div class="mobile-menu" id="mobileMenu">
+    <div class="wrap"><ul id="mobileList"></ul></div>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============ HOME ============ -->
+<section class="page" id="page-home" data-page="home" data-title-en="Home" data-title-zh="主頁" data-icon="🏠">
+  <div class="hero">
+    <span class="eyebrow">ITC1009 · <span class="en">AI Literacy</span><span class="zh">人工智能素養</span> · 2627B</span>
+    <h1>
+      <span class="en">Generative AI Tools for Everyday Creativity</span>
+      <span class="zh">日常創意的生成式 AI 工具</span>
+    </h1>
+    <p class="sub"><span class="en">Learn how modern generative AI actually works, how to prompt it well, and how to create — responsibly — in words, images, sound, motion and code.</span><span class="zh">認識生成式 AI 的運作原理，掌握提示技巧，並在文字、圖像、聲音、影像與程式創作中負責任地使用它。</span></p>
+    <p class="zhsub"><span class="en">The Education University of Hong Kong · AI &amp; Digital Educational Technology Specialised Course</span><span class="zh">香港教育大學 · 人工智能與數碼教育科技專修課程</span></p>
+    <div class="cta">
+      <a class="btn primary" href="#/modules"><span aria-hidden="true">🧩</span> <span class="en">Start with the modules</span><span class="zh">由課程單元開始</span></a>
+      <a class="btn" href="#/quiz"><span aria-hidden="true">🎯</span> <span class="en">Take the quiz</span><span class="zh">挑戰測驗</span></a>
+      <a class="btn teal" href="#/prompt"><span aria-hidden="true">✍️</span> <span class="en">Build a prompt</span><span class="zh">建立提示詞</span></a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>6</b><span><span class="en">Units</span><span class="zh">單元</span></span></div>
+      <div class="stat"><b>20</b><span><span class="en">Key terms</span><span class="zh">關鍵詞</span></span></div>
+      <div class="stat"><b>15</b><span><span class="en">Quiz items</span><span class="zh">測驗題目</span></span></div>
+      <div class="stat"><b>8</b><span><span class="en">Prompt patterns</span><span class="zh">提示模式</span></span></div>
+      <div class="stat"><b>10</b><span><span class="en">Pages</span><span class="zh">頁面</span></span></div>
+    </div>
+  </div>
+
+  <div class="grid g4" style="margin-top:1.2rem">
+    <a class="linkcard" href="#/course"><span class="ic">📚</span><b><span class="en">Course information</span><span class="zh">課程資訊</span></b><p><span class="en">Outcomes, assessment weightings, generic skills and teaching strategies.</span><span class="zh">學習成果、評核比重、共通能力與教學策略。</span></p><span class="go"><span class="en">Read more →</span><span class="zh">詳情 →</span></span></a>
+    <a class="linkcard" href="#/modules"><span class="ic">🧩</span><b><span class="en">Six units</span><span class="zh">六個單元</span></b><p><span class="en">From how LLMs work to ethics, integrity and sustainability.</span><span class="zh">由大型語言模型的運作走到倫理、誠信與永續發展。</span></p><span class="go"><span class="en">Read more →</span><span class="zh">詳情 →</span></span></a>
+    <a class="linkcard" href="#/tools"><span class="ic">🛠️</span><b><span class="en">Toolbox</span><span class="zh">工具指南</span></b><p><span class="en">What each family of AI tools is good for — and when to be careful.</span><span class="zh">各類生成式 AI 工具的用途與須注意之處。</span></p><span class="go"><span class="en">Read more →</span><span class="zh">詳情 →</span></span></a>
+    <a class="linkcard" href="#/prompt"><span class="ic">✍️</span><b><span class="en">Prompt Lab</span><span class="zh">提示詞實驗室</span></b><p><span class="en">Build, score and save prompts you can reuse in coursework.</span><span class="zh">建立、評分並儲存可重用的提示詞。</span></p><span class="go"><span class="en">Read more →</span><span class="zh">詳情 →</span></span></a>
+    <a class="linkcard" href="#/ethics"><span class="ic">⚖️</span><b><span class="en">Ethics &amp; integrity</span><span class="zh">倫理與學術誠信</span></b><p><span class="en">Scenarios, citation formats and the AI use declaration.</span><span class="zh">情境判斷、引用格式與 AI 使用聲明。</span></p><span class="go"><span class="en">Read more →</span><span class="zh">詳情 →</span></span></a>
+    <a class="linkcard" href="#/quiz"><span class="ic">🎯</span><b><span class="en">Quiz</span><span class="zh">測驗</span></b><p><span class="en">15 questions with instant feedback and topic breakdown.</span><span class="zh">15 條題目，即時回饋並按主題分析。</span></p><span class="go"><span class="en">Read more →</span><span class="zh">詳情 →</span></span></a>
+    <a class="linkcard" href="#/cards"><span class="ic">🧠</span><b><span class="en">Flashcards</span><span class="zh">記憶卡</span></b><p><span class="en">Flip, sort and master 20 essential terms.</span><span class="zh">翻動與分類，掌握 20 個核心詞彙。</span></p><span class="go"><span class="en">Read more →</span><span class="zh">詳情 →</span></span></a>
+    <a class="linkcard" href="#/progress"><span class="ic">📊</span><b><span class="en">My progress</span><span class="zh">學習進度</span></b><p><span class="en">Track pages read, quiz score, mastery and badges.</span><span class="zh">追蹤閱讀進度、測驗成績、掌握程度與獎章。</span></p><span class="go"><span class="en">Read more →</span><span class="zh">詳情 →</span></span></a>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem">
+    <h2><span class="en">How to use this companion</span><span class="zh">如何使用本溫習夥伴</span></h2>
+    <div class="grid g3">
+      <div>
+        <h3><span aria-hidden="true">1️⃣</span> <span class="en">Read a unit</span><span class="zh">閱讀單元</span></h3>
+        <p><span class="en">Each unit lists the ideas, an activity and an everyday creative task. A page is marked read when you reach the bottom — or press <em>Mark as read</em>.</span><span class="zh">每個單元列出核心概念、課堂活動與生活創作任務。當你捲到頁尾或按「標記為已讀」，該頁便會記錄為已讀。</span></p>
+      </div>
+      <div>
+        <h3><span aria-hidden="true">2️⃣</span> <span class="en">Test yourself</span><span class="zh">自我測試</span></h3>
+        <p><span class="en">Use flashcards first for recall, then the quiz for application. Explanations show <em>why</em>, not just <em>what</em>.</span><span class="zh">先用記憶卡記憶，再用測驗應用。每題解釋會說明「為何」，而非只講「答案」。</span></p>
+      </div>
+      <div>
+        <h3><span aria-hidden="true">3️⃣</span> <span class="en">Track and revisit</span><span class="zh">追蹤與重溫</span></h3>
+        <p><span class="en">The progress page shows what is still weak. Everything is stored privately in your own browser.</span><span class="zh">進度頁會顯示仍須加強的部分。所有記錄只儲存在你的瀏覽器內。</span></p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:.6rem">
+      <b><span class="en">Learning path</span><span class="zh">學習路線</span></b>
+      <ol class="timeline" style="margin-top:.8rem">
+        <li><b><span class="en">Foundations — what AI really is</span><span class="zh">基礎 ── AI 究竟是什麼</span></b><span><span class="en">Machine learning, generative models, tokens and training data.</span><span class="zh">機器學習、生成模型、詞元與訓練資料。</span></span></li>
+        <li><b><span class="en">Skills — prompting and creating</span><span class="zh">技能 ── 提示與創作</span></b><span><span class="en">Text, image, audio, video and no-code creation for everyday tasks.</span><span class="zh">文字、圖像、聲音、影像與無程式碼創作。</span></span></li>
+        <li><b><span class="en">Judgement — evaluating outputs</span><span class="zh">判斷 ── 評估輸出</span></b><span><span class="en">Spotting hallucination, bias and weak reasoning.</span><span class="zh">辨識幻覺、偏見與薄弱推理。</span></span></li>
+        <li><b><span class="en">Values — ethics and integrity</span><span class="zh">價值 ── 倫理與誠信</span></b><span><span class="en">Declaration, privacy, copyright, likeness and sustainability.</span><span class="zh">聲明、私隱、版權、肖像與永續。</span></span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COURSE INFO ============ -->
+<section class="page" id="page-course" data-page="course" data-title-en="Course info" data-title-zh="課程資訊" data-icon="📚">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow"><span class="en">Course information</span><span class="zh">課程資訊</span></span>
+      <h1><span class="en">What this course asks of you</span><span class="zh">這門課對你的期望</span></h1>
+      <p class="lede"><span class="en">ITC1009 builds artificial intelligence literacy through a specialised module on generative AI tools for everyday creativity: understand the technology, use it skilfully, judge its output, and act ethically.</span><span class="zh">ITC1009 透過「日常創意的生成式 AI 工具」專修單元培養人工智能素養：理解技術、活用工具、判斷輸出、恪守倫理。</span></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="en">At a glance</span><span class="zh">課程概覽</span></h2>
+    <div class="tablewrap">
+      <table>
+        <caption><span class="en">Details follow the ITC1009 course outline; confirm specifics with your instructor.</span><span class="zh">資料依 ITC1009 課程大綱整理；細節請與授課老師確認。</span></caption>
+        <tbody>
+          <tr><th scope="row"><span class="en">Course code</span><span class="zh">課程編號</span></th><td>ITC1009</td></tr>
+          <tr><th scope="row"><span class="en">Course title</span><span class="zh">課程名稱</span></th><td><span class="en">AI Literacy — specialised module: Generative AI Tools for Everyday Creativity</span><span class="zh">人工智能素養 ── 專修單元：日常創意的生成式 AI 工具</span></td></tr>
+          <tr><th scope="row"><span class="en">Level</span><span class="zh">程度</span></th><td><span class="en">Undergraduate, introductory (no coding background required)</span><span class="zh">本科入門（無須程式設計基礎）</span></td></tr>
+          <tr><th scope="row"><span class="en">Credit points</span><span class="zh">學分</span></th><td><span class="en">3 credit points · one semester</span><span class="zh">3 學分 · 一學期</span></td></tr>
+          <tr><th scope="row"><span class="en">Contact hours</span><span class="zh">授課時數</span></th><td><span class="en">~39 hours: 13 weeks × 1 hour lecture + 2 hours studio/lab</span><span class="zh">約 39 小時：13 週，每週 1 小時講課 + 2 小時工作坊</span></td></tr>
+          <tr><th scope="row"><span class="en">Medium of instruction</span><span class="zh">授課語言</span></th><td><span class="en">English, with Cantonese/Chinese support for key concepts and terminology</span><span class="zh">英語授課，輔以粵語／中文說明重點概念與術語</span></td></tr>
+          <tr><th scope="row"><span class="en">Mode</span><span class="zh">模式</span></th><td><span class="en">Blended: lecture, hands-on studio, online micro-modules, authentic project</span><span class="zh">混合模式：講課、實作工作坊、網上微單元、真實專題</span></td></tr>
+          <tr><th scope="row"><span class="en">Assessment</span><span class="zh">評核</span></th><td><span class="en">100% continuous assessment (no final examination)</span><span class="zh">100% 持續評核（不設期末考試）</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card">
+      <h2><span class="en">Course synopsis</span><span class="zh">課程簡介</span></h2>
+      <p><span class="en">Generative artificial intelligence can now draft a poster, compose a caption, illustrate a story, score a short film and explain a confusing diagram — in seconds. This module treats those capabilities as everyday creative tools rather than novelties. Students build a working model of how generative models produce output, practise a repeatable method for prompting and refining, and apply it to real tasks in study, communication and daily life.</span><span class="zh">生成式人工智能如今能在數秒內草擬海報、撰寫文案、為故事配圖、為短片配樂，甚至解釋複雜圖表。本單元把這些能力視為日常創作工具，而非新奇玩意。學生將建立生成模型運作的具體概念，掌握可重複的提示與改良方法，並應用於學習、溝通與日常生活。</span></p>
+      <p><span class="en">Running through every unit is a single question: <em>how do I use these tools well, and fairly?</em> Students learn to verify output, recognise bias and fabrication, protect personal data, declare their AI use, and recognise the energy and material cost behind convenient answers.</span><span class="zh">貫穿各單元的核心問題是：<em>如何善用且公平地使用這些工具？</em>學生會學會核實輸出、辨識偏見與虛構、保護個人資料、聲明 AI 使用情況，並認識到便利答案背後的能源與資源代價。</span></p>
+      <h3><span class="en">Why it matters for Hong Kong students</span><span class="zh">對香港學生的意義</span></h3>
+      <ul>
+        <li><span class="en">Everyday bilingual work — drafting Chinese and English messages, posters and summaries.</span><span class="zh">日常雙語工作 ── 撰寫中英文訊息、海報與摘要。</span></li>
+        <li><span class="en">Study integrity — knowing exactly when AI help crosses a line.</span><span class="zh">學習誠信 ── 清楚知道何時求助 AI 會越界。</span></li>
+        <li><span class="en">Future employability — responsible AI use is now an expected graduate competence.</span><span class="zh">未來就業 ── 負責任地使用 AI 已成為畢業生應具備的能力。</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2><span class="en">Intended learning outcomes</span><span class="zh">預期學習成果</span></h2>
+      <p class="hint"><span class="en">On completing the module, students should be able to:</span><span class="zh">完成本單元後，學生應能：</span></p>
+      <ol>
+        <li><b><span class="en">Explain</span><span class="zh">解釋</span></b> <span class="en">— describe machine learning and generative AI in everyday language, including tokens, training data and why models can be confidently wrong.</span><span class="zh">── 用生活語言說明機器學習與生成式 AI，包括詞元、訓練資料，以及模型為何會自信地出錯。</span></li>
+        <li><b><span class="en">Apply</span><span class="zh">應用</span></b> <span class="en">— use generative tools to produce text, image, audio and video that meet a genuine everyday creative need.</span><span class="zh">── 運用生成工具製作切合日常創作需要的文字、圖像、聲音與影像。</span></li>
+        <li><b><span class="en">Design &amp; evaluate</span><span class="zh">設計與評估</span></b> <span class="en">— construct effective prompts and critically assess outputs for accuracy, bias, tone and quality.</span><span class="zh">── 建構有效提示詞，並批判地評估輸出的準確度、偏見、語氣與品質。</span></li>
+        <li><b><span class="en">Reason ethically</span><span class="zh">倫理思辨</span></b> <span class="en">— discuss copyright, privacy, likeness, academic honesty and environmental cost, citing the principles you apply.</span><span class="zh">── 討論版權、私隱、肖像、學術誠信與環境成本，並說明所依據的原則。</span></li>
+        <li><b><span class="en">Collaborate &amp; reflect</span><span class="zh">協作與反思</span></b> <span class="en">— work responsibly in teams, give evidence-based peer critique, and reflect on AI's place in your own learning.</span><span class="zh">── 在團隊中負責任地合作、提供有根據的互評，並反思 AI 在自身學習中的位置。</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card">
+      <h2><span class="en">Assessment</span><span class="zh">評核方式</span></h2>
+      <p class="hint"><span class="en">Indicative weighting — continuous assessment, assessment <em>for</em> learning.</span><span class="zh">參考比重 ── 持續評核，以評核促進學習。</span></p>
+      <div class="weight"><span class="lbl"><span class="en">Creative artefact project (multimodal, with AI use declaration)</span><span class="zh">創意作品專題（多媒體，附 AI 使用聲明）</span></span><span class="pct">40%</span></div>
+      <div class="meter"><i style="width:40%"></i></div>
+      <div class="weight" style="margin-top:.8rem"><span class="lbl"><span class="en">Prompt portfolio &amp; weekly reflection journal</span><span class="zh">提示詞作品集與每週反思日誌</span></span><span class="pct">25%</span></div>
+      <div class="meter"><i style="width:25%"></i></div>
+      <div class="weight" style="margin-top:.8rem"><span class="lbl"><span class="en">Reflective e-portfolio on AI literacy</span><span class="zh">人工智能素養反思電子檔案</span></span><span class="pct">20%</span></div>
+      <div class="meter"><i style="width:20%"></i></div>
+      <div class="weight" style="margin-top:.8rem"><span class="lbl"><span class="en">Participation, peer critique &amp; ethics micro-quiz</span><span class="zh">課堂參與、互評與倫理小測</span></span><span class="pct">15%</span></div>
+      <div class="meter"><i style="width:15%"></i></div>
+      <div class="callout warn" style="margin-top:1rem">
+        <b><span class="en">Two non-negotiables</span><span class="zh">兩項必須遵守</span></b>
+        <p style="margin:.3rem 0 0"><span class="en">1. Submit an AI use declaration for every assessed task. 2. Never present generated output as your own unaided work.</span><span class="zh">1. 每份評核作業均須提交 AI 使用聲明。2. 絕不可把生成內容當作自己獨力完成的成果提交。</span></p>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="en">Generic skills developed</span><span class="zh">培養的共通能力</span></h2>
+      <div class="grid g2">
+        <div><h3><span aria-hidden="true">💡</span> <span class="en">Creativity</span><span class="zh">創造力</span></h3><p class="hint"><span class="en">Generating and recombining ideas across media.</span><span class="zh">跨媒體產生與重組意念。</span></p></div>
+        <div><h3><span aria-hidden="true">🧐</span> <span class="en">Critical thinking</span><span class="zh">批判性思考</span></h3><p class="hint"><span class="en">Testing claims, spotting bias, judging quality.</span><span class="zh">檢驗論述、辨識偏見、判斷品質。</span></p></div>
+        <div><h3><span aria-hidden="true">🗣️</span> <span class="en">Communication</span><span class="zh">溝通能力</span></h3><p class="hint"><span class="en">Prompting precisely and presenting with evidence.</span><span class="zh">精準提示並以證據表達。</span></p></div>
+        <div><h3><span aria-hidden="true">🤝</span> <span class="en">Social interaction</span><span class="zh">人際協作</span></h3><p class="hint"><span class="en">Team production, consent and fair critique.</span><span class="zh">團隊製作、尊重同意與公平互評。</span></p></div>
+        <div><h3><span aria-hidden="true">💻</span> <span class="en">Information technology</span><span class="zh">資訊科技</span></h3><p class="hint"><span class="en">Fluency with generative tools and data hygiene.</span><span class="zh">熟練運用生成工具與資料衛生。</span></p></div>
+        <div><h3><span aria-hidden="true">⏱️</span> <span class="en">Self-management</span><span class="zh">自我管理</span></h3><p class="hint"><span class="en">Planning, iterating and owning your final work.</span><span class="zh">規劃、迭代並為最終成果負責。</span></p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <h2><span class="en">Teaching &amp; learning strategies</span><span class="zh">教學策略</span></h2>
+    <p class="hint"><span class="en">This module is taught as an AI &amp; digital educational technology specialised course — technology is the object of study <em>and</em> the medium of learning.</span><span class="zh">本單元屬人工智能與數碼教育科技專修課程：科技既是學習對象，也是學習媒介。</span></p>
+    <div class="grid g3">
+      <div class="subblock"><b><span class="en">Authentic tasks</span><span class="zh">真實任務</span></b><p style="margin:.3rem 0 0;font-size:.87rem"><span class="en">Every unit ends with a genuine everyday creative challenge, not a toy exercise.</span><span class="zh">每個單元以真實的生活創作挑戰作結，而非虛擬練習。</span></p></div>
+      <div class="subblock"><b><span class="en">Tiered scaffolding</span><span class="zh">分層鷹架</span></b><p style="margin:.3rem 0 0;font-size:.87rem"><span class="en">Worked examples and sentence frames support beginners; open briefs stretch advanced students.</span><span class="zh">提供範例與句式支架支援初學者；開放式題目挑戰進階學生。</span></p></div>
+      <div class="subblock"><b><span class="en">Process over product</span><span class="zh">歷程重於成品</span></b><p style="margin:.3rem 0 0;font-size:.87rem"><span class="en">Your prompt portfolio shows growth; draft screenshots are legitimate evidence of your process.</span><span class="zh">提示詞作品集呈現成長；草稿截圖是歷程的合法證據。</span></p></div>
+      <div class="subblock"><b><span class="en">Peer &amp; self-assessment</span><span class="zh">互評與自評</span></b><p style="margin:.3rem 0 0;font-size:.87rem"><span class="en">Rubrics are shared in advance; critique uses the same criteria instructors apply.</span><span class="zh">評分規準預先公開；互評採用與老師一致的準則。</span></p></div>
+      <div class="subblock"><b><span class="en">AI-supported feedback loops</span><span class="zh">AI 輔助回饋循環</span></b><p style="margin:.3rem 0 0;font-size:.87rem"><span class="en">Use AI to rehearse, then let human feedback decide. Always verify AI feedback itself.</span><span class="zh">以 AI 練習，再由人工回饋定案。AI 給的回饋同樣須核實。</span></p></div>
+      <div class="subblock"><b><span class="en">Reflective practice</span><span class="zh">反思實踐</span></b><p style="margin:.3rem 0 0;font-size:.87rem"><span class="en">Short weekly reflections turn tool use into transferable judgement.</span><span class="zh">每週簡短反思，把工具使用轉化為可遷移的判斷力。</span></p></div>
+    </div>
+  </div>
+
+  <div class="pagefoot">
+    <button class="btn sm soft" type="button" data-prev><span class="en">↑ Previous</span><span class="zh">↑ 上一頁</span></button>
+    <button class="btn sm ok" type="button" data-mark><span class="en">✓ Mark as read</span><span class="zh">✓ 標記為已讀</span></button>
+    <button class="btn sm soft" type="button" data-next><span class="en">Next ↓</span><span class="zh">下一頁 ↓</span></button>
+  </div>
+</section>
+<!-- ============ MODULES ============ -->
+<section class="page" id="page-modules" data-page="modules" data-title-en="Modules" data-title-zh="課程單元" data-icon="🧩">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow"><span class="en">Six units</span><span class="zh">六個單元</span></span>
+      <h1><span class="en">The module map</span><span class="zh">課程單元地圖</span></h1>
+      <p class="lede"><span class="en">Open a unit to see its key ideas, the class activity, and a real everyday creative task. Each unit names the learning outcomes it serves.</span><span class="zh">展開單元可查看核心概念、課堂活動與真實生活創作任務。每個單元均對應相關學習成果。</span></p>
+    </div>
+    <div class="tags" id="modTags"></div>
+  </div>
+  <div class="callout" style="margin-bottom:1rem">
+    <b><span class="en">How to revise a unit</span><span class="zh">單元溫習法</span></b>
+    <p style="margin:.3rem 0 0"><span class="en">Read the key ideas → cover them and say each in your own words → attempt the everyday task with a tool → check the output against the unit's <em>watch-outs</em>. Repeat with the flashcards for that unit.</span><span class="zh">閱讀核心概念 → 遮蓋後用自己的話重述 → 用工具嘗試生活任務 → 對照單元的「注意事項」檢查輸出。再以該單元的記憶卡重複練習。</span></p>
+  </div>
+  <div id="modulesList"></div>
+
+  <div class="pagefoot">
+    <button class="btn sm soft" type="button" data-prev><span class="en">↑ Previous</span><span class="zh">↑ 上一頁</span></button>
+    <button class="btn sm ok" type="button" data-mark><span class="en">✓ Mark as read</span><span class="zh">✓ 標記為已讀</span></button>
+    <button class="btn sm soft" type="button" data-next><span class="en">Next ↓</span><span class="zh">下一頁 ↓</span></button>
+  </div>
+</section>
+
+<!-- ============ TOOLBOX ============ -->
+<section class="page" id="page-tools" data-page="tools" data-title-en="Toolbox" data-title-zh="工具指南" data-icon="🛠️">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow"><span class="en">Toolbox</span><span class="zh">工具指南</span></span>
+      <h1><span class="en">Choosing the right tool family</span><span class="zh">選對工具類型</span></h1>
+      <p class="lede"><span class="en">Generative tools cluster into a few families. Learn what each family is good at, and what it reliably gets wrong, before you commit a whole project to it.</span><span class="zh">生成式工具可分為數個類型。先了解各類型擅長什麼、常錯什麼，再決定是否用於整份專題。</span></p>
+    </div>
+  </div>
+  <div class="filters" id="toolFilter" role="group" aria-label="Filter tools"></div>
+  <div class="tablewrap" style="margin-bottom:1rem">
+    <table>
+      <caption><span class="en">Quick decision guide — match your task to a tool family.</span><span class="zh">快速決策指南 ── 按任務選擇工具類型。</span></caption>
+      <thead><tr>
+        <th scope="col"><span class="en">If your task is…</span><span class="zh">如果你的任務是…</span></th>
+        <th scope="col"><span class="en">Reach for…</span><span class="zh">可選用…</span></th>
+        <th scope="col"><span class="en">Check before you submit</span><span class="zh">提交前檢查</span></th>
+      </tr></thead>
+      <tbody>
+        <tr><td><span class="en">Drafting, rewriting, translating, summarising</span><span class="zh">草擬、改寫、翻譯、摘要</span></td><td><span class="en">Text &amp; chat assistants</span><span class="zh">文字與對話助手</span></td><td><span class="en">Facts, names, numbers, citations</span><span class="zh">事實、名稱、數字、引用</span></td></tr>
+        <tr><td><span class="en">Posters, slides, illustration, concept art</span><span class="zh">海報、簡報、插圖、概念圖</span></td><td><span class="en">Image &amp; design generators</span><span class="zh">圖像與設計生成</span></td><td><span class="en">Hands, text in image, likeness, licence</span><span class="zh">手指、圖中文字、肖像、授權</span></td></tr>
+        <tr><td><span class="en">Voice-over, pronunciation, music bed</span><span class="zh">旁白、發音、配樂</span></td><td><span class="en">Audio, speech &amp; music tools</span><span class="zh">聲音、語音與音樂工具</span></td><td><span class="en">Consent for cloned voices, licensing</span><span class="zh">聲音克隆的同意、授權</span></td></tr>
+        <tr><td><span class="en">Short explainer videos, captions, storyboards</span><span class="zh">短片、字幕、分鏡</span></td><td><span class="en">Video &amp; animation tools</span><span class="zh">影片與動畫工具</span></td><td><span class="en">Realism vs misrepresentation, watermarks</span><span class="zh">真實性與否、浮水印</span></td></tr>
+        <tr><td><span class="en">Making a simple app, form or automation</span><span class="zh">製作簡單應用、表單或自動化</span></td><td><span class="en">Coding &amp; no-code builders</span><span class="zh">程式與無程式碼工具</span></td><td><span class="en">Security, data handling, who owns the code</span><span class="zh">安全性、資料處理、程式碼歸屬</span></td></tr>
+        <tr><td><span class="en">Revision notes, practice questions, study plans</span><span class="zh">溫習筆記、練習題、學習計劃</span></td><td><span class="en">Study &amp; research aids</span><span class="zh">學習與研究輔助</span></td><td><span class="en">Whether it invents sources; use your own materials</span><span class="zh">是否虛構來源；應使用自己的材料</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid g3" id="toolsGrid"></div>
+
+  <div class="card" style="margin-top:1.2rem">
+    <h2><span class="en">Four questions before you pick a tool</span><span class="zh">選工具前的四個問題</span></h2>
+    <div class="grid g4">
+      <div><h3><span aria-hidden="true">🎯</span> <span class="en">Is it the right mode?</span><span class="zh">模式對嗎？</span></h3><p class="hint"><span class="en">A text model will not give you a usable illustration no matter how you prompt.</span><span class="zh">再好的提示也無法讓文字模型產生可用插圖。</span></p></div>
+      <div><h3><span aria-hidden="true">📄</span> <span class="en">What are the terms?</span><span class="zh">使用條款？</span></h3><p class="hint"><span class="en">Who owns the output? Is commercial use allowed? Is my input used for training?</span><span class="zh">輸出歸誰？可否商用？我的輸入會否用於訓練？</span></p></div>
+      <div><h3><span aria-hidden="true">🔐</span> <span class="en">What am I uploading?</span><span class="zh">我上傳了什麼？</span></h3><p class="hint"><span class="en">Personal, confidential or third-party copyrighted material should stay out.</span><span class="zh">個人、機密或第三方受版權保護的資料都不應上傳。</span></p></div>
+      <div><h3><span aria-hidden="true">🧾</span> <span class="en">Can I declare it?</span><span class="zh">能聲明嗎？</span></h3><p class="hint"><span class="en">If you cannot describe honestly how you used it, reconsider the use.</span><span class="zh">若無法誠實說明使用方式，便應重新考慮。</span></p></div>
+    </div>
+  </div>
+
+  <div class="pagefoot">
+    <button class="btn sm soft" type="button" data-prev><span class="en">↑ Previous</span><span class="zh">↑ 上一頁</span></button>
+    <button class="btn sm ok" type="button" data-mark><span class="en">✓ Mark as read</span><span class="zh">✓ 標記為已讀</span></button>
+    <button class="btn sm soft" type="button" data-next><span class="en">Next ↓</span><span class="zh">下一頁 ↓</span></button>
+  </div>
+</section>
+<!-- ============ PROMPT LAB ============ -->
+<section class="page" id="page-prompt" data-page="prompt" data-title-en="Prompt Lab" data-title-zh="提示詞實驗室" data-icon="✍️">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow"><span class="en">Prompt Lab</span><span class="zh">提示詞實驗室</span></span>
+      <h1><span class="en">Write prompts that do real work</span><span class="zh">寫出真正有效的提示詞</span></h1>
+      <p class="lede"><span class="en">A useful prompt is a short brief, not a wish. Fill in the builder below and it will assemble a structured prompt for you — then score it and save it to your portfolio.</span><span class="zh">有用的提示詞是一份簡短的工作簡介，而非許願。填妥下方建構器，它會為你組合成結構化提示詞，再為你評分並存入作品集。</span></p>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2><span class="en">Prompt builder</span><span class="zh">提示詞建構器</span></h2>
+      <label class="fl" for="pRole"><span class="en">1. Role / persona — who should the AI act as?</span><span class="zh">1. 角色 ── 你希望 AI 扮演誰？</span></label>
+      <input type="text" id="pRole" placeholder="a friendly museum guide / 親切的博物館導賞員" />
+      <label class="fl" for="pTask"><span class="en">2. Task — what exactly do you want made?</span><span class="zh">2. 任務 ── 你究竟要產出什麼？</span></label>
+      <textarea id="pTask" placeholder="write 5 short exhibit captions about dinosaurs / 撰寫 5 段恐龍展品短說明"></textarea>
+      <div class="grid g2" style="gap:.7rem">
+        <div>
+          <label class="fl" for="pAudience"><span class="en">3. Audience</span><span class="zh">3. 對象</span></label>
+          <input type="text" id="pAudience" placeholder="Primary 3 students / 小學三年級學生" />
+        </div>
+        <div>
+          <label class="fl" for="pTone"><span class="en">4. Tone</span><span class="zh">4. 語氣</span></label>
+          <input type="text" id="pTone" placeholder="warm and playful / 溫暖而活潑" />
+        </div>
+      </div>
+      <label class="fl" for="pContext"><span class="en">5. Context or source material you supply</span><span class="zh">5. 你提供的背景或素材</span></label>
+      <textarea id="pContext" placeholder="This will appear in the school hall open day; I have provided 3 photos and the facts sheet." ></textarea>
+      <div class="grid g2" style="gap:.7rem">
+        <div>
+          <label class="fl" for="pFormat"><span class="en">6. Output format</span><span class="zh">6. 輸出格式</span></label>
+          <select id="pFormat">
+            <option value="a short paragraph">a short paragraph / 一段短文字</option>
+            <option value="a numbered list">a numbered list / 編號清單</option>
+            <option value="a table with columns">a table / 表格</option>
+            <option value="bullet points under 15 words each">short bullet points / 短要點</option>
+            <option value="a labelled storyboard with 4 panels">a 4-panel storyboard / 四格分鏡</option>
+            <option value="an image prompt I can paste into an image generator">an image prompt / 圖像提示詞</option>
+          </select>
+        </div>
+        <div>
+          <label class="fl" for="pAvoid"><span class="en">7. Constraints / avoid</span><span class="zh">7. 限制／避免</span></label>
+          <input type="text" id="pAvoid" placeholder="no jargon; no made-up facts / 不用專業術語；不可虛構事實" />
+        </div>
+      </div>
+      <label class="fl" for="pVerify"><span class="en">8. Accuracy instruction (your safety net)</span><span class="zh">8. 準確度指示（你的安全網）</span></label>
+      <select id="pVerify">
+        <option value="Use only the material I supplied; if something is not in it, say so instead of guessing.">Use only my material; say when information is missing / 只用我提供的材料，缺少資料時請說明</option>
+        <option value="Mark any claim you are uncertain about with [CHECK].">Flag uncertain claims with [CHECK] / 不確定的內容標示 [CHECK]</option>
+        <option value="List your sources for every factual claim.">List sources for every factual claim / 每項事實均列出來源</option>
+        <option value="Ask me up to 3 clarifying questions before you start.">Ask clarifying questions first / 先提出澄清問題</option>
+      </select>
+      <div class="btn-row" style="margin-top:1rem">
+        <button class="btn primary" type="button" id="buildPrompt"><span aria-hidden="true">⚡</span> <span class="en">Build my prompt</span><span class="zh">生成提示詞</span></button>
+        <button class="btn" type="button" id="examplePrompt"><span aria-hidden="true">💡</span> <span class="en">Load an example</span><span class="zh">載入範例</span></button>
+        <button class="btn ghost" type="button" id="resetPrompt"><span aria-hidden="true">↺</span> <span class="en">Clear</span><span class="zh">清除</span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="en">Your assembled prompt</span><span class="zh">組合完成的提示詞</span></h2>
+      <pre class="out" id="promptOut"><span class="en">Fill in the builder and press “Build my prompt”.</span><span class="zh">請填寫建構器後按「生成提示詞」。</span></pre>
+      <div class="scorebar">
+        <span class="num" id="promptScore">0</span>
+        <div style="flex:1 1 auto">
+          <div class="meter"><i id="promptMeter" style="width:0%"></i></div>
+          <p class="hint"><span class="en">Prompt strength out of 100 — computed from the parts you included.</span><span class="zh">提示詞強度（滿分 100），按你填寫的元素計算。</span></p>
+        </div>
+      </div>
+      <ul class="tips" id="promptTips"></ul>
+      <div class="btn-row">
+        <button class="btn teal" type="button" id="copyPrompt"><span aria-hidden="true">📋</span> <span class="en">Copy</span><span class="zh">複製</span></button>
+        <button class="btn soft" type="button" id="savePrompt"><span aria-hidden="true">💾</span> <span class="en">Save to my portfolio</span><span class="zh">存入作品集</span></button>
+      </div>
+      <h3 style="margin-top:1.2rem"><span class="en">Saved prompts</span><span class="zh">已儲存的提示詞</span> <span class="pill" id="savedCount">0</span></h3>
+      <div id="savedPrompts"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem">
+    <h2><span class="en">Eight prompt patterns worth knowing</span><span class="zh">八種必學提示模式</span></h2>
+    <p class="hint"><span class="en">Learn the pattern, not the magic phrase — patterns transfer across tools and languages.</span><span class="zh">要學模式，而非神奇語句 —— 模式可跨工具與語言遷移。</span></p>
+    <div class="grid g3" id="patternList"></div>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem">
+    <h2><span class="en">The iteration loop</span><span class="zh">迭代循環</span></h2>
+    <p class="hint"><span class="en">One prompt never produces a finished artefact. Use the loop, and record each turn — that record is evidence of your own thinking.</span><span class="zh">單一提示不會產出完成品。請運用以下循環，並記錄每一次調整 —— 這些紀錄正是你思考歷程的證據。</span></p>
+    <div class="grid g4">
+      <div class="subblock"><b><span class="en">1 · Brief</span><span class="zh">1 · 簡介</span></b><p style="margin:.3rem 0 0;font-size:.86rem"><span class="en">State role, task, audience and format.</span><span class="zh">說明角色、任務、對象與格式。</span></p></div>
+      <div class="subblock"><b><span class="en">2 · Sample</span><span class="zh">2 · 試作</span></b><p style="margin:.3rem 0 0;font-size:.86rem"><span class="en">Get a draft fast; expect it to be generic.</span><span class="zh">快速取得草稿；預期內容會較空泛。</span></p></div>
+      <div class="subblock"><b><span class="en">3 · Diagnose</span><span class="zh">3 · 診斷</span></b><p style="margin:.3rem 0 0;font-size:.86rem"><span class="en">Name the flaw precisely: too long? wrong tone? unverified fact?</span><span class="zh">具體指出問題：太長？語氣不對？事實未經核實？</span></p></div>
+      <div class="subblock"><b><span class="en">4 · Direct</span><span class="zh">4 · 修正</span></b><p style="margin:.3rem 0 0;font-size:.86rem"><span class="en">Revise with specific instructions, not “make it better”.</span><span class="zh">以具體指示修改，不要只說「寫得更好」。</span></p></div>
+    </div>
+  </div>
+
+  <div class="pagefoot">
+    <button class="btn sm soft" type="button" data-prev><span class="en">↑ Previous</span><span class="zh">↑ 上一頁</span></button>
+    <button class="btn sm ok" type="button" data-mark><span class="en">✓ Mark as read</span><span class="zh">✓ 標記為已讀</span></button>
+    <button class="btn sm soft" type="button" data-next><span class="en">Next ↓</span><span class="zh">下一頁 ↓</span></button>
+  </div>
+</section>
+
+<!-- ============ ETHICS ============ -->
+<section class="page" id="page-ethics" data-page="ethics" data-title-en="Ethics" data-title-zh="倫理與誠信" data-icon="⚖️">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow"><span class="en">Ethics &amp; academic integrity</span><span class="zh">倫理與學術誠信</span></span>
+      <h1><span class="en">Use it well, or not at all</span><span class="zh">要麼善用，要麼不用</span></h1>
+      <p class="lede"><span class="en">Generative AI is not banned — it is <em>regulated by honesty</em>. Work through the scenarios, learn the declaration rules, and finish with the checklist you should run before every submission.</span><span class="zh">生成式 AI 並非禁止使用，而是<em>以誠信為規範</em>。請完成情境練習、認識聲明要求，最後用提交前檢查清單自我核對。</span></p>
+    </div>
+  </div>
+
+  <div class="callout warn" style="margin-bottom:1rem">
+    <b><span class="en">The one-sentence rule</span><span class="zh">一句話原則</span></b>
+    <p style="margin:.3rem 0 0"><span class="en">You may use AI as a <b>tool</b>, but the thinking, the judgement and the final wording must be yours — and every use must be declared.</span><span class="zh">你可以把 AI 當作<b>工具</b>，但思考、判斷與最終文字必須出自你手 —— 而且每次使用都要聲明。</span></p>
+  </div>
+
+  <h2><span class="en">Scenario practice</span><span class="zh">情境練習</span></h2>
+  <p class="hint"><span class="en">Choose the response you think is best. You will get immediate feedback.</span><span class="zh">選出你認為最合適的做法，系統會即時回饋。</span></p>
+  <div class="grid g2" id="ethicsScenarios"></div>
+
+  <div class="grid g2" style="margin-top:1.2rem">
+    <div class="card">
+      <h2><span class="en">Rules that actually apply to you</span><span class="zh">切實適用的規則</span></h2>
+      <ul>
+        <li><b><span class="en">Declare every tool.</span><span class="zh">聲明每一項工具。</span></b> <span class="en">Name the tool, the version or date, and exactly what you used it for — brainstorming, translation, editing, image generation.</span><span class="zh">寫出工具名稱、版本或日期，以及具體用途 ── 構思、翻譯、潤飾或圖像生成。</span></li>
+        <li><b><span class="en">Generated text is not your writing.</span><span class="zh">生成文字不等於你的作品。</span></b> <span class="en">Submitting AI output as unaided work is academic misconduct. Rewrite in your own voice and be ready to explain every sentence.</span><span class="zh">把 AI 輸出的內容當作自己獨力完成的作品提交，屬學術不當行為。請用自己的方式改寫，並能解釋每一句。</span></li>
+        <li><b><span class="en">Verify or remove.</span><span class="zh">核實，否則刪除。</span></b> <span class="en">Every fact, statistic, quotation and citation must be traceable to a source you have actually read.</span><span class="zh">所有事實、數據、引文與引用，都必須能追溯到你真正讀過的來源。</span></li>
+        <li><b><span class="en">Protect people's data.</span><span class="zh">保護他人資料。</span></b> <span class="en">Never paste student records, medical details, ID numbers, unpublished research or confidential documents into a public AI service.</span><span class="zh">切勿把學生紀錄、醫療資料、身分證號碼、未發表研究或機密文件貼進公開的 AI 服務。</span></li>
+        <li><b><span class="en">Respect likeness and consent.</span><span class="zh">尊重肖像與同意。</span></b> <span class="en">Do not generate a recognisable image, voice or video of a real person — including classmates and teachers — without explicit permission.</span><span class="zh">未經明確同意，不得生成真實人物（包括同學與老師）可辨識的圖像、聲音或影像。</span></li>
+        <li><b><span class="en">Check the licence.</span><span class="zh">檢查授權。</span></b> <span class="en">Copyright status of AI-generated media is unsettled and varies by tool and jurisdiction. Read the terms before publishing or selling.</span><span class="zh">AI 生成媒體的版權狀況尚未確定，並因工具與地區而異。公開或販售前請先閱讀條款。</span></li>
+      </ul>
+      <div class="callout" style="margin-top:.6rem">
+        <b><span class="en">Beyond the rules — three quieter issues</span><span class="zh">規則以外 ── 三個較少人談的議題</span></b>
+        <ul style="margin:.4rem 0 0">
+          <li><span class="en"><b>Bias:</b> models learn from historical data, so they can reproduce and amplify stereotypes. Test outputs across groups before you publish.</span><span class="zh"><b>偏見：</b>模型從歷史資料學習，可能重現甚至放大刻板印象。發布前宜在不同群體上測試輸出。</span></li>
+          <li><span class="en"><b>Deskilling:</b> outsourcing every first thought can weaken the very skills your course assesses. Use AI after you have formed a view.</span><span class="zh"><b>技能退化：</b>把每個初步構思都外判，會削弱課程所評核的能力。應先形成自己的看法，再用 AI。</span></li>
+          <li><span class="en"><b>Footprint:</b> generation runs on energy-hungry data centres that also consume water for cooling and rare materials for hardware. Batch your work; do not generate for entertainment.</span><span class="zh"><b>環境足跡：</b>生成運算依賴高耗能數據中心，並消耗冷卻用水與稀有材料。宜集中處理，避免為娛樂而濫用生成。</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="en">How to cite and declare AI use</span><span class="zh">如何引用及聲明 AI 使用</span></h2>
+      <p><span class="en">Exact formats differ by style guide and by institution — always follow your instructor's template. The shapes below are widely accepted starting points.</span><span class="zh">實際格式依引用規範與院校要求而異，請務必採用老師提供的範本。以下為普遍接受的起點。</span></p>
+      <h3><span class="en">A declaration statement (put this on your cover page)</span><span class="zh">使用聲明（置於封面頁）</span></h3>
+      <pre class="out"><span class="en">AI use declaration
+Tool: [name + version/date]
+Used for: [e.g. brainstorming ideas, translating a draft, generating a background image]
+Prompt(s): [attach or reference your prompt portfolio]
+How I checked it: [e.g. verified all statistics against the cited sources]
+Not used for: [e.g. no AI text was submitted as final prose]
+
+Signature: ______________   Date: __________</span><span class="zh">AI 使用聲明
+工具：[名稱 + 版本／日期]
+用途：[例如：構思意念、翻譯草稿、生成背景圖]
+提示詞：[附上或引用提示詞作品集]
+核實方式：[例如：所有數據已對照引用來源核實]
+未使用於：[例如：最終文字非 AI 生成]
+
+簽名：______________   日期：__________</span></pre>
+      <h3><span class="en">Reference-list entry (APA 7 style)</span><span class="zh">參考文獻格式（APA 7）</span></h3>
+      <pre class="out"><span class="en">Tool name. (Year). Name of model (Version) [Large language model]. Publisher. URL
+
+In text: (Tool name, Year)
+If you reproduce the output as an appendix, label it:
+Appendix A. Full AI-generated output, [tool], [date], prompt: “…”</span><span class="zh">工具名稱. (年份). 模型名稱（版本）[大型語言模型]. 發行商. 網址
+
+文內引註：(工具名稱, 年份)
+若把輸出放在附錄，請標示：
+附錄 A. AI 生成完整輸出，[工具]，[日期]，提示詞：「…」</span></pre>
+      <h3><span class="en">Pre-submission checklist</span><span class="zh">提交前檢查清單</span></h3>
+      <p class="hint"><span class="en">Tick all six. Your progress is saved and counts towards your dashboard.</span><span class="zh">六項全部勾選。進度會自動儲存並計入學習儀表板。</span></p>
+      <ul class="checklist" id="checklist"></ul>
+      <p class="hint" id="checkProgress" style="margin-top:.6rem"></p>
+    </div>
+  </div>
+
+  <div class="pagefoot">
+    <button class="btn sm soft" type="button" data-prev><span class="en">↑ Previous</span><span class="zh">↑ 上一頁</span></button>
+    <button class="btn sm ok" type="button" data-mark><span class="en">✓ Mark as read</span><span class="zh">✓ 標記為已讀</span></button>
+    <button class="btn sm soft" type="button" data-next><span class="en">Next ↓</span><span class="zh">下一頁 ↓</span></button>
+  </div>
+</section>
+<!-- ============ QUIZ ============ -->
+<section class="page" id="page-quiz" data-page="quiz" data-title-en="Quiz" data-title-zh="測驗" data-icon="🎯">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow"><span class="en">Self-check quiz</span><span class="zh">自我檢測</span></span>
+      <h1><span class="en">Fifteen questions, no trick questions</span><span class="zh">十五條題目，沒有陷阱題</span></h1>
+      <p class="lede"><span class="en">Each question targets a specific idea from the units. You get feedback and an explanation straight away, and a topic breakdown at the end.</span><span class="zh">每題對應單元中的特定概念，會即時提供回饋與解釋，最後附主題分析。</span></p>
+    </div>
+    <div class="tags">
+      <span class="pill accent"><span class="en">Best score</span><span class="zh">最佳成績</span>: <b id="quizBest">—</b></span>
+    </div>
+  </div>
+  <div class="card">
+    <div id="quizBody"></div>
+  </div>
+  <div class="pagefoot">
+    <button class="btn sm soft" type="button" data-prev><span class="en">↑ Previous</span><span class="zh">↑ 上一頁</span></button>
+    <button class="btn sm ok" type="button" data-mark><span class="en">✓ Mark as read</span><span class="zh">✓ 標記為已讀</span></button>
+    <button class="btn sm soft" type="button" data-next><span class="en">Next ↓</span><span class="zh">下一頁 ↓</span></button>
+  </div>
+</section>
+
+<!-- ============ FLASHCARDS ============ -->
+<section class="page" id="page-cards" data-page="cards" data-title-en="Flashcards" data-title-zh="記憶卡" data-icon="🧠">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow"><span class="en">Flashcards</span><span class="zh">記憶卡</span></span>
+      <h1><span class="en">Twenty terms you should be able to define</span><span class="zh">二十個你應能定義的詞彙</span></h1>
+      <p class="lede"><span class="en">Say the definition out loud before you flip. Mark a card as mastered only when you get it right twice.</span><span class="zh">翻卡前先出聲說出定義。連續兩次答對才把卡片標記為「已掌握」。</span></p>
+    </div>
+  </div>
+  <div class="flashbar">
+    <div class="filters" id="cardCats" style="margin:0"></div>
+    <div class="btn-row">
+      <span class="pill" id="cardStats">0 / 20</span>
+      <button class="btn sm" type="button" id="cardShuffle"><span aria-hidden="true">🔀</span> <span class="en">Shuffle</span><span class="zh">隨機排序</span></button>
+      <button class="btn sm ghost" type="button" id="cardReset"><span aria-hidden="true">↺</span> <span class="en">Clear mastery</span><span class="zh">清除掌握記錄</span></button>
+    </div>
+  </div>
+  <p class="fkeys"><span class="en">Keyboard: <kbd>Space</kbd> flip the first card · <kbd>←</kbd> <kbd>→</kbd> focus cards</span><span class="zh">鍵盤：<kbd>Space</kbd> 翻動第一張卡 · <kbd>←</kbd> <kbd>→</kbd> 切換卡片焦點</span></p>
+  <div class="deck" id="cardDeck" style="margin-top:1rem"></div>
+  <div class="pagefoot">
+    <button class="btn sm soft" type="button" data-prev><span class="en">↑ Previous</span><span class="zh">↑ 上一頁</span></button>
+    <button class="btn sm ok" type="button" data-mark><span class="en">✓ Mark as read</span><span class="zh">✓ 標記為已讀</span></button>
+    <button class="btn sm soft" type="button" data-next><span class="en">Next ↓</span><span class="zh">下一頁 ↓</span></button>
+  </div>
+</section>
+
+<!-- ============ GLOSSARY ============ -->
+<section class="page" id="page-glossary" data-page="glossary" data-title-en="Glossary" data-title-zh="詞彙表" data-icon="📖">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow"><span class="en">Glossary</span><span class="zh">詞彙表</span></span>
+      <h1><span class="en">Definitions in plain language</span><span class="zh">淺白易懂的定義</span></h1>
+      <p class="lede"><span class="en">The same twenty terms, written out for quick reference. Search or filter by category.</span><span class="zh">二十個詞彙的完整說明，方便快速查閱。可按關鍵字搜尋或依類別篩選。</span></p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="grid g2" style="gap:.7rem;margin-bottom:.8rem">
+      <div>
+        <label class="fl" for="glossarySearch" style="margin-top:0"><span class="en">Search terms</span><span class="zh">搜尋詞彙</span></label>
+        <input type="search" id="glossarySearch" placeholder="bias, prompt, 偏見, 提示…" />
+      </div>
+      <div>
+        <label class="fl" for="glossaryCat" style="margin-top:0"><span class="en">Category</span><span class="zh">類別</span></label>
+        <select id="glossaryCat"></select>
+      </div>
+    </div>
+    <p class="hint" id="glossaryCount"></p>
+    <div class="glist" id="glossaryList"></div>
+  </div>
+  <div class="pagefoot">
+    <button class="btn sm soft" type="button" data-prev><span class="en">↑ Previous</span><span class="zh">↑ 上一頁</span></button>
+    <button class="btn sm ok" type="button" data-mark><span class="en">✓ Mark as read</span><span class="zh">✓ 標記為已讀</span></button>
+    <button class="btn sm soft" type="button" data-next><span class="en">Next ↓</span><span class="zh">下一頁 ↓</span></button>
+  </div>
+</section>
+
+<!-- ============ PROGRESS ============ -->
+<section class="page" id="page-progress" data-page="progress" data-title-en="My progress" data-title-zh="學習進度" data-icon="📊">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow"><span class="en">Dashboard</span><span class="zh">儀表板</span></span>
+      <h1><span class="en">Your progress, honestly measured</span><span class="zh">真實反映你的進度</span></h1>
+      <p class="lede"><span class="en">Nothing here leaves your browser. Use it to decide what to revise next rather than to feel good.</span><span class="zh">所有資料只留在你的瀏覽器內。請用它決定下一步要溫習什麼，而非用來自我感覺良好。</span></p>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2><span class="en">Overall</span><span class="zh">整體表現</span></h2>
+      <div class="ringwrap">
+        <svg class="ring" viewBox="0 0 120 120" role="img" aria-labelledby="ringLabel">
+          <title id="ringLabel">Overall progress</title>
+          <circle class="bg" cx="60" cy="60" r="52"></circle>
+          <circle class="fg" id="ringFg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
+          <text x="60" y="57" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor" id="ringPct">0%</text>
+          <text x="60" y="78" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6" id="ringSub">complete</text>
+        </svg>
+        <div style="flex:1 1 260px;min-width:220px">
+          <div id="progList"></div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:1rem">
+        <button class="btn soft" type="button" id="exportProgress"><span aria-hidden="true">⬇️</span> <span class="en">Export JSON</span><span class="zh">匯出 JSON</span></button>
+        <button class="btn danger" type="button" id="resetProgress"><span aria-hidden="true">↺</span> <span class="en">Reset everything</span><span class="zh">全部重設</span></button>
+      </div>
+      <p class="hint" style="margin-top:.5rem" id="storageNote"></p>
+    </div>
+
+    <div class="card">
+      <h2><span class="en">Badges</span><span class="zh">獎章</span></h2>
+      <p class="hint"><span class="en">Six milestones. They unlock as you work.</span><span class="zh">六個里程碑，會隨學習進度自動解鎖。</span></p>
+      <div class="badges" id="badges"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <h2><span class="en">Study suggestions</span><span class="zh">溫習建議</span></h2>
+    <p class="hint"><span class="en">Generated from your own recorded progress — highest-value next step first.</span><span class="zh">按你的記錄自動產生，先顯示最有價值的下一步。</span></p>
+    <ul id="suggestList"></ul>
+  </div>
+
+  <div class="pagefoot">
+    <button class="btn sm soft" type="button" data-prev><span class="en">↑ Previous</span><span class="zh">↑ 上一頁</span></button>
+    <button class="btn sm ok" type="button" data-mark><span class="en">✓ Mark as read</span><span class="zh">✓ 標記為已讀</span></button>
+    <button class="btn sm soft" type="button" data-next><span class="en">Next ↓</span><span class="zh">下一頁 ↓</span></button>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="frow">
+      <div>
+        <p><b><span class="en">ITC1009 · Generative AI Tools for Everyday Creativity</span><span class="zh">ITC1009 · 日常創意的生成式 AI 工具</span></b></p>
+        <p><span class="en">A student revision companion for EdUHK's AI Literacy course. Named tools are illustrative examples and are not endorsements.</span><span class="zh">香港教育大學「人工智能素養」課程的學生溫習夥伴。文中提及的工具僅作示例，並非推薦。</span></p>
+      </div>
+      <div>
+        <ul>
+          <li><button class="btn sm ghost" id="footSearch" type="button"><span class="en">🔍 Search this site</span><span class="zh">🔍 站內搜尋</span></button></li>
+          <li><button class="btn sm ghost" id="footHelp" type="button"><span class="en">⌨️ Shortcuts</span><span class="zh">⌨️ 快捷鍵</span></button></li>
+          <li><button class="btn sm ghost" id="footReset" type="button"><span class="en">↺ Reset my progress</span><span class="zh">↺ 重設學習進度</span></button></li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:1rem;font-size:.78rem"><span class="en">Content adapted for revision purposes from the ITC1009 course outline. Always follow your instructor's latest guidance and EdUHK academic honesty policy.</span><span class="zh">內容按 ITC1009 課程大綱整理，僅供溫習之用。請以授課老師的最新指示及教大誠信政策為準。</span></p>
+  </div>
+</footer>
+
+<div class="modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="phead">
+      <h2><span class="en">Search the course site</span><span class="zh">搜尋課程網站</span></h2>
+      <button class="iconbtn" type="button" data-close title="Close">✕</button>
+    </div>
+    <input type="search" id="searchInput" placeholder="prompt, ethics, hallucination, 提示詞…" autocomplete="off" />
+    <p class="hint"><span class="en">Try: <em>hallucination</em>, <em>prompt</em>, <em>copyright</em>, <em>quiz</em>, <em>提示詞</em>, <em>倫理</em></span><span class="zh">可試：<em>hallucination</em>、<em>提示詞</em>、<em>版權</em>、<em>測驗</em>、<em>倫理</em></span></p>
+    <ul class="sres" id="searchResults"></ul>
+  </div>
+</div>
+
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="phead">
+      <h2><span class="en">Keyboard shortcuts</span><span class="zh">鍵盤快捷鍵</span></h2>
+      <button class="iconbtn" type="button" data-close title="Close">✕</button>
+    </div>
+    <div class="kbdlist">
+      <div><span><span class="en">Open search</span><span class="zh">開啟搜尋</span></span><span><kbd>Ctrl</kbd><kbd>K</kbd> / <kbd>/</kbd></span></div>
+      <div><span><span class="en">Toggle dark mode</span><span class="zh">切換深色模式</span></span><span><kbd>t</kbd></span></div>
+      <div><span><span class="en">Switch language</span><span class="zh">切換語言</span></span><span><kbd>l</kbd></span></div>
+      <div><span><span class="en">Next / previous page</span><span class="zh">下一頁 / 上一頁</span></span><span><kbd>]</kbd> <kbd>[</kbd></span></div>
+      <div><span><span class="en">Flip a flashcard</span><span class="zh">翻動記憶卡</span></span><span><kbd>Space</kbd></span></div>
+      <div><span><span class="en">Close dialog</span><span class="zh">關閉對話框</span></span><span><kbd>Esc</kbd></span></div>
+      <div><span><span class="en">This help</span><span class="zh">此說明</span></span><span><kbd>?</kbd></span></div>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#0d9488"/>
+  </linearGradient>
+</defs></svg>
+
+<script>
+/* ============================================================
+   ITC1009 Revision Companion — data
+   ============================================================ */
+const PAGES = [
+  {id:"home",     icon:"🏠", en:"Home",        zh:"主頁"},
+  {id:"course",   icon:"📚", en:"Course info", zh:"課程資訊"},
+  {id:"modules",  icon:"🧩", en:"Modules",     zh:"課程單元"},
+  {id:"tools",    icon:"🛠️", en:"Toolbox",     zh:"工具指南"},
+  {id:"prompt",   icon:"✍️", en:"Prompt Lab",  zh:"提示詞實驗室"},
+  {id:"ethics",   icon:"⚖️", en:"Ethics",      zh:"倫理與誠信"},
+  {id:"quiz",     icon:"🎯", en:"Quiz",        zh:"測驗"},
+  {id:"cards",    icon:"🧠", en:"Flashcards",  zh:"記憶卡"},
+  {id:"glossary", icon:"📖", en:"Glossary",    zh:"詞彙表"},
+  {id:"progress", icon:"📊", en:"My progress", zh:"學習進度"}
+];
+
+const CATS = [
+  {key:"core",   en:"Foundations", zh:"基礎概念"},
+  {key:"prompt", en:"Prompting",   zh:"提示技巧"},
+  {key:"risk",   en:"Risks",       zh:"風險"},
+  {key:"ethics", en:"Ethics",      zh:"倫理"}
+];
+
+const MODULES = [
+  {
+    n:1, icon:"🧠", ilo:"ILO 1",
+    title:{en:"Foundations: what AI actually is", zh:"基礎：AI 究竟是什麼"},
+    sub:{en:"Machine learning, generative models, tokens and training data", zh:"機器學習、生成模型、詞元與訓練資料"},
+    summary:{
+      en:"Before you use a tool, know what it is. Artificial intelligence is the broad field; machine learning learns patterns from examples instead of following hand-written rules; generative AI produces new content by modelling those patterns. A large language model (LLM) writes by predicting the most likely next token again and again — which is why it is fluent, and why it can be fluent and wrong at the same time.",
+      zh:"使用工具前先了解它是什麼。人工智能是廣泛領域；機器學習從例子中學習規律，而非依賴人手編寫的規則；生成式 AI 透過建立這些規律的模型來產生新內容。大型語言模型（LLM）靠不斷預測下一個最可能的詞元來寫作 —— 這正是它文筆流暢的原因，也是它可能「流暢地出錯」的原因。"
+    },
+    concepts:[
+      {en:"AI is a goal (machines doing tasks that need intelligence); machine learning is one method of reaching it.", zh:"AI 是目標（讓機器完成需要智能的任務）；機器學習是達成目標的其中一種方法。"},
+      {en:"Narrow AI does one family of tasks very well; general AI does not exist yet. Everything you use today is narrow.", zh:"窄義 AI 擅長某一類任務；通用 AI 仍未存在。你今天用的全部都是窄義 AI。"},
+      {en:"A token is a chunk of text — roughly a word piece. Models have a context window: a maximum number of tokens they can consider at once.", zh:"詞元是文字的小片段，約等於一個詞的一部分。模型有上下文視窗，即一次能考慮的詞元上限。"},
+      {en:"Training data is the material a model learned from. Its gaps and biases become the model's gaps and biases.", zh:"訓練資料是模型學習所用的材料。資料的缺口與偏見會成為模型的缺口與偏見。"},
+      {en:"A model does not look up facts in a database. It generates plausible text. Plausible is not the same as true.", zh:"模型並非在資料庫中查找事實，而是生成看似合理的文字。看似合理不等於真實。"}
+    ],
+    activity:{en:"Unplugged demo: the class predicts the next word of a familiar sentence one word at a time, then compares what an LLM predicts. Discuss why the class's answers were reasonable but sometimes wrong.", zh:"離線示範：全班逐字預測熟悉句子的下一個詞，再與 LLM 的預測比較，討論為何同學的答案合理但有時會錯。"},
+    task:{en:"Explain machine learning to a family member in under 100 words without using the words “algorithm”, “neural” or “data”.", zh:"用 100 字內向家人解釋機器學習，且不得使用「演算法」、「神經」或「資料」三個詞。"},
+    watch:{en:"Avoid the “it thinks like us” trap — and be sceptical of any source that says an AI is conscious.", zh:"避免「它像人類一樣思考」的謬誤 ── 對聲稱 AI 有意識的說法要保持懷疑。"}
+  },
+  {
+    n:2, icon:"💬", ilo:"ILO 2 + 3",
+    title:{en:"Prompt craft: communicating with generative AI", zh:"提示技巧：與生成式 AI 溝通"},
+    sub:{en:"Structure, specificity and the iteration loop", zh:"結構、具體度與迭代循環"},
+    summary:{
+      en:"A prompt is a brief. Vague briefs produce generic output; structured briefs produce usable drafts. The habit that separates skilled users from beginners is not secret wording — it is specificity plus iteration: say what you want, look at what you got, name the flaw, and direct the fix.",
+      zh:"提示詞就是工作簡介。模糊的簡介只會得到空泛輸出；結構化的簡介才能得到可用的草稿。高手與新手的分別不在於神秘字句，而在於具體與迭代：說清你要什麼、檢視得到什麼、指出問題、然後指示如何修正。"
+    },
+    concepts:[
+      {en:"Cover five things: role, task, audience, context, output format. Then add constraints and a tone.", zh:"涵蓋五項：角色、任務、對象、背景、輸出格式，再加上限制與語氣。"},
+      {en:"Few-shot prompting means giving examples of the pattern you want. Examples often work better than adjectives.", zh:"少量示範提示是指提供你想要模式的例子。例子通常比形容詞更有效。"},
+      {en:"Chain-of-thought or step-by-step instructions help with logic, planning and maths-style tasks.", zh:"思維鏈或逐步指示，對邏輯、規劃及數學類任務有幫助。"},
+      {en:"Ground your prompt in material you supply, and ask it to say when the material does not cover something.", zh:"提示詞要建立在你提供的材料之上，並要求它在材料未涵蓋時明言。"},
+      {en:"Iterate in the same conversation: “Keep the structure, shorten sentence 2, replace the metaphor in the title.”", zh:"在同一對話中迭代：「保留結構，縮短第二句，改掉標題的比喻。」"}
+    ],
+    activity:{en:"Prompt duel: teams receive the same creative brief and write one prompt each. The class scores outputs on relevance, accuracy and tone, then diagnoses which prompt ingredient caused the gap.", zh:"提示對決：各組收到同一創作簡介，各寫一條提示詞。全班按相關度、準確度與語氣評分，再診斷是哪個提示元素造成差距。"},
+    task:{en:"Take one household chore instruction and rewrite it as a structured prompt. Test it on two different tools and note where they differ.", zh:"把一項家務指示改寫成結構化提示詞，在兩個不同工具上測試，並記錄差異。"},
+    watch:{en:"Never write “make it better” — that instruction contains no information. Say what better means.", zh:"切勿只寫「寫得更好」── 這句話沒有任何資訊。要說明「更好」是什麼。"}
+  },
+  {
+    n:3, icon:"✍️", ilo:"ILO 2 + 3",
+    title:{en:"Words and ideas: text generation", zh:"文字與意念：文字生成"},
+    sub:{en:"Brainstorming, rewriting, summarising, translating, storytelling", zh:"構思、改寫、摘要、翻譯、敘事"},
+    summary:{
+      en:"Text generation is the most mature family of tools and the most immediately useful for study. Used well, it helps you get unstuck, see alternatives and improve your own drafts. Used badly, it replaces your thinking with someone else's averaged phrasing — and produces confident fabrications you may not notice.",
+      zh:"文字生成是最成熟的工具類型，也是對學習最即時有幫助的一種。用得好，它能幫你突破瓶頸、看見不同可能、改善自己的草稿；用得不好，它會以平均值般的他人措辭取代你的思考，並產生你未必察覺的自信虛構內容。"
+    },
+    concepts:[
+      {en:"Strong uses: brainstorming angles, outlining, explaining a concept three ways, improving clarity, rehearsal before a presentation.", zh:"擅長用途：構思角度、擬定大綱、用三種方式解釋概念、改善清晰度、簡報前演練。"},
+      {en:"Weak uses: stating facts you have not verified, citing sources, and generating final prose you cannot defend.", zh:"不宜用途：陳述未經核實的事實、引用來源，以及產出你無法辯護的最終文字。"},
+      {en:"Fabricated citations are common and convincing — a reference that looks perfect may not exist at all.", zh:"虛構引用常見且具說服力 ── 看似完美的參考文獻可能完全不存在。"},
+      {en:"Translation and summarising still need a bilingual or domain check; nuance, humour and legal wording degrade quickly.", zh:"翻譯與摘要仍需雙語或專業審閱；語氣、幽默與法律用語容易走樣。"}
+    ],
+    activity:{en:"Fabrication hunt: the instructor supplies a short AI-written paragraph containing three invented facts. Students identify them using credible sources and record how long verification took.", zh:"尋找虛構：老師提供一段含三個虛構事實的 AI 短文，學生用可靠來源找出並記錄核實所需時間。"},
+    task:{en:"Write your own 120-word reflection on a school event first — then ask a tool to suggest three improvements and decide yourself which to accept.", zh:"先自己寫 120 字關於校園活動的反思，再請工具提出三項改善建議，並自行決定採用哪些。"},
+    watch:{en:"If a number, name, date or quotation appears in AI text and you did not verify it, treat it as false until proven otherwise.", zh:"若 AI 文字中出現數字、名稱、日期或引文而你未曾核實，應先假定為偽，直至有證據為止。"}
+  },
+  {
+    n:4, icon:"🎨", ilo:"ILO 2 + 3",
+    title:{en:"Seeing and hearing: image, audio and music", zh:"視與聽：圖像、聲音與音樂"},
+    sub:{en:"Text-to-image, style control, voice, pronunciation and sound design", zh:"文字生成圖像、風格控制、語音、發音與配樂"},
+    summary:{
+      en:"Image models turn descriptions into pictures by gradually refining random noise into a coherent image. Audio models synthesise speech, music and sound effects. Both are creative amplifiers for posters, presentations, stories and language practice — and both raise consent questions because they can imitate real people.",
+      zh:"圖像模型把描述逐步由隨機雜訊演化為連貫圖像；聲音模型則合成語音、音樂與音效。兩者都能為海報、簡報、故事與語言練習帶來創作助力，同時因為能模仿真人而衍生同意的問題。"
+    },
+    concepts:[
+      {en:"Describe subject, setting, lighting, style and composition — and state what you do not want included.", zh:"描述主體、場景、光線、風格與構圖，並說明不要包含的內容。"},
+      {en:"Generated images routinely fail at hands, eyes, text and realistic reflections. Zoom in and check.", zh:"生成圖像常在手指、眼睛、文字與反光上出錯，請放大檢查。"},
+      {en:"Never generate a recognisable likeness of a real person without consent — this includes classmates, teachers and public figures in false situations.", zh:"未經同意，切勿生成真實人物可辨識的樣貌 ── 包括同學、老師以及在虛假情境中的公眾人物。"},
+      {en:"Voice synthesis is excellent for pronunciation drills and accessibility, but cloned voices can be misused. Keep a record of consent.", zh:"語音合成非常適合發音練習與無障礙用途，但聲音克隆可能被濫用，須保留同意紀錄。"},
+      {en:"Accessibility is a genuine win: image descriptions, captions and read-aloud functions reach learners who need them.", zh:"在無障礙層面確有實效：圖像描述、字幕與朗讀功能可照顧有需要的學習者。"}
+    ],
+    activity:{en:"Iterative image brief: each student writes an image prompt, generates four versions, annotates why each version moved closer to their intention, then presents the final image plus the prompt history.", zh:"迭代圖像簡介：每人撰寫圖像提示詞，生成四個版本，註明每版為何更接近原意，最後展示成品與提示歷程。"},
+    task:{en:"Create one original illustration for a story you have written, using only your own story as source material. Declare the tool and prompt.", zh:"為自己寫的故事創作一幅原創插圖，只以自己的故事為素材，並聲明所用工具與提示詞。"},
+    watch:{en:"Read the terms: some services claim broad rights over your uploads or restrict commercial use of outputs. Also check for an invisible watermark or metadata tag.", zh:"細閱條款：部分服務聲稱對你上傳的內容擁有廣泛權利，或限制輸出作商業用途。並留意隱形浮水印或中繼資料標記。"}
+  },
+  {
+    n:5, icon:"🎬", ilo:"ILO 2 + 5",
+    title:{en:"Motion and code: video, slides and no-code building", zh:"動態與程式：影片、簡報與無程式碼製作"},
+    sub:{en:"Storyboards, captions, auto decks, agents and simple apps", zh:"分鏡、字幕、自動簡報、智能代理與簡易應用"},
+    summary:{
+      en:"The newest tools turn a description into moving images, generate slide decks from a document, and let you assemble a working form, dashboard or simple agent without writing code. Power here is real; so is the risk of plausible-looking work with no substance behind it.",
+      zh:"最新工具能把描述變成動態影像、由文件自動生成簡報，並讓你不寫程式也能組裝表單、儀表板或簡單智能代理。這些能力確實強大，但同樣存在「看似有內容、實則空洞」的風險。"
+    },
+    concepts:[
+      {en:"Plan on paper first: a 4-panel storyboard catches narrative gaps far faster than rendering does.", zh:"先在紙上規劃：四格分鏡比直接生成更快發現敘事漏洞。"},
+      {en:"Generated video struggles with hands, sustained motion, text on signs and consistent characters between shots.", zh:"生成影片在手指、持續動作、招牌文字及跨鏡頭角色一致性方面仍較弱。"},
+      {en:"Captions and audio description are measurable accessibility gains — and are usually the highest-value use of these tools.", zh:"字幕與口述影像帶來可量度的無障礙效益，通常是這類工具價值最高的用途。"},
+      {en:"No-code builders are genuine programming: you are specifying logic. Test edge cases and check what happens to the data you collect.", zh:"無程式碼建構器本質上是程式設計：你在指定邏輯。請測試邊界情況，並查明所收集資料的去向。"},
+      {en:"Automated slides and summaries should be audited line by line before any graded presentation.", zh:"自動生成的簡報與摘要，在評分匯報前必須逐行審核。"}
+    ],
+    activity:{en:"Sixty-second explainer: teams storyboard, script, generate visuals, and add captions on one course concept — then run a peer audit for factual accuracy and representation.", zh:"六十秒解說：各組就一個課程概念分鏡、寫稿、生成畫面並加字幕，再進行同儕審核檢視事實準確度與表達。"},
+    task:{en:"Convert one page of your own notes into a four-slide mini-lesson for a younger student, then verify every claim against your notes.", zh:"把自己一頁筆記改編成四頁給低年級學生的迷你課程，並逐項對照筆記核實。"},
+    watch:{en:"Anything that looks real but is not must be labelled. Generating a fake of a real event or person is a serious integrity breach, even as a joke.", zh:"任何看似真實但實屬虛構的內容都必須標示。為真實事件或人物生成偽造影像，即使出於玩笑，也屬嚴重違反誠信。"}
+  },
+  {
+    n:6, icon:"⚖️", ilo:"ILO 4 + 5",
+    title:{en:"Using AI well: ethics, integrity and sustainability", zh:"善用 AI：倫理、誠信與永續"},
+    sub:{en:"Declaration, privacy, copyright, bias, likeness and footprint", zh:"聲明、私隱、版權、偏見、肖像與環境足跡"},
+    summary:{
+      en:"Every earlier unit assumed you would do the right thing with what you learned. This unit makes that assumption explicit: how to declare AI use, how to protect other people's data, what copyright does and does not permit, how bias enters an output, and why a convenient answer still has a physical cost.",
+      zh:"前述單元都假設你會善用所學。本單元把這個假設化為明確要求：如何聲明 AI 使用、如何保護他人資料、版權容許與不容許什麼、偏見如何進入輸出，以及為何便利的答案仍有實質代價。"
+    },
+    concepts:[
+      {en:"Declare the tool, the purpose, your prompts and how you verified the output. Undeclared use presented as your own is misconduct.", zh:"聲明工具、用途、提示詞及核實方式。未聲明而當作自己成果提交，屬不當行為。"},
+      {en:"Bias comes from training data, from design choices and from the people who build and deploy systems. It is a design property, not a malfunction.", zh:"偏見源自訓練資料、設計選擇，以及建構與部署系統的人。它是設計特性，而非故障。"},
+      {en:"Personal data, unpublished research and confidential files should not be uploaded to public AI services.", zh:"個人資料、未發表研究與機密檔案，都不應上傳至公開的 AI 服務。"},
+      {en:"AI media copyright is unsettled and tool-dependent. Copyright also protects other people's work — never upload a whole textbook chapter to “improve” it.", zh:"AI 媒體的版權尚未確定且視工具而定。版權同樣保護他人作品 ── 切勿把整章教科書上傳以求「改善」。"},
+      {en:"Training and inference use electricity, water for cooling, and mined hardware materials. Efficiency is an ethical habit, not just a cost issue.", zh:"訓練與推論耗用電力、冷卻用水及開採所得的硬件材料。講求效率是倫理習慣，不只是成本問題。"}
+    ],
+    activity:{en:"Integrity tribunal: groups examine anonymised submissions and decide, using the declared evidence, whether each case is honest use, careless use or misconduct — then justify their reasoning.", zh:"誠信審議：各組審視匿名作品，依聲明證據判斷每一案例屬於誠實使用、疏於謹慎還是違反誠信，並說明理由。"},
+    task:{en:"Write your personal AI use policy in five sentences: what you will always do, what you will never do, and how you will check yourself.", zh:"以五句話寫出你的個人 AI 使用守則：你永遠會做什麼、絕不會做什麼，以及如何自我檢查。"},
+    watch:{en:"“Everyone does it” is not a defence; neither is “the AI said so”. Responsibility for submitted work is always the student's.", zh:"「人人都這樣做」不是理由，「AI 說的」也不是。提交作品的責任永遠在學生身上。"}
+  }
+];
+
+const TOOLCATS = [
+  {key:"all",    icon:"✨", en:"All tools",       zh:"全部工具"},
+  {key:"text",   icon:"💬", en:"Text & chat",    zh:"文字與對話"},
+  {key:"image",  icon:"🎨", en:"Image & design", zh:"圖像與設計"},
+  {key:"audio",  icon:"🎧", en:"Audio & music",  zh:"聲音與音樂"},
+  {key:"video",  icon:"🎬", en:"Video & motion", zh:"影片與動態"},
+  {key:"build",  icon:"🧱", en:"Coding & no-code", zh:"程式與無程式碼"},
+  {key:"study",  icon:"📖", en:"Study aids",     zh:"學習輔助"}
+];
+
+const TOOLS = [
+  {cat:"text", icon:"💬", name:{en:"General chat assistants", zh:"通用對話助手"}, cost:"free",
+   good:{en:"Drafting, rewriting, explaining concepts three ways, planning, translation practice.", zh:"草擬、改寫、用三種方式解釋概念、規劃、翻譯練習。"},
+   watch:{en:"Confidently invents facts and citations. Treat every unverified claim as false.", zh:"會自信地虛構事實與引用。任何未核實的說法均應視為不實。"}},
+  {cat:"text", icon:"📝", name:{en:"Writing & editing assistants", zh:"寫作與潤飾助手"}, cost:"freemium",
+   good:{en:"Tightening your own paragraphs, checking tone for a specific audience, grammar and clarity passes.", zh:"收緊自己的段落、按特定對象調整語氣、檢查文法與清晰度。"},
+   watch:{en:"Can smooth your voice into bland generality — and it may rewrite your meaning.", zh:"可能把你的語氣磨平成空泛文字，甚至改掉你的原意。"}},
+  {cat:"text", icon:"🔤", name:{en:"Translation tools", zh:"翻譯工具"}, cost:"free",
+   good:{en:"First-pass bilingual drafts, checking terminology, preparing parallel EN/ZH materials.", zh:"中英初稿、核對術語、製作中英對照材料。"},
+   watch:{en:"Idiom, humour, legal and medical wording degrade badly. Always have a human review.", zh:"成語、幽默、法律與醫療用語容易失真，必須由人手審閱。"}},
+  {cat:"text", icon:"🎙️", name:{en:"Speech-to-text & meeting notes", zh:"語音轉文字與會議紀錄"}, cost:"freemium",
+   good:{en:"Captioning lectures you have permission to record, transcribing your own interviews, searchable notes.", zh:"為已獲准錄音的講座加字幕、轉錄自己的訪談、建立可搜尋筆記。"},
+   watch:{en:"Accuracy collapses with accents, jargon and overlapping speech — and recording people needs consent.", zh:"遇到口音、術語與多人同時說話時準確度大跌；錄音他人須取得同意。"}},
+  {cat:"image", icon:"🖼️", name:{en:"Text-to-image generators", zh:"文字生成圖像工具"}, cost:"freemium",
+   good:{en:"Concept art, posters, backgrounds, illustrating your own story, visualising an abstract idea.", zh:"概念圖、海報、背景、為自己的故事配圖、把抽象概念視覺化。"},
+   watch:{en:"Hands, eyes, signage text and reflections break. Check for hidden watermarks and licence limits.", zh:"手指、眼睛、招牌文字與反光常出錯。留意隱形浮水印與授權限制。"}},
+  {cat:"image", icon:"🎛️", name:{en:"Image editing & inpainting", zh:"圖像編輯與局部重繪"}, cost:"freemium",
+   good:{en:"Removing a stray object from your own photo, extending a background, colour and exposure fixes.", zh:"移除自己照片中的雜物、擴展背景、調整色彩與曝光。"},
+   watch:{en:"Editing a photo to misrepresent an event or person crosses from editing into fabrication.", zh:"把照片編輯成失實呈現事件或人物，便由修圖變成偽造。"}},
+  {cat:"image", icon:"📐", name:{en:"Design & slide generators", zh:"設計與簡報生成"}, cost:"freemium",
+   good:{en:"Turning your outline into a clean layout, icon suggestions, poster templates for a real event.", zh:"把自己大綱轉成整潔版面、建議圖示、為真實活動製作海報範本。"},
+   watch:{en:"Templates can impose a generic look and quietly add unverified bullet points. Rewrite every line.", zh:"範本易造成千篇一律，並可能悄悄加入未核實的要點。每行都要重寫。"}},
+  {cat:"audio", icon:"🔊", name:{en:"Text-to-speech & voice", zh:"文字轉語音與配音"}, cost:"freemium",
+   good:{en:"Pronunciation models for language learning, read-aloud for accessibility, narration for your own video.", zh:"語言學習的發音示範、無障礙朗讀、為自製影片配旁白。"},
+   watch:{en:"Cloning a real person's voice without written consent is an integrity and dignity breach.", zh:"未經書面同意克隆真人聲音，屬違反誠信與尊嚴的行為。"}},
+  {cat:"audio", icon:"🎵", name:{en:"Music & sound generators", zh:"音樂與音效生成"}, cost:"freemium",
+   good:{en:"Royalty-free background music, sound effects, mood-setting for a school performance clip.", zh:"免版稅背景音樂、音效、為校園演出片段營造氣氛。"},
+   watch:{en:"Some outputs imitate identifiable artists. Read licence terms before publishing anywhere.", zh:"部分輸出會模仿可辨識的藝人風格。發布前先閱讀授權條款。"}},
+  {cat:"audio", icon:"🌏", name:{en:"Speaking practice partners", zh:"口語練習夥伴"}, cost:"freemium",
+   good:{en:"Low-pressure conversation practice in English or Putonghua, instant fluency feedback.", zh:"在低壓力環境練習英語或普通話會話，獲得即時流暢度回饋。"},
+   watch:{en:"It may accept wrong grammar politely. Cross-check with a teacher or reliable reference.", zh:"它可能禮貌地接受錯誤文法。請與老師或可靠參考資料對照。"}},
+  {cat:"video", icon:"🎬", name:{en:"Text-to-video tools", zh:"文字生成影片工具"}, cost:"freemium",
+   good:{en:"Short abstract clips, transitions, visual metaphors for a concept you are explaining.", zh:"短抽象片段、轉場、為概念講解製作視覺比喻。"},
+   watch:{en:"Physics, hands and continuity fail; outputs may carry provenance tags. Never fake real events.", zh:"物理、手指與連貫性易出錯；輸出可能帶有來源標記。切勿偽造真實事件。"}},
+  {cat:"video", icon:"📽️", name:{en:"Auto-editing & captioning", zh:"自動剪輯與字幕"}, cost:"freemium",
+   good:{en:"Cutting silences from your own recording, auto-captions you then correct, vertical reformatting.", zh:"剪掉自己錄音中的停頓、自動字幕再行校對、轉為豎向格式。"},
+   watch:{en:"Auto-captions mishear names and technical terms — proofread before publishing.", zh:"自動字幕會聽錯人名與術語，發布前務必校對。"}},
+  {cat:"video", icon:"🧊", name:{en:"3D & avatar presenters", zh:"3D 與虛擬主播"}, cost:"freemium",
+   good:{en:"A neutral presenter for an explainer, animating a historical scene, visualising an abstract process.", zh:"為解說配上中立主播、把歷史場景動畫化、將抽象流程視覺化。"},
+   watch:{en:"Avatars of real people, or presenting fabricated statements as real speech, are off limits.", zh:"以真人形象製作虛擬主播，或把虛構言論當作真實發言呈現，均不可接受。"}},
+  {cat:"build", icon:"🧱", name:{en:"No-code app & form builders", zh:"無程式碼應用與表單建構"}, cost:"freemium",
+   good:{en:"A class survey with a live dashboard, a simple booking page, an event sign-up with validation.", zh:"班級問卷配合即時儀表板、簡單預約頁面、含驗證的活動報名。"},
+   watch:{en:"You are still responsible for data protection: collect only what you need and say why.", zh:"你仍須負責資料保護：只收集必要資料，並說明用途。"}},
+  {cat:"build", icon:"🤖", name:{en:"Assistants & simple agents", zh:"助理與簡易智能代理"}, cost:"freemium",
+   good:{en:"A study-buddy bot grounded in your own notes, a quiz generator for your revision deck.", zh:"以自己筆記為基礎的學習夥伴、為溫習卡組生成題目。"},
+   watch:{en:"Ground it in your materials and test for invented answers before trusting it — this is RAG, done by hand.", zh:"須以你的材料為依據，並先測試會否虛構答案 ── 這就是手動版的檢索增強生成。"}},
+  {cat:"build", icon:"💻", name:{en:"Code assistants", zh:"程式助手"}, cost:"free",
+   good:{en:"Explaining an error message, writing a small script for your own data, learning syntax by example.", zh:"解釋錯誤訊息、為自己的資料寫小程式、透過例子學習語法。"},
+   watch:{en:"Generated code may be insecure or subtly wrong. Read it, test it, and never paste secrets into a chat.", zh:"生成的程式可能不安全或有細微錯誤。要閱讀、測試，切勿把密碼或金鑰貼進對話。"}},
+  {cat:"study", icon:"🗂️", name:{en:"AI-grounded note apps", zh:"以資料為本的筆記工具"}, cost:"freemium",
+   good:{en:"Asking questions across your own lecture notes, linking ideas, generating revision questions.", zh:"就自己的課堂筆記提問、連結概念、生成溫習題目。"},
+   watch:{en:"Accuracy depends entirely on your notes being complete. Update notes before querying.", zh:"準確度完全取決於筆記是否完整。提問前先更新筆記。"}},
+  {cat:"study", icon:"🃏", name:{en:"Flashcard & spaced-repetition tools", zh:"記憶卡與間隔重複工具"}, cost:"freemium",
+   good:{en:"Turning your terms list into a deck, scheduling repetition, tracking what you forget.", zh:"把詞彙表變成卡組、安排重複時程、追蹤遺忘內容。"},
+   watch:{en:"Do not let it auto-generate cards from an unknown source — write definitions yourself.", zh:"不要讓它從不明來源自動生成卡片，定義應自己撰寫。"}},
+  {cat:"study", icon:"🧪", name:{en:"Self-quizzing & tutoring bots", zh:"自測與家教機械人"}, cost:"freemium",
+   good:{en:"Practice questions on a topic you just studied, step-by-step explanations you then verify.", zh:"就剛學的主題出練習題、提供逐步解釋再由你核實。"},
+   watch:{en:"Explanations can be confidently wrong and may reinforce your misconception. Check against your textbook.", zh:"解釋可能自信地出錯，甚至強化你的誤解。請對照教科書。"}},
+  {cat:"study", icon:"📊", name:{en:"Document & data summarisers", zh:"文件與數據摘要工具"}, cost:"freemium",
+   good:{en:"Getting the gist of a long document you are entitled to read, spotting patterns in your own data.", zh:"掌握你有權閱讀的長文件大意、在自己的資料中發現規律。"},
+   watch:{en:"Summaries drop caveats and nuance. Never summarise confidential or third-party copyrighted files.", zh:"摘要會漏掉前提與細節。切勿摘要機密或第三方受版權保護的檔案。"}}
+];
+
+const COSTS = {
+  free:{en:"Free", zh:"免費"}, freemium:{en:"Free tier + paid", zh:"免費版＋付費"}
+};
+
+const PATTERNS = [
+  {icon:"1️⃣", name:{en:"Zero-shot", zh:"零示範"}, when:{en:"A simple, familiar task with a clear output.", zh:"簡單熟悉的任務，輸出明確。"},
+   ex:{en:"Summarise this 300-word article in three bullet points for a busy parent.", zh:"把這篇 300 字文章摘要成三點，對象是忙碌的家長。"}},
+  {icon:"🎭", name:{en:"Role / persona", zh:"角色設定"}, when:{en:"You need a specific voice, expertise level or register.", zh:"需要特定語氣、專業程度或語域。"},
+   ex:{en:"You are a museum guide explaining fossils to 8-year-olds. Write five warm, playful captions.", zh:"你是向 8 歲孩子講解化石的博物館導賞員，寫五段溫暖活潑的說明。"}},
+  {icon:"📚", name:{en:"Few-shot examples", zh:"少量示範"}, when:{en:"Output format or style is hard to describe but easy to show.", zh:"輸出格式或風格難以描述，但容易示範。"},
+   ex:{en:"Here are two captions I like: … Now write three more in exactly that style.", zh:"這是我喜歡的兩段說明：…… 現在依相同風格再寫三段。"}},
+  {icon:"🪜", name:{en:"Step-by-step / chain of thought", zh:"逐步推理"}, when:{en:"Logic, planning, calculations or multi-stage reasoning.", zh:"邏輯、規劃、計算或多階段推理。"},
+   ex:{en:"Work through this in steps: list the decisions, evaluate each option, then recommend one with reasons.", zh:"逐步處理：列出決策點、評估各選項，然後附理由推薦其一。"}},
+  {icon:"📋", name:{en:"Rubric / criteria-based", zh:"規準導向"}, when:{en:"You must meet a marking scheme or specification.", zh:"須符合評分規準或規格。"},
+   ex:{en:"Score my paragraph against these three criteria and rewrite only the weakest part.", zh:"按這三項準則評分我的段落，並只改寫最弱的部分。"}},
+  {icon:"🔁", name:{en:"Iterative refinement", zh:"迭代改良"}, when:{en:"Almost always. The first output is a draft, never a result.", zh:"幾乎所有情況。首次輸出是草稿，不是成果。"},
+   ex:{en:"Keep the structure. Shorten sentence two, replace the metaphor in the title, and remove the hedging.", zh:"保留結構。縮短第二句，改掉標題比喻，刪去含糊措辭。"}},
+  {icon:"🎯", name:{en:"Audience & format constraints", zh:"對象與格式限制"}, when:{en:"You know exactly who reads it and in what shape.", zh:"你清楚知道讀者與呈現形式。"},
+   ex:{en:"Write a 60-word notice for the school app, in plain Chinese, no jargon, one call to action.", zh:"為學校應用程式寫 60 字通告，淺白中文、無術語、一個行動呼籲。"}},
+  {icon:"🔒", name:{en:"Grounded / RAG style", zh:"資料依據式"}, when:{en:"Accuracy matters and you have your own source material.", zh:"要求準確，且你有自己的來源材料。"},
+   ex:{en:"Using only the notes I pasted, answer the question. If the notes do not cover it, say “not in my notes”.", zh:"只用我貼上的筆記回答。若筆記未涵蓋，請回覆「筆記中沒有」。"}}
+];
+
+const CARDS = [
+  {id:"ai", cat:"core", term:{en:"Artificial Intelligence (AI)", zh:"人工智能（AI）"},
+   def:{en:"The broad field of building machines that perform tasks usually needing human intelligence — perception, language, planning, decision-making.", zh:"建構能執行通常需要人類智能之任務的機器，涵蓋感知、語言、規劃與決策等廣泛領域。"}},
+  {id:"ml", cat:"core", term:{en:"Machine Learning", zh:"機器學習"},
+   def:{en:"A method where a system learns patterns from examples rather than following rules written by a person.", zh:"讓系統從例子中學習規律的方法，而非依賴人手編寫的規則。"}},
+  {id:"dl", cat:"core", term:{en:"Deep Learning", zh:"深度學習"},
+   def:{en:"Machine learning using many-layered neural networks; it powers modern speech, vision and language models.", zh:"使用多層神經網絡的機器學習，是現代語音、視覺與語言模型的基礎。"}},
+  {id:"genai", cat:"core", term:{en:"Generative AI", zh:"生成式人工智能"},
+   def:{en:"AI that produces new content — text, images, audio, video or code — by modelling patterns in training data.", zh:"透過建立訓練資料中的規律模型，產生文字、圖像、聲音、影片或程式等新內容的 AI。"}},
+  {id:"llm", cat:"core", term:{en:"Large Language Model (LLM)", zh:"大型語言模型（LLM）"},
+   def:{en:"A model trained on very large amounts of text that generates language by predicting the next token again and again.", zh:"以海量文字訓練、透過不斷預測下一個詞元來生成語言的模型。"}},
+  {id:"token", cat:"core", term:{en:"Token", zh:"詞元"},
+   def:{en:"A small chunk of text — roughly a word or word-piece — that a language model reads and predicts. Models have a maximum number they can handle at once (the context window).", zh:"語言模型閱讀與預測的細小文字單位，約為一個詞或詞的一部分。模型一次能處理的數量上限稱為上下文視窗。"}},
+  {id:"traindata", cat:"core", term:{en:"Training Data", zh:"訓練資料"},
+   def:{en:"The material a model learned from. Gaps, imbalances and biases in that material become properties of the model.", zh:"模型學習所用的材料。資料中的缺口、失衡與偏見會成為模型本身的特性。"}},
+  {id:"finetune", cat:"core", term:{en:"Fine-tuning", zh:"微調"},
+   def:{en:"Further training of an existing model on a smaller, specialised dataset to shift its behaviour or style.", zh:"以較小的專門資料集，對既有模型作進一步訓練，以調整其行為或風格。"}},
+  {id:"multimodal", cat:"core", term:{en:"Multimodal AI", zh:"多模態 AI"},
+   def:{en:"A system that works across more than one kind of media — for example accepting an image plus text, and returning speech.", zh:"能跨多種媒體運作的系統，例如同時接受圖像與文字並輸出語音。"}},
+  {id:"prompt", cat:"prompt", term:{en:"Prompt", zh:"提示詞"},
+   def:{en:"The instruction or brief you give a generative tool, including any context, examples and format requirements.", zh:"你給予生成工具的文字指示或簡介，包含背景、例子與格式要求。"}},
+  {id:"pe", cat:"prompt", term:{en:"Prompt Engineering", zh:"提示工程"},
+   def:{en:"The practice of designing and refining prompts systematically so outputs become more accurate and useful.", zh:"有系統地設計與改良提示詞，使輸出更準確、更有用的實務。"}},
+  {id:"shot", cat:"prompt", term:{en:"Zero-shot / Few-shot", zh:"零示範／少量示範"},
+   def:{en:"Zero-shot asks for a task with no examples; few-shot supplies a few examples of the pattern you want. Examples usually beat adjectives.", zh:"零示範指不提供例子直接要求完成任務；少量示範則提供數個想要模式的例子。例子通常比形容詞有效。"}},
+  {id:"cot", cat:"prompt", term:{en:"Chain-of-Thought Prompting", zh:"思維鏈提示"},
+   def:{en:"Asking a model to reason step by step before answering, which improves performance on logic and multi-stage tasks.", zh:"要求模型先逐步推理再作答，可提升邏輯與多階段任務的表現。"}},
+  {id:"rag", cat:"prompt", term:{en:"Retrieval-Augmented Generation (RAG)", zh:"檢索增強生成（RAG）"},
+   def:{en:"Supplying a model with your own source material at question time and instructing it to answer only from that material.", zh:"在提問時提供自己的來源材料，並要求模型只依據該材料作答。"}},
+  {id:"hallucination", cat:"risk", term:{en:"Hallucination", zh:"幻覺（虛構）"},
+   def:{en:"Fluent, confident output that is factually wrong or entirely invented — including citations that do not exist.", zh:"流暢自信但事實錯誤或完全虛構的輸出，包括根本不存在的引用。"}},
+  {id:"bias", cat:"risk", term:{en:"Algorithmic Bias", zh:"演算法偏見"},
+   def:{en:"Systematic skew in outputs, learned from imbalanced training data or introduced by design choices, that disadvantages particular groups.", zh:"因訓練資料失衡或設計選擇而產生的系統性偏差，使特定群體處於不利位置。"}},
+  {id:"deepfake", cat:"risk", term:{en:"Deepfake", zh:"深偽"},
+   def:{en:"Synthetic audio, image or video that convincingly depicts a real person saying or doing something they never did.", zh:"以合成技術逼真呈現真實人物說出或做出其從未做過的事情的影音內容。"}},
+  {id:"privacy", cat:"ethics", term:{en:"Data Privacy & PII", zh:"資料私隱與個人資料"},
+   def:{en:"Personally identifiable information (names, IDs, medical or contact details) must not be uploaded to public AI services without a lawful basis and consent.", zh:"可識別個人身分的資料（姓名、證件號碼、醫療或聯絡資料），在缺乏法律依據與同意下不得上傳至公開 AI 服務。"}},
+  {id:"declaration", cat:"ethics", term:{en:"AI Use Declaration", zh:"AI 使用聲明"},
+   def:{en:"A statement naming the tool, version, purpose, prompts and verification method for any AI used in assessed work.", zh:"就評核作業中所用 AI，說明工具、版本、用途、提示詞及核實方式的聲明。"}},
+  {id:"provenance", cat:"ethics", term:{en:"Watermark & Provenance", zh:"浮水印與來源標記"},
+   def:{en:"Hidden signals or metadata recording that content was AI-generated. Provenance labels help audiences judge what they are seeing.", zh:"記錄內容由 AI 生成的隱藏訊號或中繼資料。來源標記有助受眾判斷所見內容的性質。"}}
+];
+
+const SCENARIOS = [
+  {icon:"🖼️",
+   q:{en:"Your group needs a poster for the open day. A classmate suggests generating an image of a well-known singer to attract visitors.", zh:"小組要為開放日製作海報。同學建議生成一位知名歌手的圖像來吸引人流。"},
+   opts:[
+     {ok:true, fb:{en:"Right. Using a real person's likeness to imply endorsement is unfair and likely a rights breach. Generate an original design, or ask permission and label it.", zh:"正確。利用真人肖像暗示代言並不公平，也可能侵犯權利。應創作原創設計，或先取得同意並加註說明。"}},
+     {ok:false, fb:{en:"Popularity does not remove the consent problem — and audiences may believe the singer endorses your event.", zh:"知名度不能消除同意的問題，受眾更可能誤以為歌手支持你的活動。"}},
+     {ok:false, fb:{en:"Keeping it “for internal use” does not fix fabricated likeness. Replace the image with an original one.", zh:"「只作內部使用」不能解決偽造肖像的問題。請改用原創圖像。"}}
+   ]},
+  {icon:"📄",
+   q:{en:"A friend submits an essay that a chatbot drafted end to end. It reads well and is not declared.", zh:"朋友提交了一篇完全由聊天機械人代寫的論文，文筆流暢但沒有聲明。"},
+   opts:[
+     {ok:false, fb:{en:"Readability is not authorship — and undeclared AI text presented as one's own is misconduct.", zh:"文筆通順不等於出自本人；把未聲明的 AI 文字當作自己成果提交屬不當行為。"}},
+     {ok:true, fb:{en:"Right. It should be declared, and the final wording should be the student's own. A polite conversation beats staying silent.", zh:"正確。應作聲明，最終文字亦須出自本人。坦誠溝通比保持沉默好。"}},
+     {ok:false, fb:{en:"Reporting is not necessarily required, but doing nothing means you accept a result built on dishonesty.", zh:"未必需要舉報，但坐視不理等同接受一個建立在虛假之上的結果。"}}
+   ]},
+  {icon:"🔎",
+   q:{en:"You asked a chatbot for “three studies showing that students sleep better after exercise”. It returns three tidy references with authors, journals and years.", zh:"你請聊天機械人提供「三項顯示運動後睡得更好的研究」，它給出三筆附作者、期刊與年份的完整參考文獻。"},
+   opts:[
+     {ok:false, fb:{en:"A tidy format is exactly how fabricated citations look. Authors, journals and years are easy to invent.", zh:"格式工整正是虛構引用的典型樣貌。作者、期刊與年份都很容易憑空編造。"}},
+     {ok:true, fb:{en:"Right. Search each reference yourself. If it does not exist, delete it and revise the claim — this is the single most important habit in this course.", zh:"正確。請自行搜尋每筆文獻。若不存在，便刪除並改寫該論述 ── 這是本課程最重要的一項習慣。"}},
+     {ok:false, fb:{en:"Asking the same tool to confirm its own references rarely helps; it may simply restate them in more detail.", zh:"請同一個工具自我確認引用通常無效，它可能只是更詳細地重述同一錯誤。"}}
+   ]},
+  {icon:"🔐",
+   q:{en:"To get better feedback, you plan to paste your full class list — names, student numbers and one student's medical note — into a free public chatbot.", zh:"為了取得更好回饋，你打算把整份班級名單（姓名、學號及一名學生的醫療紀錄）貼進免費的公開聊天機械人。"},
+   opts:[
+     {ok:false, fb:{en:"Personal and sensitive data must not go to a public service, whatever the benefit. Use anonymised samples instead.", zh:"無論得益多大，個人及敏感資料都不得上傳至公開服務。應改用匿名樣本。"}},
+     {ok:false, fb:{en:"Deleting the chat afterwards does not undo the upload — it may already have been retained or processed.", zh:"事後刪除對話無法撤銷已上傳的事實 ── 內容可能已被保留或處理。"}},
+     {ok:true, fb:{en:"Right. Strip all identifiers, keep only what is needed, and check whether your tool is approved for student data at all.", zh:"正確。刪去所有識別資料，只保留必要內容，並查明該工具是否獲准處理學生資料。"}}
+   ]},
+  {icon:"🎭",
+   q:{en:"A prank idea: use a voice tool to imitate your teacher announcing that tomorrow's test is cancelled, and post it in the class group.", zh:"有人想在班級群組開玩笑：用語音工具模仿老師宣布明天的測驗取消。"},
+   opts:[
+     {ok:false, fb:{en:"Fabricated statements in a real person's voice damage trust and may breach rights of personality. Not a harmless joke.", zh:"以真人聲音發布虛構言論會損害信任，並可能侵犯人格權。這不是無害的玩笑。"}},
+     {ok:true, fb:{en:"Right. Never synthesise a real person saying something they did not say. Report it if you see it — do not reshare it.", zh:"正確。絕不合成真人未曾說過的言論。看到此類內容應舉報，切勿轉發。"}},
+     {ok:false, fb:{en:"“Clearly a joke” is not the point: listeners act on it, and the original post lives on after apologies.", zh:"重點不在於「明顯是玩笑」：聽者會信以為真，而原帖在道歉後仍會流傳。"}}
+   ]}
+];
+
+const CHECKLIST = [
+  {id:"c1", en:"I plan and think first; AI supports my thinking rather than replacing it.", zh:"我先規劃與思考，AI 是支援我的思考，而非取代它。"},
+  {id:"c2", en:"I declare every AI tool I used, and exactly how I used it.", zh:"我聲明所使用過的每項 AI 工具，以及具體使用方式。"},
+  {id:"c3", en:"I have verified every fact, figure and citation in a credible source.", zh:"我已在可靠來源中核實每一項事實、數據與引用。"},
+  {id:"c4", en:"I uploaded no personal, confidential or third-party copyrighted material.", zh:"我沒有上傳任何個人、機密或第三方受版權保護的資料。"},
+  {id:"c5", en:"I respected likeness and consent — no deepfakes, no impersonation.", zh:"我尊重肖像與同意 ── 沒有深偽，也沒有冒充他人。"},
+  {id:"c6", en:"The final wording, structure and judgement are mine, and I can defend every part.", zh:"最終文字、結構與判斷均出自我手，我能為每一部分辯護。"}
+];
+
+/* Quiz — answer index refers to the option position in this array */
+const QUIZ = [
+  {q:{en:"A large language model produces an answer mainly by…", zh:"大型語言模型產生答案，主要靠…"},
+   o:[
+     {en:"Searching a live database of verified facts", zh:"在即時資料庫中搜尋已核實的事實"},
+     {en:"Predicting the most probable next token, based on patterns in its training data", zh:"根據訓練資料中的規律，預測下一個最可能的詞元"},
+     {en:"Silently consulting a human expert", zh:"暗中諮詢人類專家"},
+     {en:"Copying whole sentences from one website", zh:"從單一網站複製完整句子"}],
+   a:1,
+   e:{en:"LLMs are next-token predictors. They model patterns rather than look up truth — which is exactly why they can be fluent and wrong at the same time.", zh:"LLM 是下一個詞元的預測器。它們建立規律模型而非查核真偽 ── 這正是它能同時做到文筆流暢與內容錯誤的原因。"}},
+  {q:{en:"In AI literacy, a “hallucination” is…", zh:"在人工智能素養中，「幻覺」是指…"},
+   o:[
+     {en:"A bug that corrupts your saved files", zh:"令儲存檔案損毀的程式錯誤"},
+     {en:"A deliberate lie the model tells to hide its limits", zh:"模型為隱藏限制而故意說的謊"},
+     {en:"Fluent, confident output that is factually wrong or invented", zh:"流暢自信但事實錯誤或屬虛構的輸出"},
+     {en:"A screen glitch during long responses", zh:"長回應時出現的畫面故障"}],
+   a:2,
+   e:{en:"Hallucinations are not lies — the model has no intent. They are plausible-sounding fabrications, including references that do not exist. Verify everything.", zh:"幻覺不是謊言 ── 模型並無意圖。它們是聽起來合理的虛構內容，包括不存在的參考文獻。一切都要核實。"}},
+  {q:{en:"“You are a friendly museum guide explaining fossils to 8-year-olds. Write five captions.” Which technique is this?", zh:"「你是向 8 歲孩子講解化石的親切博物館導賞員，寫五段說明。」這是哪種技巧？"},
+   o:[
+     {en:"Fine-tuning", zh:"微調"},
+     {en:"Role / persona prompting", zh:"角色設定提示"},
+     {en:"Retrieval-augmented generation", zh:"檢索增強生成"},
+     {en:"Chain-of-thought prompting", zh:"思維鏈提示"}],
+   a:1,
+   e:{en:"Assigning a role sets vocabulary, register and assumed knowledge. It is one of the cheapest, most effective prompt moves.", zh:"設定角色可界定用詞、語域與假設的知識水平，是最省力而有效的提示手法之一。"}},
+  {q:{en:"Which is the most responsible way to use an AI image tool in a group poster?", zh:"小組海報使用 AI 圖像工具時，最負責任的做法是…"},
+   o:[
+     {en:"Generate an image of a real classmate, because it is a friendly gesture", zh:"生成一位真實同學的圖像，因為這樣較親切"},
+     {en:"Generate any real person's face as long as the tool is free", zh:"只要工具免費，便可生成任何真人的面孔"},
+     {en:"Create an original image, or use one you have consent and rights to use, and label AI involvement", zh:"創作原創圖像，或使用已獲同意及有權使用的素材，並標示 AI 參與"},
+     {en:"Generate a celebrity and delete the file afterwards", zh:"生成名人圖像，事後刪除檔案"}],
+   a:2,
+   e:{en:"Likeness belongs to the person. Consent, rights and transparency are the three tests — not whether the tool was free or the file was deleted.", zh:"肖像屬於該人所有。判斷標準是同意、權利與透明度，而非工具是否免費或檔案是否刪除。"}},
+  {q:{en:"Under university academic honesty rules, submitting AI-generated text as your own unaided work is…", zh:"按大學學術誠信規定，把 AI 生成的文字當作自己獨力完成的作品提交，屬於…"},
+   o:[
+     {en:"Acceptable if the writing quality is high", zh:"只要文筆好便可接受"},
+     {en:"Academic misconduct, unless properly declared and reworked in your own voice", zh:"學術不當行為，除非已妥善聲明並以自己的方式改寫"},
+     {en:"Acceptable if you change one sentence", zh:"只要改動一句便可接受"},
+     {en:"Only a problem in examinations", zh:"只在考試中才算問題"}],
+   a:1,
+   e:{en:"The issue is authorship, not detectability. Declare the tool and make the final wording your own — then you can defend every sentence.", zh:"問題在於作者身分，而非能否被偵測。聲明工具並使最終文字出自你手，你才能為每句辯護。"}},
+  {q:{en:"What most reliably reduces the risk of relying on a hallucinated fact?", zh:"以下哪項最能可靠地減低誤信虛構事實的風險？"},
+   o:[
+     {en:"Adding “please be accurate” to the prompt", zh:"在提示詞加上「請務必準確」"},
+     {en:"Asking the model to rate its own confidence", zh:"請模型自評信心程度"},
+     {en:"Checking each key claim against a credible source you have read", zh:"逐項對照你讀過的可靠來源核實"},
+     {en:"Choosing the longest, most detailed answer", zh:"選擇最長、最詳細的答案"}],
+   a:2,
+   e:{en:"Self-assessment by the model is unreliable, and detail is cheap to fabricate. Independent verification is the only dependable check.", zh:"模型自評並不可靠，而細節很容易被憑空編造。獨立核實是唯一可靠的檢查。"}},
+  {q:{en:"“Few-shot prompting” means…", zh:"「少量示範提示」是指…"},
+   o:[
+     {en:"Writing a prompt of only a few words", zh:"只寫幾個字的提示"},
+     {en:"Giving the model a few examples of the pattern you want", zh:"提供數個想要模式的例子給模型"},
+     {en:"Making only a few requests per day", zh:"每天只發出少量請求"},
+     {en:"Training the model on your own data", zh:"以自身資料訓練模型"}],
+   a:1,
+   e:{en:"Examples communicate format and style far better than adjectives. Personalising a model with your own data is fine-tuning, a different thing.", zh:"例子傳達格式與風格遠勝形容詞。以自身資料個人化模型屬於微調，是另一回事。"}},
+  {q:{en:"Which item must never be pasted into a free public chatbot?", zh:"以下哪項絕不應貼進免費的公開聊天機械人？"},
+   o:[
+     {en:"A published newspaper headline", zh:"已刊登的報章標題"},
+     {en:"Your own draft poem, for feedback", zh:"自己的詩作草稿，用以取得回饋"},
+     {en:"A classmate's full name, student number and medical details", zh:"同學的姓名、學號與醫療資料"},
+     {en:"A public definition you want rewritten", zh:"你想改寫的公開定義"}],
+   a:2,
+   e:{en:"Identifiable and sensitive personal data must not go to a public service. Anonymise first, and only then ask for help.", zh:"可識別的敏感個人資料不得上傳至公開服務。先匿名化，再尋求協助。"}},
+  {q:{en:"Which statement about copyright and AI-generated images is most accurate?", zh:"關於版權與 AI 生成圖像，哪項說法最準確？"},
+   o:[
+     {en:"AI images are automatically free of copyright worldwide", zh:"AI 圖像在全球自動不受版權限制"},
+     {en:"The tool provider always owns the artwork outright", zh:"工具供應商必然完全擁有作品"},
+     {en:"Status is unsettled and varies by tool and jurisdiction, so read the terms before publishing or selling", zh:"版權狀況尚未確定，並因工具與地區而異，發布或販售前須閱讀條款"},
+     {en:"AI images can never be used in any context", zh:"AI 圖像在任何情況都不能使用"}],
+   a:2,
+   e:{en:"Copyright law is still catching up. The practical safeguard is to read the terms and keep a record of the tool, date and prompt.", zh:"版權法仍在追趕技術發展。實際的保障是閱讀條款，並記錄工具、日期與提示詞。"}},
+  {q:{en:"Your first AI draft is bland and generic. What is the best next step?", zh:"AI 的初稿平淡空泛。最好的下一步是？"},
+   o:[
+     {en:"Give specific instructions: change the audience, tone and length, and add an example of what you want", zh:"給予具體指示：改變對象、語氣與長度，並提供想要的例子"},
+     {en:"Add “make it better” and resend", zh:"加上「寫得更好」再送一次"},
+     {en:"Ask five more times without changing the prompt", zh:"不改提示，再問五次"},
+     {en:"Accept it, because the model knows more than you do", zh:"接受它，因為模型比你懂得多"}],
+   a:0,
+   e:{en:"Improvement comes from diagnostic feedback, not repetition. Name the flaw precisely — that judgement is your skill, not the tool's.", zh:"改良來自診斷式回饋，而非重複。精確指出問題是你的能力，不是工具的。"}},
+  {q:{en:"Bias in generative AI most commonly originates from…", zh:"生成式 AI 的偏見最常源自…"},
+   o:[
+     {en:"The time of day the tool is used", zh:"使用工具的時間"},
+     {en:"Patterns in training data and choices made by designers and deployers", zh:"訓練資料中的規律，以及設計與部署者的選擇"},
+     {en:"The user's typing speed", zh:"使用者的打字速度"},
+     {en:"The electricity used to run the model", zh:"運行模型所用的電力"}],
+   a:1,
+   e:{en:"Bias is a design property, not a malfunction. Test outputs across different groups before publishing anything.", zh:"偏見是設計特性，而非故障。發布前宜在不同群體上測試輸出。"}},
+  {q:{en:"Which use of AI in a group project is appropriate?", zh:"小組專題中哪種 AI 使用方式屬恰當？"},
+   o:[
+     {en:"Paste AI text as the final report because the deadline is close", zh:"因期限將至，把 AI 文字直接當作最終報告"},
+     {en:"Ask AI to invent survey responses to fill your dataset", zh:"請 AI 虛構問卷回應以填滿資料集"},
+     {en:"Use AI to brainstorm and structure, then verify, rewrite in the group's own voice, and submit a declaration", zh:"用 AI 構思與架構，再核實、以小組自己的方式改寫，並提交聲明"},
+     {en:"Ask AI to write the peer evaluation about your teammates", zh:"請 AI 撰寫關於組員的互評"}],
+   a:2,
+   e:{en:"Brainstorming and structuring are legitimate. Fabricating data or submitting unauthored text as a report are not — and both are easily detected in a viva.", zh:"構思與架構屬正當使用。虛構資料或提交非本人撰寫的文字則不然，而且兩者在答辯中很容易被揭穿。"}},
+  {q:{en:"Which best describes the environmental cost of generative AI?", zh:"以下哪項最能描述生成式 AI 的環境成本？"},
+   o:[
+     {en:"Effectively zero, because it happens online", zh:"幾乎為零，因為它在網上發生"},
+     {en:"Only relevant when documents are printed", zh:"只在列印文件時才相關"},
+     {en:"It uses substantial electricity, water for cooling and mined hardware materials; small per prompt, significant at scale", zh:"耗用大量電力、冷卻用水及開採所得的硬件材料；單次提示影響小，規模化後則顯著"},
+     {en:"It applies only to video generation, never to text", zh:"只適用於影片生成，文字則不會"}],
+   a:2,
+   e:{en:"Data centres are physical. The ethical habit is to batch work, avoid idle generating, and use the smallest tool that does the job.", zh:"數據中心是實體設施。倫理習慣包括集中處理、避免無目的生成，並使用足以完成任務的最小工具。"}},
+  {q:{en:"A “deepfake” is best defined as…", zh:"「深偽」最佳的定義是…"},
+   o:[
+     {en:"Any photo edited on a phone to remove a blemish", zh:"任何在手機上修掉瑕疵的照片"},
+     {en:"Synthetic audio, image or video convincingly depicting a real person doing or saying something they never did", zh:"逼真呈現真實人物做出或說出從未發生之事的合成影音"},
+     {en:"A very high-resolution photograph", zh:"一張極高解析度的照片"},
+     {en:"A poorly compressed video file", zh:"一個壓縮不良的影片檔案"}],
+   a:1,
+   e:{en:"The defining feature is false depiction of a real person, which is why provenance labels and consent matter so much.", zh:"關鍵在於對真實人物的失實呈現，因此來源標記與同意格外重要。"}},
+  {q:{en:"“Multimodal” AI can…", zh:"「多模態」AI 能夠…"},
+   o:[
+     {en:"Work with more than one type of media, such as accepting an image and returning speech", zh:"處理多於一種媒體類型，例如接受圖像並輸出語音"},
+     {en:"Run in multiple countries at once", zh:"同時在多個國家運作"},
+     {en:"Answer in many languages only", zh:"僅能以多種語言回答"},
+     {en:"Operate without any training data", zh:"在沒有訓練資料的情況下運作"}],
+   a:0,
+   e:{en:"Multimodal models combine text, image, audio and video in one system — powerful for accessibility, and risky for impersonation.", zh:"多模態模型在單一系統中結合文字、圖像、聲音與影片 ── 對無障礙有幫助，但也被用於冒充他人。"}}
+];
+
+const BADGES = [
+  {id:"explorer", icon:"🌱", en:"Explorer", zh:"探索者", need:{en:"Visit 3 pages", zh:"瀏覽 3 個頁面"}},
+  {id:"scholar", icon:"📚", en:"Scholar", zh:"博學者", need:{en:"Mark all 10 pages read", zh:"標記全部 10 頁為已讀"}},
+  {id:"quiz", icon:"🎯", en:"Quiz master", zh:"測驗高手", need:{en:"Score 80% or more", zh:"取得 80% 或以上"}},
+  {id:"memory", icon:"🧠", en:"Memory bank", zh:"記憶庫", need:{en:"Master 12 flashcards", zh:"掌握 12 張記憶卡"}},
+  {id:"prompter", icon:"✍️", en:"Prompt practitioner", zh:"提示實踐者", need:{en:"Save 3 prompts", zh:"儲存 3 條提示詞"}},
+  {id:"ethicist", icon:"⚖️", en:"Ethicist", zh:"倫理實踐者", need:{en:"Complete the checklist", zh:"完成檢查清單"}}
+];
+
+/* ============================================================
+   Core: storage, state, language, theme, router, search
+   ============================================================ */
+const $  = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+const store = (() => {
+  let ok = true, mem = {};
+  try { localStorage.setItem("__itc","1"); localStorage.removeItem("__itc"); }
+  catch (e) { ok = false; }
+  return {
+    ok,
+    get(k, d) {
+      if (ok) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) {} }
+      return (k in mem) ? mem[k] : d;
+    },
+    set(k, v) {
+      mem[k] = v;
+      if (ok) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    },
+    reset() {
+      mem = {};
+      if (ok) {
+        ["itc.completed","itc.quizBest","itc.mastered","itc.checklist","itc.prompts","itc.visited"]
+          .forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      }
+    }
+  };
+})();
+
+const KEY = {
+  lang:"itc.lang", theme:"itc.theme", completed:"itc.completed", quizBest:"itc.quizBest",
+  mastered:"itc.mastered", checklist:"itc.checklist", prompts:"itc.prompts", visited:"itc.visited",
+  cardOrder:"itc.cardOrder", badgeShown:"itc.badgeShown"
+};
+
+const S = {
+  lang: store.get(KEY.lang, "en"),
+  theme: store.get(KEY.theme, null),
+  completed: store.get(KEY.completed, {}),
+  visited: store.get(KEY.visited, {}),
+  quizBest: store.get(KEY.quizBest, null),
+  mastered: store.get(KEY.mastered, {}),
+  checklist: store.get(KEY.checklist, {}),
+  prompts: store.get(KEY.prompts, []),
+  cardOrder: store.get(KEY.cardOrder, null),
+  badgeShown: store.get(KEY.badgeShown, {})
+};
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* pick the active-language field of a {en,zh} object */
+const t = obj => (obj && typeof obj === "object" && ("en" in obj || "zh" in obj)) ? (obj[S.lang] || obj.en || obj.zh || "") : (obj || "");
+const zhMode = () => S.lang === "zh";
+
+function toast(title, body, kind) {
+  const wrap = $("#toasts");
+  const el = document.createElement("div");
+  el.className = "toast" + (kind ? " " + kind : "");
+  el.innerHTML = "<b>" + esc(title) + "</b>" + (body ? esc(body) : "");
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateX(20px)"; el.style.transition = ".3s"; }, 3600);
+  setTimeout(() => el.remove(), 4100);
+}
+
+/* ---------------- language ---------------- */
+function applyLang() {
+  document.documentElement.dataset.lang = S.lang;
+  document.documentElement.lang = zhMode() ? "zh-Hant" : "en";
+  $("#langLabel").textContent = zhMode() ? "EN" : "中文";
+  store.set(KEY.lang, S.lang);
+  renderNav();
+  renderModules();
+  renderTools();
+  renderPatterns();
+  renderScenarios();
+  renderChecklist();
+  renderSavedPrompts();
+  renderCards();
+  renderGlossaryCats();
+  renderGlossary();
+  renderQuiz();
+  renderProgress();
+  syncMarkButtons();
+  buildSearchIndex();
+}
+
+/* ---------------- theme ---------------- */
+function applyTheme(next) {
+  const dark = next ? next === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  S.theme = dark ? "dark" : "light";
+  document.documentElement.dataset.theme = S.theme;
+  $("#themeIcon").textContent = dark ? "☀️" : "🌙";
+  $("#themeBtn").setAttribute("aria-pressed", dark ? "true" : "false");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", dark ? "#0a0b15" : "#4f46e5");
+  store.set(KEY.theme, S.theme);
+}
+function toggleTheme() { applyTheme(S.theme === "dark" ? "light" : "dark"); }
+
+/* ---------------- navigation ---------------- */
+function renderNav() {
+  const nav = PAGES.map(p =>
+    '<li><a href="#/' + p.id + '" data-nav="' + p.id + '"><i aria-hidden="true">' + p.icon + '</i>' +
+    '<span class="en">' + esc(p.en) + '</span><span class="zh">' + esc(p.zh) + '</span></a></li>').join("");
+  $("#navList").innerHTML = nav;
+  $("#mobileList").innerHTML = nav;
+  markActiveNav();
+}
+function markActiveNav() {
+  const cur = currentPage();
+  $$("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === cur));
+}
+
+function currentPage() {
+  const id = (location.hash || "#/home").replace(/^#\/?/, "").split("@")[0].split("?")[0];
+  return PAGES.some(p => p.id === id) ? id : "home";
+}
+function currentAnchor() {
+  const parts = (location.hash || "").split("@");
+  return parts.length > 1 ? decodeURIComponent(parts[1]) : null;
+}
+
+function showPage(id, anchor) {
+  $$(".page").forEach(sec => sec.classList.toggle("active", sec.dataset.page === id));
+  markActiveNav();
+  S.visited[id] = true;
+  store.set(KEY.visited, S.visited);
+  checkBadges();
+  if (anchor) {
+    const el = document.getElementById(anchor);
+    if (el) {
+      el.scrollIntoView({ block: "start", behavior: "smooth" });
+      el.classList.remove("flashhit");
+      void el.offsetWidth;
+      el.classList.add("flashhit");
+      return;
+    }
+  }
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function route() {
+  const id = currentPage(), anchor = currentAnchor();
+  showPage(id, anchor);
+  $("#mobileMenu").classList.remove("open");
+  $("#menuBtn").setAttribute("aria-expanded", "false");
+}
+function goTo(pageId, anchorId) {
+  location.hash = "#/" + pageId + (anchorId ? "@" + encodeURIComponent(anchorId) : "");
+  if (currentPage() === pageId) route();
+}
+function stepPage(delta) {
+  const i = PAGES.findIndex(p => p.id === currentPage());
+  const n = PAGES[(i + delta + PAGES.length) % PAGES.length];
+  goTo(n.id);
+}
+
+/* mark a page read when the reader reaches the bottom (or taps the button) */
+function markComplete(pageId, announce) {
+  if (S.completed[pageId]) { if (announce) toast(zhMode() ? "此頁已完成" : "Already marked read", "", "ok"); return; }
+  S.completed[pageId] = true;
+  store.set(KEY.completed, S.completed);
+  syncMarkButtons();
+  checkBadges(announce);
+  if (announce !== false) {
+    const pg = PAGES.find(p => p.id === pageId) || {};
+    toast((zhMode() ? "已標記為已讀：" : "Marked read: ") + t({en: pg.en, zh: pg.zh}), (zhMode() ? "進度 " : "Progress ") + Math.round(progressStats().pagesDone / PAGES.length * 100) + "%", "ok");
+  }
+}
+function syncMarkButtons() {
+  $$("[data-mark]").forEach(btn => {
+    const page = btn.closest(".page"); if (!page) return;
+    const done = !!S.completed[page.dataset.page];
+    btn.textContent = done
+      ? (zhMode() ? "✓ 已標記為已讀" : "✓ Marked as read")
+      : (zhMode() ? "✓ 標記為已讀" : "✓ Mark as read");
+    btn.disabled = done;
+  });
+}
+function progressStats() {
+  return {
+    pagesDone: PAGES.filter(p => S.completed[p.id]).length,
+    visited: PAGES.filter(p => S.visited[p.id]).length,
+    quiz: S.quizBest == null ? 0 : S.quizBest,
+    mastered: CARDS.filter(c => S.mastered[c.id]).length,
+    checks: CHECKLIST.filter(c => S.checklist[c.id]).length,
+    prompts: S.prompts.length
+  };
+}
+function overallScore() {
+  const s = progressStats();
+  const parts = [s.pagesDone / PAGES.length, Math.max(0, Math.min(s.quiz, 100)) / 100,
+                 Math.min(s.mastered, 15) / 15, s.checks / CHECKLIST.length, Math.min(s.prompts, 3) / 3];
+  return Math.round(parts.reduce((a, b) => a + b, 0) / parts.length * 100);
+}
+
+/* ---------------- badges ---------------- */
+function badgeUnlocked(id) {
+  const s = progressStats();
+  switch (id) {
+    case "explorer": return s.visited >= 3;
+    case "scholar":  return s.pagesDone >= PAGES.length;
+    case "quiz":     return s.quiz >= 80;
+    case "memory":   return s.mastered >= 12;
+    case "prompter": return s.prompts >= 3;
+    case "ethicist": return s.checks >= CHECKLIST.length;
+  }
+  return false;
+}
+function checkBadges(announce) {
+  let changed = false;
+  BADGES.forEach(b => {
+    if (badgeUnlocked(b.id) && !S.badgeShown[b.id]) {
+      S.badgeShown[b.id] = true;
+      changed = true;
+      toast((zhMode() ? "獎章解鎖 " : "Badge unlocked ") + b.icon + " " + t(b), announce === false ? "" : t(b.need), "gold");
+    }
+  });
+  if (changed) store.set(KEY.badgeShown, S.badgeShown);
+  if ($("#badges") && document.getElementById("page-progress").classList.contains("active")) renderBadges();
+}
+
+/* ---------------- search index ---------------- */
+let SEARCH = [];
+function buildSearchIndex() {
+  SEARCH = [];
+  $$(".page").forEach(sec => {
+    const pageId = sec.dataset.page;
+    const pmeta = PAGES.find(p => p.id === pageId) || {id: pageId, en: pageId, zh: pageId, icon: "•"};
+    $$("h1,h2,h3,h4,p,li,th,td,caption,summary,.qtext,.term", sec).forEach((el, i) => {
+      if (el.closest(".fcard") || el.closest(".qopts")) return;
+      const clone = el.cloneNode(true);
+      clone.querySelectorAll(zhMode() ? ".en" : ".zh").forEach(n => n.remove());
+      clone.querySelectorAll("[data-close],button,script,style").forEach(n => n.remove());
+      const text = clone.textContent.replace(/\s+/g, " ").trim();
+      if (text.length < 12) return;
+      let id = el.id;
+      if (!id) { id = "s-" + pageId + "-" + i; el.id = id; }
+      SEARCH.push({page: pageId, icon: pmeta.icon, ptitle: t({en: pmeta.en, zh: pmeta.zh}), title: text.slice(0, 90), text, id});
+    });
+  });
+}
+function runSearch(q) {
+  const box = $("#searchResults");
+  const query = q.trim().toLowerCase();
+  if (query.length < 2) {
+    box.innerHTML = '<li><p class="empty">' + (zhMode() ? "輸入至少兩個字元開始搜尋。" : "Type at least two characters to search.") + "</p></li>";
+    return;
+  }
+  const terms = query.split(/\s+/).filter(Boolean);
+  const hits = SEARCH.map(item => {
+    const hay = (item.title + " " + item.text + " " + item.ptitle).toLowerCase();
+    let score = 0;
+    terms.forEach(w => { if (hay.includes(w)) score += 1; if (item.title.toLowerCase().includes(w)) score += 3; });
+    return {item, score};
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 14);
+
+  if (!hits.length) {
+    box.innerHTML = '<li><p class="empty">' + (zhMode() ? "沒有結果。試試更短或更常見的字詞。" : "No results. Try a shorter or more common term.") + "</p></li>";
+    return;
+  }
+  box.innerHTML = hits.map(({item}) => {
+    let snip = item.text;
+    terms.forEach(w => {
+      const idx = snip.toLowerCase().indexOf(w);
+      if (idx > -1) { const a = Math.max(0, idx - 45), b = Math.min(snip.length, idx + 75); snip = (a > 0 ? "…" : "") + snip.slice(a, b) + (b < snip.length ? "…" : ""); }
+    });
+    let safe = esc(snip);
+    terms.forEach(w => {
+      try { safe = safe.replace(new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"), "<mark>$1</mark>"); } catch (e) {}
+    });
+    return '<li><a href="#/' + item.page + "@" + encodeURIComponent(item.id) + '" data-jump="1">' +
+      "<b>" + item.icon + " " + esc(item.ptitle) + "</b><small>" + safe + "</small></a></li>";
+  }).join("");
+}
+
+/* ---------------- modals ---------------- */
+function openModal(sel, focusSel) {
+  const m = $(sel); if (!m) return;
+  m.classList.add("open");
+  document.body.style.overflow = "hidden";
+  if (focusSel && $(focusSel)) { const el = $(focusSel); el.value = ""; runSearch(""); setTimeout(() => el.focus(), 30); }
+}
+function closeModals() {
+  $$(".modal.open").forEach(m => m.classList.remove("open"));
+  document.body.style.overflow = "";
+}
+
+/* ---------------- events ---------------- */
+function bindEvents() {
+  $("#themeBtn").addEventListener("click", toggleTheme);
+  $("#langBtn").addEventListener("click", () => { S.lang = zhMode() ? "en" : "zh"; applyLang(); });
+  $("#searchBtn").addEventListener("click", () => openModal("#searchModal", "#searchInput"));
+  $("#footSearch").addEventListener("click", () => openModal("#searchModal", "#searchInput"));
+  $("#helpBtn").addEventListener("click", () => openModal("#helpModal"));
+  $("#footHelp").addEventListener("click", () => openModal("#helpModal"));
+  $("#footReset").addEventListener("click", () => { $("#resetProgress").click(); });
+  $("#menuBtn").addEventListener("click", e => {
+    const m = $("#mobileMenu"), open = m.classList.toggle("open");
+    e.currentTarget.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  $("#searchInput").addEventListener("input", e => runSearch(e.target.value));
+  $$(".modal").forEach(m => m.addEventListener("click", e => {
+    if (e.target.matches("[data-close],.scrim")) closeModals();
+  }));
+  $$("#searchResults").forEach(list => list.addEventListener("click", e => {
+    if (e.target.closest("[data-jump]")) closeModals();
+  }));
+
+  document.addEventListener("click", e => {
+    const jump = e.target.closest("[data-jump]");
+    if (jump) closeModals();
+    const prev = e.target.closest("[data-prev]");
+    if (prev) { stepPage(-1); return; }
+    const next = e.target.closest("[data-next]");
+    if (next) { stepPage(1); return; }
+    const mark = e.target.closest("[data-mark]");
+    if (mark) { const pg = mark.closest(".page"); if (pg) markComplete(pg.dataset.page); return; }
+    const jumpCard = e.target.closest("[data-gocard]");
+    if (jumpCard) { goTo("cards"); return; }
+    const g2 = e.target.closest("[data-goto]");
+    if (g2) { goTo(g2.dataset.goto); return; }
+  });
+
+  window.addEventListener("hashchange", route);
+
+  let raf = null;
+  window.addEventListener("scroll", () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = null;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const pct = max > 4 ? Math.min(100, Math.max(0, window.scrollY / max * 100)) : 100;
+      $("#progressBar").style.width = pct + "%";
+      if (pct > 88) {
+        const sec = $(".page.active");
+        if (sec && !S.completed[sec.dataset.page]) markComplete(sec.dataset.page, true);
+      }
+    });
+  }, {passive:true});
+
+  document.addEventListener("keydown", e => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ""));
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openModal("#searchModal", "#searchInput"); return; }
+    if (e.key === "Escape") { closeModals(); return; }
+    if (typing) return;
+    if (e.key === "/") { e.preventDefault(); openModal("#searchModal", "#searchInput"); return; }
+    if (e.key === "?") { e.preventDefault(); openModal("#helpModal"); return; }
+    if (e.key.toLowerCase() === "t") { toggleTheme(); return; }
+    if (e.key.toLowerCase() === "l") { S.lang = zhMode() ? "en" : "zh"; applyLang(); return; }
+    if (e.key === "]") { stepPage(1); return; }
+    if (e.key === "[") { stepPage(-1); return; }
+    if (e.key === " " && currentPage() === "cards") {
+      const first = $("#cardDeck .fcard");
+      if (first) { e.preventDefault(); first.click(); }
+    }
+    if (e.key === "ArrowRight" && currentPage() === "cards") { const c = $("#cardDeck .fcard:last-child"); if (c) { c.setAttribute("tabindex","0"); c.focus(); } }
+    if (e.key === "ArrowLeft" && currentPage() === "cards") { const c = $("#cardDeck .fcard"); if (c) { c.setAttribute("tabindex","0"); c.focus(); } }
+  });
+}
+/* ============================================================
+   Render: modules, toolbox, patterns, scenarios, checklist
+   ============================================================ */
+function renderModules() {
+  const box = $("#modulesList"); if (!box) return;
+  renderModTags();
+  const firstOpen = box.querySelector("details[open]");
+  const ordered = moduleOrder.length ? moduleOrder : MODULES.map((_, i) => i);
+  const wasOpen = firstOpen ? firstOpen.dataset.m : null;
+  box.innerHTML = ordered.map(idx => {
+    const m = MODULES[idx];
+    const open = wasOpen ? (wasOpen === String(idx) ? " open" : "") : (idx === 0 ? " open" : "");
+    return '<details class="acc"' + open + ' data-m="' + idx + '">' +
+      '<summary><span class="no">' + m.icon + '</span><span class="ttl"><b>' + esc(t(m.title)) + '</b><span>' + esc(t(m.sub)) + '</span></span>' +
+      '<span class="pill accent">' + esc(m.ilo) + '</span><span class="caret" aria-hidden="true">▼</span></summary>' +
+      '<div class="body">' +
+        '<h4><span class="en">Unit ' + m.n + ' · overview</span><span class="zh">單元 ' + m.n + ' · 概述</span></h4>' +
+        "<p>" + esc(t(m.summary)) + "</p>" +
+        '<h4><span class="en">Key ideas</span><span class="zh">核心概念</span></h4>' +
+        "<ul>" + m.concepts.map(c => "<li>" + esc(t(c)) + "</li>").join("") + "</ul>" +
+        '<div class="subblock"><b>' + (zhMode() ? "課堂活動" : "Class activity") + "</b><p style=\"margin:.25rem 0 0\">" + esc(t(m.activity)) + "</p></div>" +
+        '<div class="subblock"><b>' + (zhMode() ? "生活創作任務" : "Everyday creative task") + "</b><p style=\"margin:.25rem 0 0\">" + esc(t(m.task)) + "</p></div>" +
+        '<div class="tool" style="box-shadow:none;background:var(--warn-soft);border-color:transparent"><div class="watch" style="background:transparent;padding:0"><b>' +
+          (zhMode() ? "⚠️ 注意事項：" : "⚠️ Watch out: ") + "</b>" + esc(t(m.watch)) + "</div></div>" +
+        '<div class="btn-row" style="margin-top:.9rem"><button class="btn sm soft" type="button" data-gocard>🧠 ' +
+          (zhMode() ? "用記憶卡複習此單元" : "Revise this unit with flashcards") + "</button></div>" +
+      "</div></details>";
+  }).join("");
+}
+
+let moduleOrder = [];
+function renderModTags() {
+  const box = $("#modTags"); if (!box) return;
+  box.innerHTML = '<span class="pill accent">6 ' + (zhMode() ? "個單元" : "units") + '</span>' +
+    '<span class="pill teal">20 ' + (zhMode() ? "個關鍵詞" : "key terms") + '</span>' +
+    '<span class="pill">ILO 1–5</span>';
+}
+
+let toolFilter = "all";
+function renderTools() {
+  const chips = $("#toolFilter"), grid = $("#toolsGrid"); if (!chips || !grid) return;
+  chips.innerHTML = TOOLCATS.map(c => {
+    const n = c.key === "all" ? TOOLS.length : TOOLS.filter(x => x.cat === c.key).length;
+    return '<button class="chip' + (toolFilter === c.key ? " on" : "") + '" type="button" data-cat="' + c.key + '">' +
+      c.icon + " " + esc(t(c)) + ' <span style="opacity:.65">' + n + "</span></button>";
+  }).join("");
+  const list = toolFilter === "all" ? TOOLS : TOOLS.filter(x => x.cat === toolFilter);
+  grid.innerHTML = list.map(tool => {
+    const cat = TOOLCATS.find(c => c.key === tool.cat) || {};
+    return '<div class="tool">' +
+      '<div class="top"><span class="ic" aria-hidden="true">' + tool.icon + '</span><span><b>' + esc(t(tool.name)) + '</b>' +
+      '<br><span class="pill">' + cat.icon + " " + esc(t(cat)) + '</span> <span class="pill ' + (tool.cost === "free" ? "ok" : "warn") + '">' + esc(t(COSTS[tool.cost])) + "</span></span></div>" +
+      "<p><b>" + (zhMode() ? "擅長： " : "Good for: ") + "</b>" + esc(t(tool.good)) + "</p>" +
+      '<div class="watch">⚠️ <b>' + (zhMode() ? "留意： " : "Watch: ") + "</b>" + esc(t(tool.watch)) + "</div>" +
+    "</div>";
+  }).join("");
+}
+document.addEventListener("click", e => {
+  const chip = e.target.closest("#toolFilter .chip");
+  if (chip) { toolFilter = chip.dataset.cat; renderTools(); }
+});
+
+function renderPatterns() {
+  const box = $("#patternList"); if (!box) return;
+  box.innerHTML = PATTERNS.map(p =>
+    '<div class="tool"><div class="top"><span class="ic" aria-hidden="true">' + p.icon + '</span><span><b>' + esc(t(p.name)) + "</b></span></div>" +
+    "<p>" + esc(t(p.when)) + "</p>" +
+    '<pre class="out" style="margin:0;font-size:.8rem">' + esc(t(p.ex)) + "</pre></div>").join("");
+}
+
+const scenarioState = {};
+function renderScenarios() {
+  const box = $("#ethicsScenarios"); if (!box) return;
+  box.innerHTML = SCENARIOS.map((sc, i) => {
+    const done = scenarioState[i];
+    const correctIdx = sc.opts.findIndex(o => o.ok);
+    return '<div class="scenario"><h3><span class="ic" aria-hidden="true">' + sc.icon + '</span><span>' + esc(t(sc.q)) + "</span></h3>" +
+      '<div class="optlist">' + sc.opts.map((o, j) => {
+        let cls = "opt";
+        if (done) cls += o.ok ? " right" : (j === done ? " wrong" : "");
+        const fb = (done && (o.ok || j === done)) ? '<span class="fb">' + (o.ok ? "✓ " : "✕ ") + esc(t(o.fb)) + "</span>" : "";
+        return '<button class="' + cls + '" type="button" data-sc="' + i + '" data-opt="' + j + '"' + (done ? " disabled" : "") + ">" +
+          String.fromCharCode(65 + j) + " · " + esc(t(o)) + fb + "</button>";
+      }).join("") + "</div>" +
+      (done ? '<p class="hint" style="margin-top:.6rem">' + (zhMode() ? "已作答。最佳回應為 " : "Answered. The strongest response is ") + String.fromCharCode(65 + correctIdx) + "</p>" : "") +
+    "</div>";
+  }).join("");
+}
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-sc]");
+  if (!btn || scenarioState[btn.dataset.sc]) return;
+  scenarioState[btn.dataset.sc] = Number(btn.dataset.opt);
+  renderScenarios();
+  const sc = SCENARIOS[Number(btn.dataset.sc)];
+  const ok = sc.opts[Number(btn.dataset.opt)].ok;
+  toast(ok ? (zhMode() ? "判斷正確 ✓" : "Good judgement ✓") : (zhMode() ? "再想一想" : "Look again"),
+        ok ? (zhMode() ? "你已掌握此原則。" : "You have the principle.") : (zhMode() ? "請閱讀各選項的說明。" : "Read the feedback under each option."),
+        ok ? "ok" : "");
+});
+
+function renderChecklist() {
+  const box = $("#checklist"); if (!box) return;
+  box.innerHTML = CHECKLIST.map(c => {
+    const done = !!S.checklist[c.id];
+    return '<li class="' + (done ? "done" : "") + '"><input type="checkbox" id="chk-' + c.id + '" data-chk="' + c.id + '"' + (done ? " checked" : "") + ">" +
+      '<label for="chk-' + c.id + '">' + esc(t(c)) + "</label></li>";
+  }).join("");
+  const n = CHECKLIST.filter(c => S.checklist[c.id]).length;
+  const el = $("#checkProgress");
+  if (el) el.textContent = (zhMode() ? "已完成 " : "Completed ") + n + " / " + CHECKLIST.length +
+    (n === CHECKLIST.length ? (zhMode() ? " ── 可提交。" : " — ready to submit.") : "");
+}
+document.addEventListener("change", e => {
+  const chk = e.target.closest("[data-chk]");
+  if (!chk) return;
+  S.checklist[chk.dataset.chk] = chk.checked;
+  if (!chk.checked) delete S.checklist[chk.dataset.chk];
+  store.set(KEY.checklist, S.checklist);
+  renderChecklist();
+  checkBadges(true);
+});
+
+/* ---------------- prompt lab ---------------- */
+const FIELDS = [
+  ["pRole", 12, "role"], ["pTask", 25, "task"], ["pAudience", 12, "audience"], ["pTone", 8, "tone"],
+  ["pContext", 15, "context"], ["pFormat", 10, "format"], ["pAvoid", 8, "avoid"], ["pVerify", 10, "verify"]
+];
+const FIELD_LABEL = {
+  role:{en:"a role for the AI", zh:"AI 的角色"}, task:{en:"a clear task", zh:"清晰的任務"},
+  audience:{en:"an audience", zh:"目標對象"}, tone:{en:"a tone", zh:"語氣"},
+  context:{en:"context or source material", zh:"背景或素材"}, format:{en:"an output format", zh:"輸出格式"},
+  avoid:{en:"constraints (what to avoid)", zh:"限制（要避免什麼）"}, verify:{en:"an accuracy instruction", zh:"準確度指示"}
+};
+
+function readFields() {
+  const out = {};
+  FIELDS.forEach(([id]) => { const el = document.getElementById(id); out[id] = el ? el.value.trim() : ""; });
+  return out;
+}
+function buildPrompt() {
+  const v = readFields();
+  const need = x => x.length > 0;
+  let score = 0;
+  FIELDS.forEach(([id, w]) => { if (need(v[id])) score += w; });
+  if (v.pTask.length >= 25) score += 5; else score -= 5;
+  if (v.pContext.length >= 25) score += 5;
+  score = Math.max(0, Math.min(100, score));
+
+  const out = [];
+  if (need(v.pRole)) out.push((zhMode() ? "角色：你是" : "Role: You are ") + v.pRole + ".");
+  if (need(v.pTask)) out.push((zhMode() ? "任務：" : "Task: ") + v.pTask + ".");
+  if (need(v.pAudience)) out.push((zhMode() ? "目標對象：" : "Audience: ") + v.pAudience + ".");
+  if (need(v.pContext)) out.push((zhMode() ? "背景／素材：" : "Context / source material: ") + v.pContext);
+  if (need(v.pTone)) out.push((zhMode() ? "語氣：" : "Tone: ") + v.pTone + ".");
+  if (need(v.pAvoid)) out.push((zhMode() ? "限制：" : "Constraints: ") + v.pAvoid + ".");
+  if (need(v.pFormat)) out.push((zhMode() ? "輸出格式：" : "Output format: ") + v.pFormat + ".");
+  if (need(v.pVerify)) out.push((zhMode() ? "準確度：" : "Accuracy: ") + v.pVerify);
+
+  const text = out.join("\n");
+  $("#promptOut").textContent = text ||
+    (zhMode() ? "請填寫建構器後按「生成提示詞」。" : "Fill in the builder and press “Build my prompt”.");
+  $("#promptScore").textContent = score;
+  $("#promptMeter").style.width = score + "%";
+
+  const tips = [];
+  FIELDS.forEach(([id]) => {
+    const ok = need(v[id]);
+    tips.push('<li class="' + (ok ? "good" : "improve") + '">' +
+      (ok ? (zhMode() ? "已包含" : "Includes") : (zhMode() ? "未包含" : "Missing")) + " " + t(FIELD_LABEL[id]) +
+      (ok ? "" : (zhMode() ? " ── 補上可提升輸出質素。" : " — add it to lift the quality of the output.")) + "</li>");
+  });
+  if (need(v.pTask) && v.pTask.length < 25)
+    tips.push('<li class="improve">' + (zhMode() ? "任務描述較短 ── 說明份量、長度與用途，模型會更準確。" : "The task is short — state quantity, length and purpose to get a sharper result.") + "</li>");
+  if (!need(v.pVerify))
+    tips.push('<li class="improve">' + (zhMode() ? "加入準確度指示，可減少虛構內容。" : "Adding an accuracy instruction reduces fabrication.") + "</li>");
+  $("#promptTips").innerHTML = tips.join("");
+  return {text, score};
+}
+async function copyText(text, okMsg) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); }
+    else {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    }
+    toast(okMsg, "", "ok");
+  } catch (e) { toast(zhMode() ? "複製失敗" : "Copy failed", zhMode() ? "請手動選取文字。" : "Select the text manually."); }
+}
+function renderSavedPrompts() {
+  const box = $("#savedPrompts"), cnt = $("#savedCount"); if (!box) return;
+  if (cnt) cnt.textContent = S.prompts.length;
+  if (!S.prompts.length) {
+    box.innerHTML = '<p class="hint">' + (zhMode()
+      ? "尚未儲存任何提示詞。此作品集佔課程評核比重，建議每週記錄。"
+      : "No prompts saved yet. This portfolio carries real assessment weight — record one each week.") + "</p>";
+    return;
+  }
+  box.innerHTML = S.prompts.map((p, i) =>
+    '<div class="gitem" style="margin-bottom:.4rem"><p style="margin:0;font-size:.84rem;white-space:pre-wrap">' + esc(p.text) + "</p>" +
+    '<div class="btn-row" style="margin-top:.4rem"><button class="btn sm ghost" type="button" data-copy="' + i + '">📋 ' +
+    (zhMode() ? "複製" : "Copy") + '</button><button class="btn sm danger" type="button" data-del="' + i + '">✕ ' +
+    (zhMode() ? "刪除" : "Delete") + "</button><span class=\"hint\">" + esc(p.date) + "</span></div></div>").join("");
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-copy]");
+  if (c) { copyText(S.prompts[Number(c.dataset.copy)].text, zhMode() ? "已複製提示詞" : "Prompt copied"); return; }
+  const d = e.target.closest("[data-del]");
+  if (d) {
+    S.prompts.splice(Number(d.dataset.del), 1);
+    store.set(KEY.prompts, S.prompts);
+    renderSavedPrompts();
+    return;
+  }
+  const b = e.target.closest("#buildPrompt");
+  if (b) { buildPrompt(); return; }
+  const ex = e.target.closest("#examplePrompt");
+  if (ex) {
+    const vals = {
+      pRole: zhMode() ? "親切的博物館導賞員" : "a friendly museum guide",
+      pTask: zhMode() ? "為恐龍展品撰寫 5 段短說明，每段 25 字內" : "write 5 short exhibit captions about dinosaurs, each under 25 words",
+      pAudience: zhMode() ? "小學三年級學生" : "Primary 3 students",
+      pTone: zhMode() ? "溫暖、活潑、易明" : "warm, playful, easy to understand",
+      pContext: zhMode() ? "學校禮堂開放日的展板；我提供了 3 張照片與事實資料表。" : "This is for a school hall open-day display; I have provided 3 photos and a facts sheet.",
+      pAvoid: zhMode() ? "不用專業術語；不可虛構事實" : "no jargon; no invented facts",
+      pFormat: "a numbered list"
+    };
+    Object.keys(vals).forEach(k => { const el = document.getElementById(k); if (el) el.value = vals[k]; });
+    const sel = $("#pFormat"); if (sel) sel.selectedIndex = 1;
+    buildPrompt();
+    return;
+  }
+  const rs = e.target.closest("#resetPrompt");
+  if (rs) {
+    FIELDS.forEach(([id]) => { const el = document.getElementById(id); if (el) el.value = ""; });
+    buildPrompt();
+    return;
+  }
+  const cp = e.target.closest("#copyPrompt");
+  if (cp) { const r = buildPrompt(); if (r.text) copyText(r.text, zhMode() ? "已複製提示詞" : "Prompt copied"); return; }
+  const sp = e.target.closest("#savePrompt");
+  if (sp) {
+    const r = buildPrompt();
+    if (!r.text || r.score < 10) { toast(zhMode() ? "尚未有可儲存的提示詞" : "Nothing worth saving yet", zhMode() ? "請先填寫建構器。" : "Fill in the builder first."); return; }
+    S.prompts.unshift({text:r.text, score:r.score, date:new Date().toLocaleDateString(zhMode() ? "zh-HK" : "en-GB")});
+    S.prompts = S.prompts.slice(0, 20);
+    store.set(KEY.prompts, S.prompts);
+    renderSavedPrompts();
+    checkBadges(true);
+    toast(zhMode() ? "已存入作品集" : "Saved to portfolio", (zhMode() ? "提示詞強度 " : "Strength ") + r.score + "/100", "ok");
+    return;
+  }
+});
+/* ============================================================
+   Quiz
+   ============================================================ */
+let qState = null;
+let lastWrong = [];
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  return arr;
+}
+function makeRound(indices) {
+  const list = indices.map(qi => {
+    const q = QUIZ[qi];
+    const opts = shuffle(q.o.map((o, oi) => ({en:o.en, zh:o.zh, correct: oi === q.a})));
+    return {qi, q:q.q, opts, e:q.e};
+  });
+  return shuffle(list);
+}
+function startQuiz(indices) {
+  qState = {list: makeRound(indices), i:0, marks:[], finished:false};
+  renderQuiz();
+  const el = $("#quizBody"); if (el) el.scrollIntoView({block:"start", behavior:"smooth"});
+}
+function quizIntro() {
+  const s = progressStats();
+  return '<div class="quizmeta"><div><span class="pill accent">' + QUIZ.length + " " + (zhMode() ? "題" : "questions") + '</span> ' +
+    '<span class="pill">' + (zhMode() ? "即時回饋" : "instant feedback") + '</span> ' +
+    '<span class="pill teal">' + (zhMode() ? "隨機排序" : "shuffled") + "</span></div>" +
+    '<div class="pill ' + (s.quiz >= 80 ? "ok" : "") + '">' + (zhMode() ? "最佳成績 " : "Best ") + (S.quizBest == null ? "—" : S.quizBest + "%") + "</div></div>" +
+    "<p>" + (zhMode()
+      ? "每題只可作答一次並會即時顯示解釋。完成後可查看按主題劃分的表現，並只重做答錯的題目。"
+      : "Answer each question once — the explanation appears immediately. At the end you get a topic breakdown and can retry only the ones you missed.") + "</p>" +
+    '<ul class="tips"><li class="good">' + (zhMode() ? "測驗成績不影響任何評核，只供自我檢查。" : "This quiz carries no assessment weight — it is purely diagnostic.") + "</li>" +
+    '<li class="improve">' + (zhMode() ? "不確定時，請回到相關單元重讀再作答。" : "If a question feels unclear, revisit the matching unit before answering.") + "</li></ul>" +
+    '<div class="btn-row" style="margin-top:1rem"><button class="btn primary" type="button" id="startQuiz">' +
+      (zhMode() ? "開始測驗" : "Start quiz") + "</button>" +
+    (lastWrong.length ? '<button class="btn soft" type="button" id="retryWrong">' +
+      (zhMode() ? "只重做答錯的題目（" : "Retry wrong only (") + lastWrong.length + ")</button>" : "") +
+    "</div>";
+}
+function quizQuestion() {
+  const cur = qState.list[qState.i];
+  const n = qState.list.length;
+  const pct = qState.i / n * 100;
+  const marks = qState.marks[qState.i];
+  const answered = marks !== undefined;
+  return '<div class="quizmeta"><span class="pill accent">' + (zhMode() ? "第 " : "Question ") + (qState.i + 1) + " / " + n + "</span>" +
+    '<span class="pill">' + (zhMode() ? "已答對 " : "Correct ") + qState.marks.filter(m => m && m.correct).length + "</span></div>" +
+    '<div class="qbar"><i style="width:' + pct + '%"></i></div>' +
+    '<p class="qtext">' + esc(t(cur.q)) + "</p>" +
+    '<div class="qopts">' + cur.opts.map((o, j) => {
+      let cls = "qopt";
+      if (answered) { if (o.correct) cls += " correct"; else if (marks && j === marks.chosen) cls += " incorrect"; }
+      return '<button class="' + cls + '" type="button" data-q="' + j + '"' + (answered ? " disabled" : "") + ">" +
+        '<span class="key">' + String.fromCharCode(65 + j) + "</span><span>" + esc(t(o)) + "</span></button>";
+    }).join("") + "</div>" +
+    (answered ? '<div class="explain"><b>' + (marks.correct ? (zhMode() ? "正確。" : "Correct.") : (zhMode() ? "不正確。" : "Not quite.")) + "</b> " + esc(t(cur.e)) + "</div>" : "") +
+    '<div class="btn-row" style="margin-top:1rem">' +
+      '<button class="btn ghost" type="button" id="quitQuiz">' + (zhMode() ? "結束測驗" : "Exit quiz") + "</button>" +
+      (answered ? '<button class="btn primary" type="button" id="nextQ">' +
+        (qState.i === n - 1 ? (zhMode() ? "查看成績" : "See results") : (zhMode() ? "下一題" : "Next question")) + "</button>" : "") +
+    "</div>";
+}
+function quizResults() {
+  const total = qState.list.length;
+  const right = qState.marks.filter(m => m && m.correct).length;
+  const pct = Math.round(right / total * 100);
+  const byTopic = {foundations:{r:0,t:0}, prompting:{r:0,t:0}, evaluation:{r:0,t:0}, ethics:{r:0,t:0}};
+  qState.list.forEach((item, i) => {
+    const topic = item.qi <= 1 ? "foundations" : item.qi <= 6 ? "prompting" : item.qi <= 11 ? "evaluation" : "ethics";
+    byTopic[topic].t++;
+    const mk = qState.marks[i];
+    if (mk && mk.correct) byTopic[topic].r++;
+  });
+  const label = {foundations:{en:"Foundations",zh:"基礎概念"}, prompting:{en:"Prompting",zh:"提示技巧"}, evaluation:{en:"Evaluating output",zh:"評估輸出"}, ethics:{en:"Ethics & integrity",zh:"倫理與誠信"}};
+  const verdict = pct >= 90 ? {en:"Excellent — you can explain and apply these ideas.", zh:"優秀 ── 你能解釋並應用這些概念。"}
+    : pct >= 70 ? {en:"Solid. Revisit the weaker topic below, then retry.", zh:"穩固。重溫下方較弱的主題後再試。"}
+    : {en:"Not there yet — reread the units for the weak topics before retrying.", zh:"仍未達標 ── 請先重讀較弱主題的單元，再重新測驗。"};
+  return '<div class="ringwrap"><svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Score">' +
+      '<circle class="bg" cx="60" cy="60" r="52"></circle>' +
+      '<circle class="fg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="' + (326.7 * (1 - pct / 100)).toFixed(1) + '"></circle>' +
+      '<text x="60" y="57" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">' + pct + "%</text>" +
+      '<text x="60" y="78" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">' + right + "/" + total + "</text></svg>" +
+    "<div style=\"flex:1 1 280px\"><h2 style=\"margin:0 0 .3rem\">" + (zhMode() ? "成績：" : "Score: ") + right + " / " + total + "</h2>" +
+    "<p>" + t(verdict) + "</p>" +
+    '<p class="hint">' + (zhMode() ? "最佳成績 " : "Best recorded score: ") + (S.quizBest == null ? "—" : S.quizBest + "%") + "</p></div></div>" +
+    '<div class="topicbars">' + Object.keys(byTopic).map(k => {
+      const b = byTopic[k], p = b.t ? Math.round(b.r / b.t * 100) : 0;
+      return '<div class="topicbar"><span>' + t(label[k]) + "</span><span>" + b.r + "/" + b.t + "</span>" +
+        '<div class="meter"><i style="width:' + p + '%"></i></div></div>';
+    }).join("") + "</div>" +
+    '<div class="btn-row" style="margin-top:1.2rem"><button class="btn primary" type="button" id="startQuiz">' +
+      (zhMode() ? "重新測驗" : "Retake quiz") + "</button>" +
+    (lastWrong.length ? '<button class="btn soft" type="button" id="retryWrong">' +
+      (zhMode() ? "只重做答錯的題目（" : "Retry wrong only (") + lastWrong.length + ")</button>" : "") +
+    '<button class="btn ghost" type="button" id="reviewQuiz">' + (zhMode() ? "檢視全部題目與解釋" : "Review all with explanations") + "</button></div>";
+}
+function quizReview() {
+  return '<h2>' + (zhMode() ? "題目檢視" : "Review") + "</h2>" +
+    qState.list.map((item, i) => {
+      const mine = qState.marks[i];
+      return '<div style="margin-bottom:1rem;padding-bottom:.8rem;border-bottom:1px solid var(--border)">' +
+        '<p class="qtext" style="font-size:.95rem">' + (i + 1) + ". " + esc(t(item.q)) + "</p>" +
+        "<ul>" + item.opts.map((o, oi) => "<li>" + (o.correct ? "✅ " : (mine && mine.chosen === oi ? "❌ " : "▫️ ")) + esc(t(o)) + "</li>").join("") + "</ul>" +
+        '<div class="explain" style="margin-top:.4rem">' + esc(t(item.e)) + "</div></div>";
+    }).join("") +
+    '<div class="btn-row"><button class="btn primary" type="button" id="startQuiz">' + (zhMode() ? "重新測驗" : "Retake quiz") + "</button>" +
+    '<button class="btn ghost" type="button" id="quitQuiz">' + (zhMode() ? "返回" : "Back") + "</button></div>";
+}
+function renderQuiz() {
+  const box = $("#quizBody"); if (!box) return;
+  const best = $("#quizBest"); if (best) best.textContent = S.quizBest == null ? "—" : S.quizBest + "%";
+  if (!qState) { box.innerHTML = quizIntro(); return; }
+  if (qState.review) { box.innerHTML = quizReview(); return; }
+  if (qState.finished) { box.innerHTML = quizResults(); return; }
+  box.innerHTML = quizQuestion();
+}
+document.addEventListener("click", e => {
+  const st = e.target.closest("#startQuiz");
+  if (st) { qState = null; startQuiz(QUIZ.map((_, i) => i)); return; }
+  const rw = e.target.closest("#retryWrong");
+  if (rw && lastWrong.length) { qState = null; startQuiz(lastWrong.slice()); return; }
+  const q = e.target.closest("[data-q]");
+  if (q && qState && !qState.finished) {
+    const j = Number(q.dataset.q), cur = qState.list[qState.i];
+    qState.marks[qState.i] = {chosen:j, correct:!!cur.opts[j].correct};
+    renderQuiz();
+    return;
+  }
+  const nx = e.target.closest("#nextQ");
+  if (nx && qState) {
+    if (qState.i === qState.list.length - 1) {
+      qState.finished = true;
+      const right = qState.marks.filter(m => m && m.correct).length;
+      const pct = Math.round(right / qState.list.length * 100);
+      lastWrong = qState.list.map((item, i) => (qState.marks[i] && qState.marks[i].correct ? null : item.qi)).filter(x => x !== null);
+      if (S.quizBest == null || pct > S.quizBest) { S.quizBest = pct; store.set(KEY.quizBest, S.quizBest); }
+      checkBadges(true);
+    } else { qState.i++; }
+    renderQuiz();
+    const el = $("#quizBody"); if (el) el.scrollIntoView({block:"start", behavior:"smooth"});
+    return;
+  }
+  const rv = e.target.closest("#reviewQuiz");
+  if (rv && qState) { qState.review = true; renderQuiz(); return; }
+  const quit = e.target.closest("#quitQuiz");
+  if (quit) { qState = null; renderQuiz(); return; }
+});
+
+/* ============================================================
+   Flashcards
+   ============================================================ */
+let cardCat = "all", cardOpen = {};
+function cardOrder() {
+  const ids = S.cardOrder && S.cardOrder.length === CARDS.length ? S.cardOrder : CARDS.map(c => c.id);
+  return ids.map(id => CARDS.find(c => c.id === id)).filter(Boolean);
+}
+function renderCardCats() {
+  const box = $("#cardCats"); if (!box) return;
+  const cats = [{key:"all", en:"All", zh:"全部"}, ...CATS];
+  box.innerHTML = cats.map(c => {
+    const n = c.key === "all" ? CARDS.length : CARDS.filter(x => x.cat === c.key).length;
+    return '<button class="chip' + (cardCat === c.key ? " on" : "") + '" type="button" data-ccat="' + c.key + '">' +
+      esc(t(c)) + ' <span style="opacity:.65">' + n + "</span></button>";
+  }).join("");
+}
+function renderCards() {
+  const deck = $("#cardDeck"); if (!deck) return;
+  renderCardCats();
+  const list = cardOrder().filter(c => cardCat === "all" || c.cat === cardCat);
+  deck.innerHTML = list.map(c => {
+    const cat = CATS.find(x => x.key === c.cat) || {};
+    const mastered = !!S.mastered[c.id];
+    const open = !!cardOpen[c.id];
+    return '<div class="fcard' + (open ? " flip" : "") + (mastered ? " mastered" : "") + '" data-card="' + c.id + '" tabindex="0" role="button" aria-label="' +
+      esc(t(c.term)) + '">' +
+      '<div class="inner">' +
+        '<div class="face"><div><span class="pill ' + (mastered ? "ok" : "") + '">' + esc(t(cat)) + (mastered ? " · ✓ " + (zhMode() ? "已掌握" : "mastered") : "") + "</span>" +
+          '<p class="term" style="margin:.6rem 0 0">' + esc(t(c.term)) + "</p></div>" +
+          '<div class="foot"><span class="hint">' + (zhMode() ? "點擊翻卡" : "Click to flip") + "</span>" +
+          '<span class="btn-row"><button class="btn sm ' + (mastered ? "" : "soft") + '" type="button" data-master="' + c.id + '">' +
+            (mastered ? (zhMode() ? "取消掌握" : "Un-mark") : (zhMode() ? "我已掌握 ✓" : "I know this ✓")) + "</button></span></div></div>" +
+        '<div class="face back"><div><span class="pill teal">' + (zhMode() ? "定義" : "Definition") + "</span>" +
+          '<p class="deftxt">' + esc(t(c.def)) + "</p></div>" +
+          '<div class="foot"><span class="hint">' + esc(t(c.term)) + "</span>" +
+          '<button class="btn sm ghost" type="button" data-goto="glossary">' + (zhMode() ? "查看詞彙表" : "Open glossary") + "</button></div></div>" +
+      "</div></div>";
+  }).join("");
+  const n = CARDS.filter(c => S.mastered[c.id]).length;
+  const st = $("#cardStats");
+  if (st) st.textContent = (zhMode() ? "已掌握 " : "Mastered ") + n + " / " + CARDS.length;
+  checkBadges(false);
+}
+document.addEventListener("click", e => {
+  const cat = e.target.closest("[data-ccat]");
+  if (cat) { cardCat = cat.dataset.ccat; renderCards(); return; }
+  const m = e.target.closest("[data-master]");
+  if (m) {
+    e.stopPropagation();
+    const id = m.dataset.master;
+    if (S.mastered[id]) delete S.mastered[id]; else S.mastered[id] = true;
+    store.set(KEY.mastered, S.mastered);
+    renderCards();
+    checkBadges(true);
+    return;
+  }
+  const card = e.target.closest(".fcard");
+  if (card && !e.target.closest("button")) {
+    e.preventDefault();
+    const id = card.dataset.card;
+    cardOpen[id] = !cardOpen[id];
+    card.classList.toggle("flip", cardOpen[id]);
+    return;
+  }
+  const sh = e.target.closest("#cardShuffle");
+  if (sh) {
+    S.cardOrder = shuffle(CARDS.map(c => c.id));
+    store.set(KEY.cardOrder, S.cardOrder);
+    cardOpen = {};
+    renderCards();
+    toast(zhMode() ? "已重新排序" : "Deck shuffled", "", "ok");
+    return;
+  }
+  const cr = e.target.closest("#cardReset");
+  if (cr) {
+    S.mastered = {}; store.set(KEY.mastered, S.mastered);
+    cardOpen = {};
+    renderCards();
+    toast(zhMode() ? "已清除掌握記錄" : "Mastery cleared", "", "");
+    return;
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest(".fcard") && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    const c = e.target.closest(".fcard");
+    cardOpen[c.dataset.card] = !cardOpen[c.dataset.card];
+    c.classList.toggle("flip", cardOpen[c.dataset.card]);
+  }
+});
+
+/* ============================================================
+   Glossary
+   ============================================================ */
+let glossQ = "", glossCat = "all";
+function renderGlossaryCats() {
+  const sel = $("#glossaryCat"); if (!sel) return;
+  sel.innerHTML = '<option value="all">' + (zhMode() ? "全部類別" : "All categories") + "</option>" +
+    CATS.map(c => '<option value="' + c.key + '"' + (glossCat === c.key ? " selected" : "") + ">" + esc(t(c)) + "</option>").join("");
+}
+function renderGlossary() {
+  const box = $("#glossaryList"); if (!box) return;
+  const q = glossQ.trim().toLowerCase();
+  const list = CARDS.filter(c => {
+    if (glossCat !== "all" && c.cat !== glossCat) return false;
+    if (!q) return true;
+    return (t(c.term) + " " + t(c.def) + " " + c.term.en + " " + c.term.zh).toLowerCase().includes(q);
+  });
+  const cnt = $("#glossaryCount");
+  if (cnt) cnt.textContent = (zhMode() ? "顯示 " : "Showing ") + list.length + " / " + CARDS.length;
+  box.innerHTML = list.length ? list.map(c => {
+    const cat = CATS.find(x => x.key === c.cat) || {};
+    const mastered = !!S.mastered[c.id];
+    return '<div class="gitem"><h3>' + esc(t(c.term)) +
+      '<span class="pill ' + (mastered ? "ok" : "") + '">' + esc(t(cat)) + (mastered ? " ✓" : "") + '</span></h3><p>' + esc(t(c.def)) + "</p></div>";
+  }).join("") : '<p class="empty">' + (zhMode() ? "沒有符合的詞彙。" : "No matching terms.") + "</p>";
+}
+document.addEventListener("input", e => {
+  if (e.target.id === "glossarySearch") { glossQ = e.target.value; renderGlossary(); }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "glossaryCat") { glossCat = e.target.value; renderGlossary(); }
+});
+
+/* ============================================================
+   Progress dashboard
+   ============================================================ */
+function renderBadges() {
+  const box = $("#badges"); if (!box) return;
+  box.innerHTML = BADGES.map(b => {
+    const on = badgeUnlocked(b.id);
+    return '<div class="badge' + (on ? " on" : "") + '"><span class="ic" aria-hidden="true">' + b.icon + "</span><b>" + esc(t(b)) + "</b><span>" + esc(t(b.need)) + "</span></div>";
+  }).join("");
+}
+function renderProgress() {
+  const s = progressStats();
+  const overall = overallScore();
+  const ring = $("#ringFg");
+  if (ring) ring.setAttribute("stroke-dashoffset", (326.7 * (1 - overall / 100)).toFixed(1));
+  const rp = $("#ringPct"); if (rp) rp.textContent = overall + "%";
+  const rs = $("#ringSub"); if (rs) rs.textContent = zhMode() ? "完成度" : "complete";
+
+  const rows = [
+    {label:{en:"Pages marked read", zh:"已標記為已讀的頁面"}, val:s.pagesDone, max:PAGES.length, go:"home"},
+    {label:{en:"Quiz best score", zh:"測驗最佳成績"}, val:s.quiz, max:100, suffix:"%", go:"quiz"},
+    {label:{en:"Flashcards mastered", zh:"已掌握的記憶卡"}, val:s.mastered, max:15, go:"cards"},
+    {label:{en:"Integrity checklist", zh:"誠信檢查清單"}, val:s.checks, max:CHECKLIST.length, go:"ethics"},
+    {label:{en:"Prompts saved", zh:"已儲存的提示詞"}, val:Math.min(s.prompts, 3), max:3, go:"prompt"}
+  ];
+  const pl = $("#progList");
+  if (pl) pl.innerHTML = rows.map(r => {
+    const pct = Math.min(100, Math.round(r.val / r.max * 100));
+    return '<div class="progrow"><div class="top"><span><a href="#/' + r.go + '">' + esc(t(r.label)) + "</a></span><span>" +
+      r.val + (r.suffix || "") + " / " + r.max + (r.suffix || "") + "</span></div>" +
+      '<div class="meter"><i style="width:' + pct + '%"></i></div></div>';
+  }).join("");
+
+  renderBadges();
+
+  const sug = [];
+  if (s.pagesDone < PAGES.length) sug.push({en:"Read the units you have not opened yet — the module map shows all six.", zh:"閱讀尚未開啟的單元 ── 單元地圖列出全部六個。"});
+  if (s.mastered < 8) sug.push({en:"Spend ten minutes on flashcards, filtering by one category at a time.", zh:"花十分鐘練習記憶卡，每次只篩選一個類別。"});
+  if (s.quiz < 70) sug.push({en:"Take the quiz, then use “Retry wrong only” and read every explanation.", zh:"完成測驗，再用「只重做答錯的題目」，並細讀每題解釋。"});
+  if (s.checks < CHECKLIST.length) sug.push({en:"Work through the integrity checklist — it is what you will run before every submission.", zh:"完成誠信檢查清單 ── 這是每次提交前都要做的程序。"});
+  if (s.prompts < 3) sug.push({en:"Save three prompts to your portfolio; this contributes to your course assessment.", zh:"把三條提示詞存入作品集，這會計入課程評核。"});
+  if (!sug.length) sug.push({en:"Everything is recorded as complete. Re-test yourself weekly — recall fades fastest in the first fortnight.", zh:"所有項目均已完成。請每週自我測試 ── 記憶在頭兩週衰退最快。"});
+  const sl = $("#suggestList");
+  if (sl) sl.innerHTML = sug.map(x => "<li>" + esc(t(x)) + "</li>").join("");
+
+  const note = $("#storageNote");
+  if (note) note.textContent = store.ok
+    ? (zhMode() ? "進度已儲存於此瀏覽器的本機儲存空間。" : "Progress is saved in this browser's local storage.")
+    : (zhMode() ? "此瀏覽器封鎖了本機儲存空間，進度只保留至重新載入頁面為止。" : "Local storage is blocked here, so progress lasts only until you reload the page.");
+}
+document.addEventListener("click", e => {
+  const ex = e.target.closest("#exportProgress");
+  if (ex) {
+    const data = {course:"ITC1009", exported:new Date().toISOString(), best:S.quizBest, pages:S.completed, mastered:S.mastered, checklist:S.checklist, prompts:S.prompts};
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "itc1009-progress.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast(zhMode() ? "已匯出進度檔案" : "Progress exported", "itc1009-progress.json", "ok");
+    return;
+  }
+  const rs = e.target.closest("#resetProgress");
+  if (rs) {
+    if (!confirm(zhMode() ? "確定要清除所有學習記錄（頁面進度、測驗成績、記憶卡、清單與提示詞）嗎？此動作無法復原。" : "Clear all progress — pages, quiz scores, flashcards, checklist and saved prompts? This cannot be undone.")) return;
+    store.reset();
+    S.completed = {}; S.visited = {}; S.quizBest = null; S.mastered = {}; S.checklist = {}; S.prompts = [];
+    S.badgeShown = {}; S.cardOrder = null;
+    lastWrong = []; qState = null; cardOpen = {}; scenarioState && Object.keys(scenarioState).forEach(k => delete scenarioState[k]);
+    applyLang();
+    syncMarkButtons();
+    toast(zhMode() ? "已重設所有進度" : "All progress reset", "", "");
+    return;
+  }
+});
+
+/* ============================================================
+   Boot
+   ============================================================ */
+(function boot() {
+  applyTheme(S.theme);
+  applyLang();
+  syncMarkButtons();
+  renderModTags();
+  bindEvents();
+  route();
+})();
+
+</script>
 </body>
 </html>
