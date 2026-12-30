@@ -376,7 +376,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-ra
     <div id="cardBody"></div>
   </aside>
 
-  <div class="captionWrap"><div class="caption" id="caption" aria-live="polite"></div></div>
+  <div class="captionWrap"><div class="caption hidden" id="caption" aria-live="polite"></div></div>
 
   <footer class="controls" role="group" aria-label="Playback controls">
     <div class="ctrls">
@@ -407,7 +407,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-ra
 
     <div class="toggles">
       <button class="iconbtn" id="btnMute" title="Narration on/off (M)" aria-pressed="true">🔊 Narration</button>
-      <button class="iconbtn" id="btnCap" title="Captions on/off (C)" aria-pressed="true">CC Captions</button>
+      <button class="iconbtn off" id="btnCap" title="Captions on/off (C)" aria-pressed="false">CC Captions</button>
     </div>
   </footer>
 
@@ -2135,7 +2135,7 @@ const STAGES = [
 ];
 
 let stageIdx = 0, elapsed = 0, playing = false, speed = 1;
-let speechActive = false, narrationOn = true, captionsOn = true, scrubbing = false;
+let speechActive = false, narrationOn = true, captionsOn = false, scrubbing = false;   // captions start OFF
 let decodeTemp = 1, decodeTopK = 7;      // shared between Stage 8 and Stage 9
 let tickEls = [], railEls = [];          // cached DOM node lists (avoid per-frame queries)
 const TOTAL_DUR = STAGES.reduce((a, s) => a + s.dur, 0);
@@ -2696,6 +2696,7 @@ function wireUI() {
     captionsOn = !captionsOn;
     const b = $('#btnCap');
     b.classList.toggle('off', !captionsOn);
+    b.setAttribute('aria-pressed', String(captionsOn));
     captionEl.classList.toggle('hidden', !captionsOn);
     toast(captionsOn ? 'Captions on.' : 'Captions hidden.');
   };
