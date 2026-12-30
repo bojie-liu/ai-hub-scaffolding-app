@@ -406,7 +406,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-ra
     </div>
 
     <div class="toggles">
-      <button class="iconbtn" id="btnMute" title="Narration on/off (M)" aria-pressed="true">🔊 Narration</button>
+      <button class="iconbtn off" id="btnMute" title="Narration on/off (M)" aria-pressed="false">🔇 Muted</button>
       <button class="iconbtn off" id="btnCap" title="Captions on/off (C)" aria-pressed="false">CC Captions</button>
     </div>
   </footer>
@@ -2135,7 +2135,7 @@ const STAGES = [
 ];
 
 let stageIdx = 0, elapsed = 0, playing = false, speed = 1;
-let speechActive = false, narrationOn = true, captionsOn = false, scrubbing = false;   // captions start OFF
+let speechActive = false, narrationOn = false, captionsOn = false, scrubbing = false;   // narration starts MUTED; captions start OFF
 let decodeTemp = 1, decodeTopK = 7;      // shared between Stage 8 and Stage 9
 let tickEls = [], railEls = [];          // cached DOM node lists (avoid per-frame queries)
 const TOTAL_DUR = STAGES.reduce((a, s) => a + s.dur, 0);
