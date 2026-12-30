@@ -101,7 +101,18 @@ button,select,input{font:inherit;color:inherit}
   display:flex; flex-direction:column; gap:6px; overflow-y:auto; padding:10px 8px 10px 10px;
   background:var(--glass-2); border:1px solid var(--line); border-radius:var(--radius);
   backdrop-filter:blur(14px); box-shadow:var(--shadow);
+  transition:transform .38s cubic-bezier(.22,1,.3,1), opacity .26s ease, visibility 0s;
 }
+/* Hidden state for the chapter rail — slides out to the left without
+   disturbing the 3D canvas behind it (pure transform, so no reflow). */
+.rail.hidden{
+  transform:translateX(calc(-100% - 26px)); opacity:0; pointer-events:none; visibility:hidden;
+  transition:transform .38s cubic-bezier(.22,1,.3,1), opacity .2s ease, visibility 0s .38s;
+}
+.railHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.railToggle{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);width:24px;height:24px;
+  border-radius:8px;cursor:pointer;line-height:1;display:grid;place-items:center;font-size:14px;flex:0 0 auto;transition:.16s all}
+.railToggle:hover{color:#fff;border-color:var(--line-strong);background:rgba(79,209,255,.14)}
 .rail h2{margin:2px 6px 8px;font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:600}
 .chip{
   display:flex;gap:10px;align-items:center;width:100%;text-align:left;cursor:pointer;
@@ -323,6 +334,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-ra
 @media (max-width:900px){
   .topActions .ghost{padding:7px 9px;font-size:11.6px}
   .rail{left:10px;top:76px;width:52px;bottom:auto;max-height:58vh;padding:8px 6px}
+  .railHead{justify-content:center}
   .rail h2,.chip .t,.chip .k{display:none}
   .chip{justify-content:center;padding:8px 4px}
   .chip .n{min-width:34px}
@@ -358,6 +370,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-ra
       </div>
     </div>
     <div class="topActions">
+      <button class="ghost" id="btnRail" aria-pressed="true" aria-controls="rail" title="Hide / show the chapter panel (H)">Chapters: on</button>
       <button class="ghost" id="btnLabels" aria-pressed="true">Labels: on</button>
       <button class="ghost" id="btnNotes">Teaching Notes &amp; HK Alignment</button>
       <button class="ghost" id="btnQuiz">Check Understanding</button>
@@ -509,7 +522,8 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-ra
         <div class="tile"><b>Interaction panel</b><p>Bottom-left. Each stage has its own hands-on control — tokenise text, drag temperature, generate a token, rank AI answers.</p></div>
         <div class="tile"><b>Playback bar</b><p>Play/pause, previous/next, replay, and a clickable timeline. Choose 0.5×–2× speed. Drag the timeline to scrub.</p></div>
         <div class="tile"><b>Narration &amp; captions</b><p>Turn spoken narration and subtitles on or off. Captions highlight in time with the voice.</p></div>
-        <div class="tile"><b>Keyboard</b><p><b>Space</b> play/pause · <b>←/→</b> previous/next stage · <b>R</b> replay · <b>M</b> mute · <b>C</b> captions · <b>L</b> labels · <b>F</b> fullscreen.</p></div>
+        <div class="tile"><b>Chapter panel</b><p>Top-left list of the ten stages. Click a chapter to jump straight to it, or use the <b>Chapters</b> button in the top bar (or press <b>H</b>) to hide and show the panel for an uninterrupted view.</p></div>
+        <div class="tile"><b>Keyboard</b><p><b>Space</b> play/pause · <b>←/→</b> previous/next stage · <b>R</b> replay · <b>M</b> mute · <b>C</b> captions · <b>L</b> labels · <b>H</b> chapters · <b>F</b> fullscreen.</p></div>
       </div>
       <div class="closeRow"><button class="btn sm" id="helpClose">Close</button></div>
     </div>
@@ -2552,7 +2566,8 @@ function captionProgress(p) {
 
 function buildRail() {
   const rail = $('#rail');
-  rail.innerHTML = '<h2>Chapters</h2>';
+  rail.innerHTML = '<div class="railHead"><h2>Chapters</h2>' +
+    '<button class="railToggle" id="railCollapse" type="button" title="Hide chapter panel (H)" aria-label="Hide chapter panel">«</button></div>';
   STAGES.forEach((s, i) => {
     const b = document.createElement('button');
     b.className = 'chip';
@@ -2561,6 +2576,8 @@ function buildRail() {
     rail.appendChild(b);
   });
   railEls = $$('#rail .chip');
+  // The in-rail collapse control reuses the top-bar button so both stay in sync.
+  $('#railCollapse').onclick = () => $('#btnRail').click();
 }
 function buildTicks() {
   const ticks = $('#ticks');
@@ -2707,6 +2724,22 @@ function wireUI() {
     b.setAttribute('aria-pressed', String(labelsOn));
   };
 
+  // Hide / show the chapter panel. Single source of truth for the top-bar
+  // button, the in-rail collapse control and the H keyboard shortcut.
+  function setRailHidden(hide) {
+    const rail = $('#rail');
+    const b = $('#btnRail');
+    rail.classList.toggle('hidden', hide);
+    // inert takes the hidden chapters out of the tab order and off the click
+    // path, so a keyboard user can't focus an invisible button.
+    rail.toggleAttribute('inert', hide);
+    b.textContent = 'Chapters: ' + (hide ? 'off' : 'on');
+    b.setAttribute('aria-pressed', String(!hide));
+    toast(hide ? 'Chapter panel hidden — press H to bring it back.' : 'Chapter panel shown.');
+  }
+  const railHidden = () => $('#rail').classList.contains('hidden');
+  $('#btnRail').onclick = () => setRailHidden(!railHidden());
+
   const openModal = (id) => { $(id).classList.add('open'); };
   const closeModal = (id) => { $(id).classList.remove('open'); };
   $('#btnNotes').onclick = () => openModal('#notesModal');
@@ -2729,6 +2762,7 @@ function wireUI() {
       case 'm': case 'M': $('#btnMute').click(); break;
       case 'c': case 'C': $('#btnCap').click(); break;
       case 'l': case 'L': $('#btnLabels').click(); break;
+      case 'h': case 'H': setRailHidden(!railHidden()); break;
       case 'f': case 'F':
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
         else document.exitFullscreen?.();
