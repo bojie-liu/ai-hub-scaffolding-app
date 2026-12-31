@@ -466,10 +466,10 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-ra
         <div class="tile"><b>3 · Embeddings</b><p>Vector semantics; why models generalise to unseen phrasing; limits of "similarity" as a proxy for truth.</p></div>
         <div class="tile"><b>4 · Position</b><p>Word order and context; how meaning changes with sequence, and why context windows matter.</p></div>
         <div class="tile"><b>5 · Attention</b><p>Learner-friendly account of "the model weighs which words matter"; source of both coherence and bias.</p></div>
-        <div class="tile"><b>6 · Depth</b><p>Layers as levels of abstraction; connecting to Bloom's taxonomy (recall → analysis).</p></div>
-        <div class="tile"><b>7 · Softmax</b><p>Probability, uncertainty and calibration; the pedagogy of "the model is always guessing".</p></div>
-        <div class="tile"><b>8 · The loop</b><p>Autoregression; why errors compound and why confidence ≠ correctness.</p></div>
-        <div class="tile"><b>9 · Alignment</b><p>RLHF, grounding via retrieval, human-in-the-loop, and professional judgement.</p></div>
+        <div class="tile"><b>7 · Depth</b><p>One word climbing 12 floors: spelling → grammar → meaning → planning. Connects to Bloom's taxonomy (recall → analysis → creation).</p></div>
+        <div class="tile"><b>8 · Softmax</b><p>Probability, uncertainty and calibration; the pedagogy of "the model is always guessing".</p></div>
+        <div class="tile"><b>9 · The loop</b><p>Autoregression; why errors compound and why confidence ≠ correctness.</p></div>
+        <div class="tile"><b>10 · Alignment</b><p>RLHF, grounding via retrieval, human-in-the-loop, and professional judgement.</p></div>
       </div>
 
       <h4>Alignment with Hong Kong guidance &amp; frameworks</h4>
@@ -686,6 +686,88 @@ function chipTexture(label, o = {}) {
   t.needsUpdate = true;
   _texCache.set(key, t);
   return t;
+}
+
+/**
+ * Multi-line glass panel: a small heading plus body text that WRAPS onto
+ * several lines. chipTexture can only squeeze one line, which turns long
+ * sentences into unreadable smears — panels (the "working note" card and the
+ * stage-7 plates) need real wrapping, so they get their own texture builder.
+ */
+const _panelCache = new Map();
+function cardTexture(title, lines, o = {}) {
+  const w = o.w || 880, h = o.h || 400;
+  const key = [title, (lines || []).join('|'), w, h, o.accent, o.titleFont, o.bodyFont].join('~');
+  if (_panelCache.has(key)) return _panelCache.get(key);
+
+  const accent = o.accent || '#4fd1ff';
+  const pad = Math.round(h * 0.12);
+  const tFont = o.titleFont || Math.round(h * 0.105);
+  const bFont = o.bodyFont || Math.round(h * 0.145);
+
+  let dpr = clamp(Math.min(window.devicePixelRatio || 1, 2), 0.7, 2);
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * dpr);
+  c.height = Math.round(h * dpr);
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#0e1a2e');
+  g.addColorStop(1, '#050a13');
+  roundRect(ctx, pad * 0.5, pad * 0.5, w - pad, h - pad, 22);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = accent;
+  ctx.globalAlpha = 0.85;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  roundRect(ctx, pad * 0.5, pad * 0.5, w - pad, Math.max(4, h * 0.035), 4);
+  ctx.fillStyle = accent;
+  ctx.globalAlpha = 0.85;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.font = `700 ${tFont}px Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+  ctx.fillStyle = accent;
+  ctx.fillText(String(title).toUpperCase(), pad, pad * 1.45);
+
+  ctx.font = `600 ${bFont}px Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+  ctx.fillStyle = '#e9f1ff';
+  const wrapped = [];
+  (lines || []).forEach((ln) => { wrapped.push(...wrapLines(ctx, ln, w - pad * 2, 3)); });
+  const y0 = pad * 1.45 + tFont * 1.75;
+  wrapped.forEach((ln, i) => ctx.fillText(ln, pad, y0 + i * bFont * 1.3));
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = maxAniso;
+  _panelCache.set(key, t);
+  return t;
+}
+
+/** Flat panel mesh (emissive backing + a cardTexture face). */
+function makePanelMesh(w, h, map, accent) {
+  const grp = new THREE.Group();
+  const back = new THREE.Mesh(
+    new THREE.PlaneGeometry(w * 1.04, h * 1.04),
+    new THREE.MeshBasicMaterial({
+      color: new THREE.Color(accent), transparent: true, opacity: 0.13,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    })
+  );
+  back.position.z = -0.04;
+  const face = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false })
+  );
+  grp.add(back, face);
+  grp.userData.back = back;
+  grp.userData.face = face;
+  return grp;
 }
 
 /** Soft radial sprite texture (glow dots, particles). */
@@ -1639,63 +1721,166 @@ function buildAttend() {
   });
 }
 
-/* ----------------------------- 4.7 LAYERS ------------------------------- */
+/* ----------------------------- 4.7 LAYERS -------------------------------
+   STAGE 7 — "Layers & Feed-Forward".  The idea being taught is DEPTH, which
+   is abstract, so everything here is deliberately concrete:
+
+     • one NAMED word ("was") rides up the tower, so there is always something
+       to watch rather than a stack of anonymous slabs;
+     • the 12 floors are colour-banded into four bands, and all four band
+       labels stay on screen, so the whole journey is visible at once;
+     • a "what the word now knows" card sits beside the word and rewrites
+       itself in plain language at every floor;
+     • a plate at the bottom (one word goes in) and one at the top (ready to
+       guess the next word) give the tower a direction to read.
+   ------------------------------------------------------------------------ */
+
+const LAYER_WORD = 'was';
+const LAYER_LEVELS = [
+  { to: 2, t: 'Letters & spelling', s: 'sees only chunks of text', a: '#4fd1ff',
+    know: `"${LAYER_WORD}" is just letters: w · as` },
+  { to: 5, t: 'Grammar & word roles', s: 'noun, verb, or describing word?', a: '#7fe0ff',
+    know: `"${LAYER_WORD}" is a verb — it joins "it" to a description` },
+  { to: 8, t: 'Meaning & topic', s: 'what is this sentence about?', a: '#a78bfa',
+    know: 'a cat sat on a mat — and we are describing how it felt' },
+  { to: 11, t: 'Planning the next word', s: 'what would fit here?', a: '#ffc76b',
+    know: 'the next word should say how the cat felt → "tired"' }
+];
+/** Which of the four bands a floor belongs to. */
+const layerLevelAt = (i) => {
+  const k = LAYER_LEVELS.findIndex((lv) => i <= lv.to);
+  return k < 0 ? LAYER_LEVELS.length - 1 : k;
+};
+const layerLevelStart = (k) => (k === 0 ? 0 : LAYER_LEVELS[k - 1].to + 1);
+
 function buildLayers() {
   const g = new THREE.Group();
-  const L = 12, slabs = [];
+  const L = 12, FLOOR_H = 1.55, BASE_Y = 0.6;
+  const yOf = (i) => BASE_Y + i * FLOOR_H;
+  const TOP_Y = yOf(L - 1);
+
+  // —— the tower: 12 floors, colour-banded so the four levels are visible at a glance ——
   const tower = new THREE.Group();
   g.add(tower);
+  const slabs = [];
   for (let i = 0; i < L; i++) {
+    const col = new THREE.Color(LAYER_LEVELS[layerLevelAt(i)].a);
     const m = new THREE.Mesh(
-      new THREE.BoxGeometry(13, 0.7, 13),
+      new THREE.BoxGeometry(13, 0.72, 13),
       new THREE.MeshStandardMaterial({
-        color: 0x1a3a5c, emissive: new THREE.Color(0x1f6fa8), emissiveIntensity: 0.25,
-        transparent: true, opacity: 0.3, roughness: 0.2, metalness: 0.6
+        color: col.clone().multiplyScalar(0.42),
+        emissive: col, emissiveIntensity: 0.2,
+        transparent: true, opacity: 0.26, roughness: 0.2, metalness: 0.6
       })
     );
-    m.position.set(0, 0.6 + i * 1.55, 0);
+    m.position.set(0, yOf(i), 0);
     tower.add(m);
     slabs.push(m);
   }
-  // residual stream — the token's evolving state flowing up through the stack
+
+  // —— the word's "working note", flowing up through every floor ——
   const stream = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.16, 0.16, L * 1.55, 12),
-    new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending })
+    new THREE.CylinderGeometry(0.17, 0.17, TOP_Y - BASE_Y + 3.2, 12),
+    new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false })
   );
-  stream.position.set(0, 0.6 + (L - 1) * 1.55 / 2, 0);
+  stream.position.set(0, (BASE_Y - 1.2 + TOP_Y + 2) / 2, 0);
   g.add(stream);
 
   const N = 60, sGeo = new THREE.BufferGeometry();
   sGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
   const streamPts = new THREE.Points(sGeo, new THREE.PointsMaterial({
-    map: glowTexture('#9fe8ff'), size: 0.75, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false
+    map: glowTexture('#9fe8ff'), size: 0.7, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false
   }));
   g.add(streamPts);
 
-  const LEVELS = [
-    { to: 1, t: 'Spelling & sound patterns', s: 'letters, endings, common chunks', a: '#4fd1ff' },
-    { to: 5, t: 'Grammar & word roles', s: 'subject, verb, object', a: '#7fe0ff' },
-    { to: 8, t: 'Meaning & topic', s: 'what the sentence is about', a: '#a78bfa' },
-    { to: 11, t: 'Planning the next word', s: 'what fits this context', a: '#ffc76b' }
-  ];
-  const levelTag = makeChip(LEVELS[0].t, { w: 8.6, h: 1.8, accent: LEVELS[0].a, sub: LEVELS[0].s, font: 46 });
-  levelTag.position.set(11.5, 9, 0);
-  g.add(levelTag);
+  // —— the four-band ladder on the left: the WHOLE journey, always on screen ——
+  const ladder = [];
+  LAYER_LEVELS.forEach((lv, k) => {
+    const y = yOf((layerLevelStart(k) + lv.to) / 2);
+    const c = makeChip(lv.t, { w: 7.8, h: 1.8, accent: lv.a, sub: lv.s, font: 40 });
+    c.position.set(-14.4, y, 0);
+    g.add(c);
+    ladder.push(c);
+    g.add(connector(new THREE.Vector3(-10.5, y, 0), new THREE.Vector3(-6.7, y, 0), new THREE.Color(lv.a).getHex(), 0.04));
+  });
+
+  // —— "what the word now knows" card, pinned beside the word ——
+  const CARD_W = 10.6, CARD_H = 4.8;
+  const cardTex = (lv) => cardTexture(lv.t, [lv.know], {
+    w: 880, h: 400, accent: lv.a, titleFont: 42, bodyFont: 56
+  });
+  const stateCard = makePanelMesh(CARD_W, CARD_H, cardTex(LAYER_LEVELS[0]), LAYER_LEVELS[0].a);
+  stateCard.position.set(12.8, yOf(1), 0);
+  g.add(stateCard);
+
+  // —— the word itself, riding a rail up the front of the tower ——
+  const rail = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.05, 0.05, TOP_Y - BASE_Y + 1.4, 8),
+    new THREE.MeshBasicMaterial({ color: 0x4fd1ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  rail.position.set(0, (BASE_Y + TOP_Y) / 2, 7.8);
+  g.add(rail);
+
+  const rider = makeChip(LAYER_WORD, { w: 2.9, h: 1.5, accent: '#4fd1ff', font: 58 });
+  rider.position.set(0, yOf(0), 7.8);
+  g.add(rider);
+
+  const riderGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTexture('#9fe8ff'), transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  riderGlow.scale.setScalar(3.4);
+  riderGlow.position.set(0, yOf(0), 7.4);
+  g.add(riderGlow);
+
+  // —— entrance and exit plates, so the tower reads bottom → top ——
+  const topPlate = makePanelMesh(16, 2.6,
+    cardTexture('Every floor: share, then think', ['share notes (attention) → think alone (feed-forward)'],
+      { w: 1760, h: 286, accent: '#ffc76b', titleFont: 44, bodyFont: 44 }), '#ffc76b');
+  topPlate.position.set(0, TOP_Y + 3.0, 0);
+  g.add(topPlate);
+
+  const bottomPlate = makePanelMesh(14, 2.4,
+    cardTexture('One word goes in', ['"was" — down here it is only letters.'],
+      { w: 1540, h: 264, accent: '#4fd1ff', titleFont: 40, bodyFont: 44 }), '#4fd1ff');
+  bottomPlate.position.set(0, BASE_Y - 3.0, 0);
+  g.add(bottomPlate);
 
   let active = 0;
   function setLayer(i) {
     active = clamp(Math.round(i), 0, L - 1);
+    const li = layerLevelAt(active);
+    const lv = LAYER_LEVELS[li];
+
+    // spotlight the current floor; keep its whole band lit so the "level" reads
     slabs.forEach((s, k) => {
       const on = k === active;
-      s.material.opacity = on ? 0.62 : 0.22;
-      s.material.emissiveIntensity = on ? 1.1 : 0.18;
-      s.scale.x = s.scale.z = on ? 1.03 : 1;
+      const inBand = layerLevelAt(k) === li;
+      s.material.opacity = on ? 0.68 : inBand ? 0.34 : 0.16;
+      s.material.emissiveIntensity = on ? 1.15 : inBand ? 0.34 : 0.12;
+      s.scale.x = s.scale.z = on ? 1.035 : 1;
     });
-    const lv = LEVELS.filter((L2) => L2.to <= active).pop() || LEVELS[0];
-    levelTag.children[1].material.map = chipTexture(lv.t, { w: 946, h: 198, accent: lv.a, sub: lv.s, font: 46 });
-    levelTag.children[1].material.needsUpdate = true;
-    levelTag.children[0].material.color = new THREE.Color(lv.a);
-    levelTag.position.y = lerp(3, 15, active / (L - 1)) + 2.4;
+
+    // highlight the matching rung of the ladder
+    ladder.forEach((c, k) => {
+      const on = k === li;
+      c.scale.setScalar(on ? 1.1 : 0.9);
+      c.children[0].material.opacity = on ? 0.36 : 0.05;
+      c.children[1].material.opacity = on ? 1 : 0.4;
+    });
+
+    // rewrite the knowledge card
+    stateCard.userData.face.material.map = cardTex(lv);
+    stateCard.userData.face.material.needsUpdate = true;
+    stateCard.userData.back.material.color.set(lv.a);
+    stateCard.position.y = clamp(yOf(active), 3.6, 15.6);
+
+    // move the word and recolour it to match the band
+    rider.position.y = yOf(active);
+    riderGlow.position.y = yOf(active);
+    riderGlow.material.color.set(lv.a);
+    rider.children[0].material.color.set(lv.a);
+    rider.children[1].material.map = chipTexture(LAYER_WORD, { w: 319, h: 165, accent: lv.a, font: 58 });
+    rider.children[1].material.needsUpdate = true;
   }
   setLayer(0);
 
@@ -1705,14 +1890,16 @@ function buildLayers() {
     hide() {},
     update() {
       const arr = sGeo.attributes.position.array;
+      const now = performance.now();
       for (let i = 0; i < N; i++) {
-        const u = ((i / N) + performance.now() * 0.00006) % 1;
+        const u = ((i / N) + now * 0.00006) % 1;
         arr[i * 3] = Math.sin(i * 2.3) * 0.5;
-        arr[i * 3 + 1] = 0.6 + u * (L - 1) * 1.55;
+        arr[i * 3 + 1] = (BASE_Y - 1.1) + u * (TOP_Y - BASE_Y + 3.0);
         arr[i * 3 + 2] = Math.cos(i * 1.7) * 0.5;
       }
       sGeo.attributes.position.needsUpdate = true;
-      slabs.forEach((s, k) => { s.rotation.y = performance.now() * 0.00005 * (k % 3 === 0 ? 1 : 0); });
+      tower.rotation.y = Math.sin(now * 0.00012) * 0.06;
+      riderGlow.material.opacity = 0.55 + Math.sin(now * 0.003) * 0.18;
     },
     ctl: { setLayer, get layer() { return active; } }
   });
@@ -2082,17 +2269,20 @@ const STAGES = [
 
   /* ----------------------------- 07 LAYERS ----------------------------- */
   {
-    id: 'layers', n: '07', title: 'Layers & Feed-Forward', kicker: 'Depth = abstraction', dur: 38,
-    cam: { pos: [22, 14, 30], target: [0, 8, 0] },
-    say: "Between attention steps sits a feed-forward network: extra processing applied to every token separately. Attention mixes information between tokens; the feed-forward layer thinks about each one. Now stack this block dozens of times. The glowing line up the middle is the token's evolving state, and each floor makes it more abstract. Early layers catch spelling and grammar; middle layers catch meaning and topic; late layers prepare the next word. Understanding is depth.",
+    id: 'layers', n: '07', title: 'Layers & Feed-Forward', kicker: 'Depth = understanding', dur: 46,
+    cam: { pos: [13, 15, 44], target: [0, 7.5, 0] },
+    say: "Here is what makes a model deep. Every floor of this tower does the same two jobs. First the words share notes with each other — that is attention. Then each word thinks on its own — that is the feed-forward layer. Then the next floor repeats both. Watch one word ride up the tower. At the bottom it is only letters. Halfway up it knows it is a verb, and that the sentence is about a cat sitting on a mat. Near the top it is ready to guess the next word. Nothing is thrown away as it climbs — the word's working note is simply revised and improved. That is all depth means.",
     labels: [
-      { text: 'Transformer block', pos: [0, 17.4, 0], kicker: 'Repeated unit', title: 'One block = attention + feed-forward',
-        body: `<p>Every block does two jobs: attention lets tokens <b>exchange</b> information; the feed-forward network lets each token <b>process</b> what it received. Then the result passes to the next block.</p>` },
-      { text: 'Residual stream', pos: [-9, 8, 0], kicker: 'Architecture', title: 'The token carries its state upward',
-        body: `<p>Each token keeps a running "state" that is updated, not replaced, at every layer. Think of a draft being revised on each floor of a building, rather than rewritten from scratch.</p>` },
-      { text: 'Depth = abstraction', pos: [11.5, 12, 0], kicker: 'Progression', title: 'From letters to plans',
-        body: `<p>Use the depth slider to move up the stack and watch the label change: spelling → grammar → meaning → planning the next word.</p><div class="analogy">Bloom's taxonomy has a striking parallel: surface features first, then analysis, then creation. When students use AI, the "level" of thinking they bring is still theirs to choose.</div>`,
-        speak: "Use the depth slider to move up the stack. Early layers handle spelling, middle layers handle meaning, and the top layers plan the next word." }
+      { text: 'One word goes in', pos: [0, -4.8, 0], kicker: 'Starting point', title: 'The tower works on one word at a time',
+        body: `<p>We follow a single word — <b>"was"</b> — as it climbs. At the bottom the model has almost nothing: just the letters. By the top floor it holds everything the sentence needs to predict what comes next.</p><p>Every floor repeats the same pair of steps, so a "deep" model is really a <b>simple step, repeated many times</b>.</p>` },
+      { text: "The word's working note", pos: [-8, 6.5, 0], kicker: 'Key idea', title: 'Revised, not rewritten',
+        body: `<p>The glowing thread up the middle is the word's working note. Every floor <b>adds to it</b> and corrects it — nothing is deleted on the way up.</p><div class="analogy">Think of a draft essay passed from editor to editor. Each editor adds a little understanding and hands it on. After twelve editors the draft says far more than it did at the start.</div>`,
+        speak: "Think of a draft essay passed from editor to editor. Each editor adds a little understanding and hands it on. After twelve editors the draft says far more than it did at the start." },
+      { text: 'Four levels of understanding', pos: [-14.4, 20.6, 0], kicker: 'Progression', title: 'From letters to plans',
+        body: `<p>The floors come in four colour bands: <b>spelling</b>, then <b>grammar</b>, then <b>meaning</b>, then <b>planning the next word</b>. Drag the slider to climb one floor at a time, or press "Climb automatically" and watch the whole journey.</p><div class="hk"><b>Bloom's taxonomy parallel:</b> surface features first, then analysis, then creation. The level of thinking your students bring is still theirs to choose.</div>`,
+        speak: "The floors come in four bands: spelling, then grammar, then meaning, then planning the next word." },
+      { text: 'Ready to guess the next word', pos: [10.5, 21.8, 0], kicker: 'What comes next', title: 'The top floor hands over to Stage 8',
+        body: `<p>Once the word reaches the top, its note is rich enough for the model to <b>score every possible next word</b>. That scoring is Stage 8.</p><div class="hk"><b>Depth is why wording matters:</b> a vague prompt leaves the note thin at every floor, so the top floor has less to work with — and the guess is blander.</div>` }
     ],
     panel: 'layers'
   },
@@ -2211,12 +2401,15 @@ function panelHTML(id) {
       <div class="tiny">"Attention" is a weight, not an explanation of reasoning. <b>ILO2 · ILO5</b></div>`;
 
     case 'layers': return `
-      <h3>Climb the stack</h3>
-      <p class="hint">Drag to move up through the layers and watch what the model is working on.</p>
-      <label class="ctl" for="lSlider">Layer <b id="lNum">1</b> of 12</label>
+      <h3>Climb the tower</h3>
+      <p class="hint">One word — <b>"${LAYER_WORD}"</b> — rides up 12 floors. Every floor does the same two jobs, and the word's working note gets richer as it climbs.</p>
+      <div class="row">
+        <button class="pill" id="lClimb">Climb automatically ▸</button>
+      </div>
+      <label class="ctl" for="lSlider">Floor <b id="lNum">1</b> of 12</label>
       <input type="range" id="lSlider" min="0" max="11" value="0" step="1" />
       <div class="stat" id="lStat"></div>
-      <div class="tiny">Attention exchanges information; feed-forward layers process it. <b>ILO1</b></div>`;
+      <div class="tiny">Every floor = <b>share notes</b> (attention), then <b>think alone</b> (feed-forward). <b>ILO1</b></div>`;
 
     case 'softmax': return `
       <h3>Decoding controls</h3>
@@ -2267,7 +2460,13 @@ function panelHTML(id) {
   }
 }
 
+/* Any interval a stage panel starts (auto-climb, auto-generate). It MUST be
+   cleared when the panel is replaced, or a timer from Stage 7 keeps driving
+   the Stage 8 scene after the learner has moved on. */
+let panelTimer = null;
+
 function renderPanel(id) {
+  if (panelTimer) { clearInterval(panelTimer); panelTimer = null; }
   const el = $('#panel');
   el.innerHTML = panelHTML(id);
   wirePanel(id);
@@ -2388,14 +2587,30 @@ function wirePanel(id) {
   }
 
   if (id === 'layers') {
-    const descs = ['letters and common chunks', 'grammar and word roles', 'the topic of the sentence', 'what word would fit here', 'planning the reply'];
     const upd = (v) => {
-      SETS.layers.ctl.setLayer(+v);
-      $('#lNum').textContent = (+v + 1);
-      const d = v < 2 ? descs[0] : v < 6 ? descs[1] : v < 9 ? descs[2] : descs[3];
-      $('#lStat').innerHTML = `At layer <b>${+v + 1}</b> the model is mostly working on <b>${d}</b>.`;
+      const i = clamp(Math.round(+v), 0, 11);
+      SETS.layers.ctl.setLayer(i);
+      const lv = LAYER_LEVELS[layerLevelAt(i)];
+      $('#lNum').textContent = String(i + 1);
+      $('#lStat').innerHTML =
+        `<b>${esc(lv.t)}</b><br>${esc(lv.know)}` +
+        `<div style="margin-top:6px;color:var(--muted)">Floor ${i + 1} of 12 · every floor: share notes, then think alone.</div>`;
     };
     $('#lSlider').oninput = (e) => upd(e.target.value);
+    $('#lClimb').onclick = () => {
+      const btn = $('#lClimb');
+      if (panelTimer) { clearInterval(panelTimer); panelTimer = null; btn.classList.remove('on'); return; }
+      btn.classList.add('on');
+      let i = 0;
+      $('#lSlider').value = '0';
+      upd(0);
+      panelTimer = setInterval(() => {
+        i += 1;
+        if (i >= 12) { clearInterval(panelTimer); panelTimer = null; btn.classList.remove('on'); i = 11; }
+        $('#lSlider').value = String(i);
+        upd(i);
+      }, 620);
+    };
     upd(0);
   }
 
@@ -2426,7 +2641,7 @@ function wirePanel(id) {
   }
 
   if (id === 'loop') {
-    let auto = false, timer = null;
+    let auto = false;
     const starter = ['The', 'sky', 'is'];
     const push = () => {
       if (SETS.loop.ctl.count() >= 9) { toast('That is the maximum length for this demo — reset to try again.'); return; }
@@ -2450,8 +2665,8 @@ function wirePanel(id) {
     $('#gAuto').onclick = (e) => {
       auto = !auto;
       e.target.classList.toggle('on', auto);
-      if (auto) { push(); timer = setInterval(push, 1400); }
-      else { clearInterval(timer); }
+      if (auto) { push(); panelTimer = setInterval(push, 1400); }
+      else { clearInterval(panelTimer); panelTimer = null; }
     };
     upd(null);
   }
